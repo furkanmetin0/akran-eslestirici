@@ -1,0 +1,27 @@
+# Her soru tek bir adıma aittir. Her yanlış seçenek bir hata türü taşır.
+# set: on_test veya son_test (iki set eşdeğer ama farklı sorular içerir)
+sorular:
+  - id: zincir_01
+    adim: zincir_kurali
+    set: on_test
+    metin: "f(x) = (3x + 1)^4 ise f'(x) nedir?"
+    secenekler:
+      - metin: "12(3x + 1)^3"
+        dogru: true
+      - metin: "4(3x + 1)^3"
+        hata_turu: ic_turevi_unutma
+      - metin: "12(3x + 1)^4"
+        hata_turu: us_azaltmama
+      - metin: "(3x + 1)^3"
+        hata_turu: kural_karistirma
+  - id: carpim_01
+    adim: carpim_kurali
+    set: on_test
+    metin: "f(x) = x^2 · sin(x) ise f'(x) nedir?"
+    secenekler:
+      - metin: "2x · sin(x) + x^2 · cos(x)"
+        dogru: true
+      - metin: "2x · cos(x)"
+        hata_turu: carpimi_ayri_turevleme
+      - metin: "2x · sin(x)"
+        hata_turu: ikinci_terimi_unutma

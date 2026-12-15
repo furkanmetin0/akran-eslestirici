@@ -1,0 +1,28 @@
+# Pilot konu: türev kuralları (örnek; hocayla birlikte kesinleştirilecek)
+# Adımlar ön koşul sırasına göre yazılır: bir adımın ön koşulları ondan önce gelir.
+konu: turev_kurallari
+adimlar:
+  - id: limit_tanimi
+    ad: Türevin limit tanımı
+    on_kosullar: []
+  - id: kuvvet_kurali
+    ad: Kuvvet kuralı
+    on_kosullar: [limit_tanimi]
+  - id: toplam_kurali
+    ad: Toplam ve sabit çarpan kuralı
+    on_kosullar: [kuvvet_kurali]
+  - id: carpim_kurali
+    ad: Çarpım kuralı
+    on_kosullar: [toplam_kurali]
+  - id: bolum_kurali
+    ad: Bölüm kuralı
+    on_kosullar: [carpim_kurali]
+  - id: zincir_kurali
+    ad: Zincir kuralı
+    on_kosullar: [kuvvet_kurali]
+  - id: trigonometrik
+    ad: Trigonometrik fonksiyonların türevi
+    on_kosullar: [limit_tanimi]
+  - id: bilesik_uygulama
+    ad: Kuralları birlikte kullanma
+    on_kosullar: [carpim_kurali, zincir_kurali, trigonometrik]
