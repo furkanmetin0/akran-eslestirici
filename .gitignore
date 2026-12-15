@@ -1,0 +1,30 @@
+# Gizli bilgiler: .env asla repoya girmez, yalnızca .env.example
+.env
+.env.*
+!.env.example
+
+# Öğrenci verisi: pilot verisi asla repoya girmez
+data/
+*.csv
+!icerik/**/*.csv
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Node
+node_modules/
+dist/
+
+# Editör ve sistem
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+.DS_Store
+Thumbs.db
