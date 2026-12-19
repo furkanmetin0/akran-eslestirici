@@ -3,20 +3,22 @@ import { api } from "../api";
 import { OkIkon } from "../components/Icons";
 import { HaritaResmi, Isiltilar, KesirIkonu, YapbozResmi } from "../components/Illustrations";
 import { SinifKoprusu } from "../components/Visuals";
-import { BEN, type Sayfa } from "../sabitler";
+import { useKimlik } from "../giris/kimlik";
+import { type Sayfa } from "../sabitler";
 import type { Sinif } from "../types";
 import { usePolling } from "../usePolling";
 
 /** Etkinlikler: uygulamadaki üç etkinlik, bugünkü plan ve sınıfın ortak köprüsü. */
 export function ActivitiesPage({ sinif, git }: { sinif: Sinif; git: (s: Sayfa) => void }) {
+  const { ogrenciId: BEN } = useKimlik();
   const eslesme = usePolling(() => api.eslestir(BEN), 4000);
-  const ogretmen = usePolling(api.ogretmen, 3000);
+  const kopruSorgu = usePolling(api.kopru, 3000);
 
   const adlar = Object.fromEntries(sinif.ogrenciler.map((o) => [o.id, o.ad]));
   const adimAdi = Object.fromEntries(sinif.adimlar.map((a) => [a.id, a.ad]));
   const cift = eslesme.veri?.ciftler[0];
   const esId = cift ? (cift.ogrenci_a === BEN ? cift.ogrenci_b : cift.ogrenci_a) : null;
-  const kopru = ogretmen.veri?.sinif_koprusu;
+  const kopru = kopruSorgu.veri;
 
   const etkinlikler: {
     id: string;

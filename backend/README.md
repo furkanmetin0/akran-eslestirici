@@ -42,6 +42,40 @@ Kademeli köprüyle ilgili diğer kurallar:
 - **Rol daveti**: `PUT /api/play/role/{id}` ile `{"dinlemek": true}`. İki yönlü eşleşmede anlatıcı bu tur önce dinler.
 - **Teşekkür kartı** (`birlikte_oyna/tesekkur.py`): `POST /api/play/sessions/{id}/thanks` ile `{"ogrenci","secenek"}`.
 
+## Giriş ve yetki paketi (`kimlik/`)
+Gerçek hesap, e-posta ya da parola yok. Öğrenci girişi: sınıf kodu (`KOPRU5`) → listeden ad → resimli şifre
+(9 resimden 3'ü sırayla). Demo şifreleri `data/giris.json`'da (hayali sınıf). Öğretmen girişi PIN ile.
+Token'lar bellekte durur; `POST /api/reset` hepsini siler.
+
+| Dosya | Ne yapar |
+|---|---|
+| `oturumlar.py` | Token deposu: `{rol, ogrenci_id, kapi, olusturma}` |
+| `resimli_sifre.py` | 9 resimlik havuz, doğrulama, hata sayısı (yalnızca "Öğretmenine sorabilirsin" mesajı için; kilit yok) |
+| `bagimliliklar.py` | `aktif_kullanici`, `aktif_ogrenci`, `ogretmen_gerekli`, `yol_yetkisi` |
+| `router.py` | `/api/auth` uçları |
+
+| Uç | Ne yapar |
+|---|---|
+| `GET /api/auth/classes/{kod}/students` | `[{id, ad, avatar_rengi}]`: iki kapıda da aynı liste; kademeli ya da aşama bilgisi yok |
+| `GET /api/auth/picture-pool` | 9 resmin id'leri |
+| `POST /api/auth/login` | `{sinif_kodu, ogrenci_id, resimler, kapi}` → `{token, ogrenci_id, ad, kapi, sade_gorunum_varsayilan}`; yanlış sıra 401 |
+| `POST /api/auth/teacher-login` | `{pin}` → `{token, rol}` |
+| `GET /api/auth/me`, `POST /api/auth/logout` | Bu cihazda kim var; çıkış |
+
+**Yetki kuralları.** Token `Authorization: Bearer <token>` başlığıyla gönderilir.
+- Yolda `{ogrenci_id}` ya da sorguda `?ogrenci=` olan uçlar (`/api/play/...`, `/api/prep/...`, `/api/students/{id}/...`)
+  ve gövdede öğrenci taşıyan hamleler (`/api/sessions/{id}`, teşekkür kartı) yalnızca token'daki öğrenci içindir.
+- Öğretmen uçları (`/api/teacher/*`, `POST /api/play/decisions*`, sınıf eşleştirmesi `/api/match`, demo kısayolu,
+  `/api/reset`) öğretmen token'ı ister. Öğretmen token'ı her şeye erişir.
+- Öğrenci token'ıyla `/api/class` arkadaşların yalnızca adını, güçlü adımlarını ve iletişim tercihini döner.
+- Kapı (`ozel` | `ogrenci`) yalnızca arayüzün görünümünü seçer. Kademeli kurallar öğretmenin ayarından gelir.
+
+**İki mod** (`.env` ya da ortam değişkeni):
+- `GIRIS_ZORUNLU=0` ya da tanımsız (demo modu): token'sız istek öğretmen yetkisiyle kabul edilir. Eski testler,
+  `demo.py` ve sunum kısayolu bu sayede çalışır. Geçersiz token yine 401 döner.
+- `GIRIS_ZORUNLU=1`: token şarttır; çevrimiçi yayında bu kullanılmalı.
+- `OGRETMEN_PIN`: yoksa demo değeri `1234` kullanılır ve sunucu başlarken bir uyarı yazar.
+
 ## Hazırlık köşesi paketi (`hazirlik/`)
 Akranla eşleşmeden önce isteğe bağlı alıştırma alanı. Herkese açık; Aşama 0–1'de önerilir. Not, puan,
 sıralama yok; her istasyon atlanabilir. Öğrencinin yazdığı metin saklanmaz ve loglanmaz; yalnızca

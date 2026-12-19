@@ -1,7 +1,8 @@
 import { api } from "../api";
 import { OkIkon } from "../components/Icons";
 import { Isiltilar } from "../components/Illustrations";
-import { avatarRengi, BEN, type Sayfa } from "../sabitler";
+import { useKimlik } from "../giris/kimlik";
+import { avatarRengi, type Sayfa } from "../sabitler";
 import type { Sinif } from "../types";
 import { usePolling } from "../usePolling";
 
@@ -10,6 +11,7 @@ import { usePolling } from "../usePolling";
  * Yalnızca güçlü olunan adımlar gösterilir; kimsenin eksiği arkadaşlarına görünmez.
  */
 export function FriendsPage({ sinif, git }: { sinif: Sinif; git: (s: Sayfa) => void }) {
+  const { ogrenciId: BEN } = useKimlik();
   const eslesme = usePolling(() => api.eslestir(BEN), 4000);
   const ben = sinif.ogrenciler.find((o) => o.id === BEN);
   const adimAdi = Object.fromEntries(sinif.adimlar.map((a) => [a.id, a.ad]));

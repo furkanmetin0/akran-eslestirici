@@ -28,6 +28,9 @@ import type {
   TercihProfili,
 } from "./types";
 
+import { cikisYap, kimlikAl } from "./giris/kimlik";
+import type { Kapi } from "./giris/kimlik";
+
 export class ApiHatasi extends Error {
   constructor(
     message: string,
@@ -38,11 +41,17 @@ export class ApiHatasi extends Error {
 }
 
 async function istek<T>(yol: string, secenek?: { method?: string; body?: unknown }): Promise<T> {
+  const basliklar: Record<string, string> = {};
+  if (secenek?.body !== undefined) basliklar["Content-Type"] = "application/json";
+  const token = kimlikAl()?.token;
+  if (token) basliklar.Authorization = `Bearer ${token}`;
   const yanit = await fetch(`/api${yol}`, {
     method: secenek?.method ?? "GET",
-    headers: secenek?.body !== undefined ? { "Content-Type": "application/json" } : undefined,
+    headers: basliklar,
     body: secenek?.body !== undefined ? JSON.stringify(secenek.body) : undefined,
   });
+  // Token geçersizse (sunucu yeniden başladı ya da demo sıfırlandı) giriş ekranına dönülür.
+  if (yanit.status === 401 && token && !yol.startsWith("/auth/")) cikisYap(false);
   if (!yanit.ok) {
     let mesaj = `Sunucu ${yanit.status} döndü`;
     try {
@@ -67,7 +76,32 @@ export type HamleTuru =
   | "devam"
   | "ayril";
 
+export interface GirisYaniti {
+  token: string;
+  rol: "ogrenci";
+  ogrenci_id: string;
+  ad: string;
+  kapi: Kapi;
+  sade_gorunum_varsayilan: boolean;
+}
+
+export interface SinifListesiOgesi {
+  id: string;
+  ad: string;
+  avatar_rengi: string;
+}
+
 export const api = {
+  // Giriş (/api/auth). Öğrenci listesi iki kapıda da aynıdır.
+  sinifListesi: (kod: string) =>
+    istek<SinifListesiOgesi[]>(`/auth/classes/${encodeURIComponent(kod.trim())}/students`),
+  resimHavuzu: () => istek<string[]>("/auth/picture-pool"),
+  giris: (sinif_kodu: string, ogrenci_id: string, resimler: string[], kapi: Kapi) =>
+    istek<GirisYaniti>("/auth/login", { method: "POST", body: { sinif_kodu, ogrenci_id, resimler, kapi } }),
+  ogretmenGirisi: (pin: string) =>
+    istek<{ token: string; rol: "ogretmen" }>("/auth/teacher-login", { method: "POST", body: { pin } }),
+  cikis: () => istek<{ ok: boolean }>("/auth/logout", { method: "POST" }),
+
   saglik: () => istek<{ durum: string; llm?: boolean; surum?: string }>("/saglik"),
   sinif: () => istek<Sinif>("/class"),
   konu: () => istek<Konu>("/topic"),
@@ -92,7 +126,7 @@ export const api = {
   ogretmen: () => istek<OgretmenOzeti>("/teacher/overview"),
   oneriKarari: (id: string, karar: "uygula" | "yok_say", yeniArkadas?: string) =>
     istek(`/teacher/suggestions/${id}`, { method: "POST", body: { karar, yeni_arkadas: yeniArkadas } }),
-  sifirla: () => istek<{ ok: boolean }>("/reset", { method: "POST" }),
+  sifirla: () => istek<{ ok: boolean; token?: string }>("/reset", { method: "POST" }),
 
   // Birlikte Oyna: beş adımın uçları (backend/birlikte_oyna/router.py)
   akis: (id: string) => istek<Akis>(`/play/flow/${id}`),

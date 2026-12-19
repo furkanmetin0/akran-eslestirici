@@ -8,7 +8,8 @@ import { SinifaAcilmaKarti } from "../cocuk-alani/SinifaAcilmaKarti";
 import { TanidikArkadaslar } from "../cocuk-alani/TanidikArkadaslar";
 import { YeniAsamaKarti } from "../cocuk-alani/YeniAsamaKarti";
 import { YolHaritasi } from "../cocuk-alani/YolHaritasi";
-import { BEN, type Sayfa } from "../sabitler";
+import { useKimlik } from "../giris/kimlik";
+import { type Sayfa } from "../sabitler";
 import type { Sinif } from "../types";
 import { usePolling } from "../usePolling";
 
@@ -57,6 +58,8 @@ const OYUN_DUNYASI: { ad: string; alt: string; etiket: string; resim: string; he
   },
 ];
 
+const OZEL_SAYFALAR: Sayfa[] = ["oyna", "hazirlik", "profil"];
+
 function durumAdi(skor: number) {
   if (skor >= 0.75) return { ad: "Güçlü", sinif: "guclu" };
   if (skor < 0.5) return { ad: "Açık", sinif: "acik" };
@@ -69,13 +72,17 @@ export function HomePage({
   sade,
   setSade,
   setHareketsiz,
+  ozel = false,
 }: {
   sinif: Sinif | null;
   git: (s: Sayfa) => void;
   sade: boolean;
   setSade: (x: boolean) => void;
   setHareketsiz: (x: boolean) => void;
+  /** Adım adım kapıdan girildi: önce "Bugün ne olacak?", Aşama 0'da Keşif ve Hazırlık. */
+  ozel?: boolean;
 }) {
+  const { ogrenciId: BEN } = useKimlik();
   const [duygu, setDuygu] = useState<Duygu | null>(null);
   const [hata, setHata] = useState<string | null>(null);
   const plan = usePolling(sinif ? () => api.plan(BEN) : null, 4000, sinif ? "var" : "");
@@ -83,7 +90,7 @@ export function HomePage({
     useCallback(() => api.sinifaAcilma(BEN), []),
     3000,
   );
-  const ogretmen = usePolling(sinif ? api.ogretmen : null, 6000, sinif ? "var" : "");
+  const kopruSorgu = usePolling(sinif ? api.kopru : null, 6000, sinif ? "var" : "");
 
   const ben = sinif?.ogrenciler.find((o) => o.id === BEN);
   const adlar = Object.fromEntries((sinif?.ogrenciler ?? []).map((o) => [o.id, o.ad]));
@@ -91,7 +98,7 @@ export function HomePage({
   const kademeli = !!kp?.aktif;
   const asama = acilma.veri?.asama ?? kp?.asama ?? 3;
   const p = plan.veri;
-  const kopru = ogretmen.veri?.sinif_koprusu;
+  const kopru = kopruSorgu.veri;
   const odakAdim = p?.var && p.oturum_tipi === "uzman_istasyonu" ? p.odak?.adim : undefined;
 
   const geriDon = async () => {
@@ -110,7 +117,7 @@ export function HomePage({
       }`
     : (p?.mesaj ?? "Bugünkü planın hazırlanıyor.");
 
-  const benimAlanim: { ad: string; alt: string; hedef: Sayfa }[] = [
+  const benimAlanimTum: { ad: string; alt: string; hedef: Sayfa }[] = [
     { ad: "Oyunlar", alt: "Tren, uzay ve kesir haritaları.", hedef: "oyna" },
     { ad: "Hazırlık köşesi", alt: "Prova arkadaşıyla alıştırma yap.", hedef: "hazirlik" },
     {
@@ -121,6 +128,8 @@ export function HomePage({
     { ad: "Arkadaşlarım", alt: "Kim neyi anlatabilir?", hedef: "arkadaslar" },
     { ad: "Profilim", alt: "Karakterim, hazır cümlelerim ve ayarlar.", hedef: "profil" },
   ];
+  // Adım adım kapıda yalnızca sade menüdeki sayfalar.
+  const benimAlanim = ozel ? benimAlanimTum.filter((k) => OZEL_SAYFALAR.includes(k.hedef)) : benimAlanimTum;
 
   return (
     <div className={`cocuk-alani${sade ? " cocuk-alani--sade" : ""}`}>
@@ -157,6 +166,20 @@ export function HomePage({
         <div className="cocuk-alani__ana">
           {acilma.veri?.durum === "acildi" && kademeli && (
             <YeniAsamaKarti plan={p ?? null} onHazirim={() => git("oyna")} onDon={geriDon} />
+          )}
+          {kademeli && asama === 0 && (
+            <section className="once-bunlar yuzey" aria-labelledby="once-baslik">
+              <h2 id="once-baslik">Önce bunlar</h2>
+              <p>Arkadaşınla oynamadan önce uygulamayı tanı ve prova arkadaşıyla dene.</p>
+              <div className="dugme-sirasi">
+                <button type="button" className="dugme dugme--ana" onClick={() => git("oyna")}>
+                  Keşif
+                </button>
+                <button type="button" className="dugme" onClick={() => git("hazirlik")}>
+                  Hazırlık köşesi
+                </button>
+              </div>
+            </section>
           )}
           {p && <BugunKarti plan={p} />}
           {kademeli && <YolHaritasi asama={asama} onGeri={geriDon} />}

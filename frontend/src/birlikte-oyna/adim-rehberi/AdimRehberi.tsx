@@ -28,7 +28,8 @@ export function AdimRehberi({
   adim: AkisAdimId;
   ogrenci: string;
   onKapat: () => void;
-  onAtla: (adim: AkisAdimId) => Promise<void>;
+  /** Yalnızca öğretmende: sunum kısayolu. Öğrencide düğme ve öğretmen notu görünmez. */
+  onAtla?: (adim: AkisAdimId) => Promise<void>;
 }) {
   const sorgu = usePolling(useCallback(() => api.rehber(adim, ogrenci), [adim, ogrenci]), 2000, adim);
   const [atlaniyor, setAtlaniyor] = useState(false);
@@ -36,6 +37,7 @@ export function AdimRehberi({
   const r = sorgu.veri;
 
   const atla = async () => {
+    if (!onAtla) return;
     setAtlaniyor(true);
     setHata(null);
     try {
@@ -110,10 +112,13 @@ export function AdimRehberi({
         {r.id === "sinif_koprusu" && <KopruCanli veri={r.canli} />}
       </div>
 
-      <p className="adim-rehberi__not">
-        <strong>Öğretmene not:</strong> {r.ogretmene_not}
-      </p>
+      {onAtla && (
+        <p className="adim-rehberi__not">
+          <strong>Öğretmene not:</strong> {r.ogretmene_not}
+        </p>
+      )}
 
+      {onAtla && (
       <div className="adim-rehberi__alt">
         <button type="button" className="dugme dugme--kucuk" disabled={atlaniyor} onClick={atla}>
           {atlaniyor
@@ -128,6 +133,7 @@ export function AdimRehberi({
           Sunum kısayolu: demo baştan kurulur, önceki adımlar gerçek hamlelerle otomatik tamamlanır.
         </span>
       </div>
+      )}
       {hata && (
         <p className="panel-uyarisi" role="status">
           {hata}

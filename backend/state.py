@@ -152,6 +152,15 @@ def reset():
     PROVA_OTURUMLARI.clear()
     KALIP_TURLARI.clear()
     _ilk_program_kayitlari()
+    _girisleri_temizle()
+
+
+def _girisleri_temizle():
+    """Token'lar ve resimli şifre hata sayıları da sıfırlanır (kimlik paketi)."""
+    from kimlik import oturumlar, resimli_sifre
+
+    oturumlar.temizle()
+    resimli_sifre.temizle()
 
 
 def _ilk_program_kayitlari():
