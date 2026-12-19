@@ -1,10 +1,11 @@
 """KöprüAçık eşleştirme motoru. Saf Python, FastAPI'den bağımsız; tek başına test edilebilir."""
+
 from itertools import combinations
 
-GAP = 0.5          # skor < 0.5   -> açık
-STRENGTH = 0.75    # skor >= 0.75 -> güçlü
-KARSILIKLI_BONUS = 0.5   # iki yönlü çift: ikisi de hem öğrenir hem öğretir
-ANLATICI_BONUS = 0.3     # kademeli öğrencinin öğreten olduğu çifti öne al
+GAP = 0.5  # skor < 0.5   -> açık
+STRENGTH = 0.75  # skor >= 0.75 -> güçlü
+KARSILIKLI_BONUS = 0.5  # iki yönlü çift: ikisi de hem öğrenir hem öğretir
+ANLATICI_BONUS = 0.3  # kademeli öğrencinin öğreten olduğu çifti öne al
 
 
 def gaps(skorlar):
@@ -44,8 +45,8 @@ def izinli(A, B):
 def cift_skoru(A, B):
     """A'nın açığında B güçlüyse (ve tersi) skor artar. Döner: (skor, a_ogrenir, b_ogrenir)."""
     sa, sb = A["skorlar"], B["skorlar"]
-    a_ogrenir = sorted(gaps(sa) & strengths(sb))   # B, A'ya anlatır
-    b_ogrenir = sorted(gaps(sb) & strengths(sa))   # A, B'ye anlatır
+    a_ogrenir = sorted(gaps(sa) & strengths(sb))  # B, A'ya anlatır
+    b_ogrenir = sorted(gaps(sb) & strengths(sa))  # A, B'ye anlatır
     skor = sum(sb[x] - sa[x] for x in a_ogrenir) + sum(sa[x] - sb[x] for x in b_ogrenir)
     if a_ogrenir and b_ogrenir:
         skor += KARSILIKLI_BONUS
@@ -56,8 +57,24 @@ def cift_skoru(A, B):
 
 def _odak(A, B, a_ogrenir, b_ogrenir):
     """Uzman istasyonunda işlenecek adım. Kademeli öğrenci öğretebiliyorsa onun güçlü adımı seçilir."""
-    adaylar = [{"adim": x, "anlatan": B["id"], "ogrenen": A["id"], "fark": B["skorlar"][x] - A["skorlar"][x]} for x in a_ogrenir]
-    adaylar += [{"adim": x, "anlatan": A["id"], "ogrenen": B["id"], "fark": A["skorlar"][x] - B["skorlar"][x]} for x in b_ogrenir]
+    adaylar = [
+        {
+            "adim": x,
+            "anlatan": B["id"],
+            "ogrenen": A["id"],
+            "fark": B["skorlar"][x] - A["skorlar"][x],
+        }
+        for x in a_ogrenir
+    ]
+    adaylar += [
+        {
+            "adim": x,
+            "anlatan": A["id"],
+            "ogrenen": B["id"],
+            "fark": A["skorlar"][x] - B["skorlar"][x],
+        }
+        for x in b_ogrenir
+    ]
     if not adaylar:
         return None
     kademeli_ids = {o["id"] for o in (A, B) if kademeli(o)}
@@ -87,7 +104,9 @@ def _neden(A, B, a_ogrenir, b_ogrenir, adim_adlari):
     if a_ogrenir:
         p.append(f"{B['ad']}, {_yonelme(A['ad'])} {_adimlar(a_ogrenir, adim_adlari)} anlatabilir")
     if b_ogrenir:
-        p.append(f"{A['ad']} {_da(A['ad'])} {_yonelme(B['ad'])} {_adimlar(b_ogrenir, adim_adlari)} anlatabilir")
+        p.append(
+            f"{A['ad']} {_da(A['ad'])} {_yonelme(B['ad'])} {_adimlar(b_ogrenir, adim_adlari)} anlatabilir"
+        )
     return "; ".join(p) + "." if p else "Tamamlayıcı açık bulunamadı."
 
 
@@ -109,15 +128,21 @@ def tum_ciftler(ogrenciler, adim_adlari, ogrenci_id=None):
         skor, a_og, b_og = cift_skoru(A, B)
         if skor <= 0:
             continue
-        sonuc.append({
-            "ogrenci_a": A["id"], "ogrenci_b": B["id"], "skor": skor,
-            "a_ogrenir": a_og, "b_ogrenir": b_og, "karsilikli": bool(a_og and b_og),
-            "kademeli": kademeli(A) or kademeli(B),
-            "oturum_tipi": _oturum_tipi(A, B),
-            "odak": _odak(A, B, a_og, b_og),
-            "neden": _neden(A, B, a_og, b_og, adim_adlari),
-            "kontrol_eden": None,
-        })
+        sonuc.append(
+            {
+                "ogrenci_a": A["id"],
+                "ogrenci_b": B["id"],
+                "skor": skor,
+                "a_ogrenir": a_og,
+                "b_ogrenir": b_og,
+                "karsilikli": bool(a_og and b_og),
+                "kademeli": kademeli(A) or kademeli(B),
+                "oturum_tipi": _oturum_tipi(A, B),
+                "odak": _odak(A, B, a_og, b_og),
+                "neden": _neden(A, B, a_og, b_og, adim_adlari),
+                "kontrol_eden": None,
+            }
+        )
     return sorted(sonuc, key=lambda m: m["skor"], reverse=True)
 
 
@@ -138,7 +163,12 @@ def sinif_eslestir(ogrenciler, adim_adlari):
         uygun = [m for m in secilen if not m["kademeli"] and m["kontrol_eden"] is None]
         if not uygun:
             break
-        en_iyi = max(uygun, key=lambda m: cift_skoru(o, by_id[m["ogrenci_a"]])[0] + cift_skoru(o, by_id[m["ogrenci_b"]])[0])
+        en_iyi = max(
+            uygun,
+            key=lambda m: (
+                cift_skoru(o, by_id[m["ogrenci_a"]])[0] + cift_skoru(o, by_id[m["ogrenci_b"]])[0]
+            ),
+        )
         en_iyi["kontrol_eden"] = o["id"]
         kullanildi.add(o["id"])
     eslesmeyen = [o["id"] for o in ogrenciler if o["id"] not in kullanildi]

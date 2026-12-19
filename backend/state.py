@@ -1,4 +1,5 @@
 """Bellekte tutulan demo durumu. Veritabanı yok: her başlatmada ve /api/reset ile JSON'dan temiz yüklenir."""
+
 import copy
 import json
 from pathlib import Path
@@ -22,7 +23,7 @@ KOPRU_BASLANGIC = {"tas": 7, "hedef": 8}
 SINIF: dict = {}
 OTURUMLAR: dict = {}
 KOPRU: dict = {}
-KARARLAR: dict = {}   # öneri id -> "uygula" | "yok_say"
+KARARLAR: dict = {}  # öneri id -> "uygula" | "yok_say"
 
 
 def reset():

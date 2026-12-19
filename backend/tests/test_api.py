@@ -1,4 +1,5 @@
 """Çalıştır (backend klasöründe):  python -m pytest -q"""
+
 import sys
 from pathlib import Path
 
@@ -33,10 +34,18 @@ def test_topic_cevaplari_gizler():
 
 
 def test_tercih_kaydet_ve_dogrula():
-    yeni = {"sade_mod": True, "yapilandirilmis_sohbet": True, "iletisim": "emoji", "ilgi_alani": "uzay"}
+    yeni = {
+        "sade_mod": True,
+        "yapilandirilmis_sohbet": True,
+        "iletisim": "emoji",
+        "ilgi_alani": "uzay",
+    }
     assert c.put("/api/students/P7/preferences", json=yeni).json() == yeni
     assert c.get("/api/students/P7").json()["tercih_profili"]["ilgi_alani"] == "uzay"
-    assert c.put("/api/students/P7/preferences", json={**yeni, "ilgi_alani": "minecraft"}).status_code == 422
+    assert (
+        c.put("/api/students/P7/preferences", json={**yeni, "ilgi_alani": "minecraft"}).status_code
+        == 422
+    )
     assert c.put("/api/students/YOK/preferences", json=yeni).status_code == 404
 
 
@@ -44,7 +53,7 @@ def test_diagnose_dogru_orani():
     dogru = {q["id"]: q["dogru"] for q in state.KONU["sorular"]}
     r = c.post("/api/diagnose", json={"ad": "Test", "cevaplar": dogru}).json()
     assert all(v == 1.0 for v in r["skorlar"].values())
-    yarim = {"q1": dogru["q1"], "q2": 99}   # M1: 1/2 doğru, diğerleri boş
+    yarim = {"q1": dogru["q1"], "q2": 99}  # M1: 1/2 doğru, diğerleri boş
     r = c.post("/api/diagnose", json={"ogrenci_id": "P7", "cevaplar": yarim}).json()
     assert r["skorlar"]["M1"] == 0.5 and r["skorlar"]["M3"] == 0.0
     assert c.post("/api/diagnose", json={"cevaplar": {"q99": 0}, "ad": "X"}).status_code == 400
@@ -67,7 +76,7 @@ def test_sinif_eslestirme_herkes_bir_kez():
         ids += [m["ogrenci_a"], m["ogrenci_b"]] + ([m["kontrol_eden"]] if m["kontrol_eden"] else [])
     assert len(ids) == len(set(ids)) == 7 and r["eslesmeyen"] == []
     deniz = next(m for m in r["ciftler"] if "P7" in (m["ogrenci_a"], m["ogrenci_b"]))
-    assert deniz["kontrol_eden"] is None   # Deniz'in ikilisine yabancı eklenmez
+    assert deniz["kontrol_eden"] is None  # Deniz'in ikilisine yabancı eklenmez
 
 
 def test_asama_2de_uzman_istasyonu():

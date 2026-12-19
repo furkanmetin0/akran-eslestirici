@@ -1,5 +1,4 @@
 """KöprüAçık API.  Çalıştır: uvicorn main:app --reload  ->  http://127.0.0.1:8000/docs"""
-from typing import Optional
 
 from fastapi import APIRouter, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -23,7 +22,11 @@ def _ogrenci(ogrenci_id):
 
 
 def _ozet(o):
-    return {**o, "aciklar": sorted(engine.gaps(o["skorlar"])), "gucluler": sorted(engine.strengths(o["skorlar"]))}
+    return {
+        **o,
+        "aciklar": sorted(engine.gaps(o["skorlar"])),
+        "gucluler": sorted(engine.strengths(o["skorlar"])),
+    }
 
 
 @api.get("/topic")
@@ -36,8 +39,11 @@ def topic():
 @api.get("/class")
 def sinif():
     """Sınıftaki tüm profiller, skorlar, açık/güçlü adımlar, aşamalar."""
-    return {"konu": state.KONU["ad"], "adimlar": state.KONU["adimlar"],
-            "ogrenciler": [_ozet(o) for o in state.SINIF.values()]}
+    return {
+        "konu": state.KONU["ad"],
+        "adimlar": state.KONU["adimlar"],
+        "ogrenciler": [_ozet(o) for o in state.SINIF.values()],
+    }
 
 
 @api.get("/students/{ogrenci_id}")
@@ -65,7 +71,9 @@ def diagnose(body: DiagnoseIn):
             raise HTTPException(400, "ogrenci_id ya da ad gerekli")
         yeni_id = f"P{len(state.SINIF) + 1}"
         o = state.SINIF[yeni_id] = {
-            "id": yeni_id, "ad": body.ad, "skorlar": {},
+            "id": yeni_id,
+            "ad": body.ad,
+            "skorlar": {},
             "tercih_profili": TercihProfili().model_dump(),
             "kademeli_program": {"aktif": False, "asama": 3, "tanidik_akranlar": []},
             "katilim": {"tamamlanan_oturum": 0, "mola": 0, "erken_ayrilma": 0, "hazirim": False},
@@ -80,7 +88,10 @@ def match(body: MatchIn = MatchIn()):
     ogrenciler = list(state.SINIF.values())
     if body.ogrenci_id:
         _ogrenci(body.ogrenci_id)
-        return {"ciftler": engine.tum_ciftler(ogrenciler, state.ADIM_ADLARI, body.ogrenci_id), "eslesmeyen": []}
+        return {
+            "ciftler": engine.tum_ciftler(ogrenciler, state.ADIM_ADLARI, body.ogrenci_id),
+            "eslesmeyen": [],
+        }
     return engine.sinif_eslestir(ogrenciler, state.ADIM_ADLARI)
 
 
@@ -93,6 +104,7 @@ def hazirim(ogrenci_id: str, body: HazirimIn):
 
 
 # ---------- Oturumlar (ısınma ve uzman istasyonu) ----------
+
 
 def _oturum(oturum_id):
     if oturum_id not in state.OTURUMLAR:
@@ -112,7 +124,7 @@ def oturum_ac(body: OturumIn):
 
 
 @api.get("/sessions/{oturum_id}")
-def oturum_durumu(oturum_id: str, ogrenci: Optional[str] = None):
+def oturum_durumu(oturum_id: str, ogrenci: str | None = None):
     """Arayüz bunu saniyede bir yoklar. ogrenci verilirse yalnızca o öğrencinin ipuçları eklenir."""
     o = _oturum(oturum_id)
     g = oturum.gorunum(o)
@@ -143,14 +155,22 @@ def kopru_karti(body: KartIn):
     if not odak:
         raise HTTPException(409, "Bu ikili için öğretilecek adım yok")
     anl = state.SINIF[odak["anlatan"]]
-    kart, kaynak = ai.kopru_karti({
-        "anlatan": odak["anlatan"], "ogrenen": odak["ogrenen"], "adim": odak["adim"],
-        "adim_adi": state.ADIM_ADLARI[odak["adim"]], "ilgi_alani": anl["tercih_profili"]["ilgi_alani"],
-        "iletisim": anl["tercih_profili"]["iletisim"], "sade_mod": anl["tercih_profili"]["sade_mod"]})
+    kart, kaynak = ai.kopru_karti(
+        {
+            "anlatan": odak["anlatan"],
+            "ogrenen": odak["ogrenen"],
+            "adim": odak["adim"],
+            "adim_adi": state.ADIM_ADLARI[odak["adim"]],
+            "ilgi_alani": anl["tercih_profili"]["ilgi_alani"],
+            "iletisim": anl["tercih_profili"]["iletisim"],
+            "sade_mod": anl["tercih_profili"]["sade_mod"],
+        }
+    )
     return {"odak": odak, "kart": kart, "kaynak": kaynak}
 
 
 # ---------- Öğretmen paneli ----------
+
 
 @api.get("/teacher/overview")
 def ogretmen_ozeti():

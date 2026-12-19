@@ -1,4 +1,5 @@
 """Ortak oturumlar: ısınma (Yarım harita) ve uzman istasyonu. Durum bellekte; arayüz saniyede bir GET ile yoklar."""
+
 import copy
 
 import ai
@@ -37,9 +38,23 @@ def olustur(a_id, b_id, tip=None):
     # Kademeli öğrenci varsa ilk sıra ve tema onun: öngörülebilirlik
     ilk = next((o["id"] for o in (A, B) if engine.kademeli(o)), a_id)
     tema = state.SINIF[ilk]["tercih_profili"]["ilgi_alani"]
-    o = {"id": oid, "tip": tip, "ogrenciler": [a_id, b_id], "odak": odak, "sira": ilk, "adim_no": 1,
-         "paylasilan": [], "aciklama": None, "anlama_kontrolu": None, "ipucu_acildi": False,
-         "mola": None, "bitti": False, "kopru_tasi": False, "yeni_istasyon": False, "kart_kaynagi": None}
+    o = {
+        "id": oid,
+        "tip": tip,
+        "ogrenciler": [a_id, b_id],
+        "odak": odak,
+        "sira": ilk,
+        "adim_no": 1,
+        "paylasilan": [],
+        "aciklama": None,
+        "anlama_kontrolu": None,
+        "ipucu_acildi": False,
+        "mola": None,
+        "bitti": False,
+        "kopru_tasi": False,
+        "yeni_istasyon": False,
+        "kart_kaynagi": None,
+    }
     if tip == "isinma":
         oyun = copy.deepcopy(_oyun_sec(tema))
         o["oyun"] = oyun
@@ -48,10 +63,17 @@ def olustur(a_id, b_id, tip=None):
         if not odak:
             raise HamleHatasi("Bu ikili için uzman istasyonu adımı yok")
         anl, ogr = state.SINIF[odak["anlatan"]], state.SINIF[odak["ogrenen"]]
-        kart, kaynak = ai.kopru_karti({
-            "anlatan": anl["id"], "ogrenen": ogr["id"], "adim": odak["adim"],
-            "adim_adi": state.ADIM_ADLARI[odak["adim"]], "ilgi_alani": tema,
-            "iletisim": anl["tercih_profili"]["iletisim"], "sade_mod": anl["tercih_profili"]["sade_mod"]})
+        kart, kaynak = ai.kopru_karti(
+            {
+                "anlatan": anl["id"],
+                "ogrenen": ogr["id"],
+                "adim": odak["adim"],
+                "adim_adi": state.ADIM_ADLARI[odak["adim"]],
+                "ilgi_alani": tema,
+                "iletisim": anl["tercih_profili"]["iletisim"],
+                "sade_mod": anl["tercih_profili"]["sade_mod"],
+            }
+        )
         o["kart"], o["kart_kaynagi"] = kart, kaynak
         o["sira"] = odak["anlatan"]
     state.OTURUMLAR[oid] = o
@@ -85,7 +107,12 @@ def _bitir(o):
         ogr, adim = state.SINIF[o["odak"]["ogrenen"]], o["odak"]["adim"]
         eski = ogr["skorlar"][adim]
         ogr["skorlar"][adim] = round(min(1.0, eski + PUAN_ARTISI), 2)
-        o["skor_degisimi"] = {"ogrenci": ogr["id"], "adim": adim, "eski": eski, "yeni": ogr["skorlar"][adim]}
+        o["skor_degisimi"] = {
+            "ogrenci": ogr["id"],
+            "adim": adim,
+            "eski": eski,
+            "yeni": ogr["skorlar"][adim],
+        }
 
 
 def hamle(o, ogrenci, tur, deger=None):
@@ -131,7 +158,7 @@ def hamle(o, ogrenci, tur, deger=None):
         if dogru:
             _bitir(o)
         else:
-            o["ipucu_acildi"] = True   # yanlış cevap can götürmez, ipucu açar
+            o["ipucu_acildi"] = True  # yanlış cevap can götürmez, ipucu açar
         return {}
     elif tur != "sira_gec":
         raise HamleHatasi(f"Bilinmeyen hamle: {tur}")
