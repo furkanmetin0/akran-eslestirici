@@ -378,3 +378,74 @@ def test_yargi_listesi_icerik_denetimiyle_ayni():
     for adim in ("M1", "M2", "M3", "M4"):
         for k in state.YEDEK_PROVALAR["adimlar"][adim]:
             ai.ProvaGeriBildirimi.model_validate(k)
+
+
+# ---------- A4: kademeli köprüye bağlama ----------
+
+
+def _asama0_ogrencisi():
+    """P4'ü onaylarla programa alır (Aşama 0), tanıdık grubu kurar, keşfi bitirir, hazırım der."""
+    c.put(
+        "/api/teacher/students/P4/program",
+        json={"aktif": True, "aile_onayi": True, "ogrenci_onayi": True},
+    )
+    c.put("/api/teacher/students/P4/familiar", json={"akranlar": ["P2"], "akran_onayi": True})
+    c.post("/api/play/discovery/P4/complete")
+    c.put("/api/play/ready/P4", json={"hazirim": True})
+
+
+def _asama_onerisi(ogrenci):
+    return [
+        x
+        for x in c.get("/api/play/decisions").json()["bekleyen"]
+        if x["tur"] == "asama_gecisi" and x["ogrenci"] == ogrenci
+    ]
+
+
+def test_asama0_isinma_provasi_olmadan_oneri_gelmez():
+    _asama0_ogrencisi()
+    assert _asama_onerisi("P4") == []
+    k = c.get("/api/teacher/students/P4").json()
+    kosul = {x["ad"]: (x["tamam"], x["deger"]) for x in k["kademeli"]["gecis_kosullari"]}
+    assert kosul["En az 1 ısınma provası"] == (False, "0")
+    assert kosul["Keşif ekranı tamamlandı"][0] and kosul['Öğrenci "hazırım" dedi'][0]
+
+
+def test_bir_isinma_provasi_bitince_oneri_gelir():
+    _asama0_ogrencisi()
+    pid = _prova("P4")["id"]
+    _hamle(pid, "ayril")  # bitirilen prova sayılmaz
+    assert _asama_onerisi("P4") == []
+    pid = _prova("P4")["id"]
+    _hamle(pid, "cevap", state.PROVA_OTURUMLARI[pid]["oyun"]["dogru"])
+    oneri = _asama_onerisi("P4")
+    assert len(oneri) == 1 and "Aşama 1" in oneri[0]["metin"]
+    assert "1 ısınma provası" in oneri[0]["dayanak"]
+    adim = c.get("/api/play/steps/ogretmen_karari", params={"ogrenci": "P4"}).json()
+    assert {x["ad"]: x["tamam"] for x in adim["canli"]["kosullar"]}["En az 1 ısınma provası"]
+
+
+def test_asama1_kosullari_hazirliktan_etkilenmez():
+    k = c.get("/api/teacher/students/P7").json()
+    adlar = [x["ad"] for x in k["kademeli"]["gecis_kosullari"]]
+    assert "En az 1 ısınma provası" not in adlar
+    pid = _prova()["id"]
+    _hamle(pid, "cevap", state.PROVA_OTURUMLARI[pid]["oyun"]["dogru"])
+    k2 = c.get("/api/teacher/students/P7").json()
+    assert k2["kademeli"]["gecis_kosullari"] == k["kademeli"]["gecis_kosullari"]
+
+
+def test_ogrenci_kartinda_hazirlik_sayilari_metin_yok(monkeypatch):
+    monkeypatch.delenv("LLM_API_KEY", raising=False)
+    _anlat()
+    h = c.get("/api/teacher/students/P7").json()["hazirlik"]
+    assert set(h) == {"tur_tamam", "isinma", "kalip", "anlatma", "son"}
+    assert h["anlatma"] == 2 and h["isinma"] == 2 and h["tur_tamam"]
+    assert c.get("/api/teacher/students/P4").json()["hazirlik"] == {
+        "tur_tamam": False,
+        "isinma": 0,
+        "kalip": 0,
+        "anlatma": 0,
+        "son": None,
+    }
+    assert "P4" not in state.HAZIRLIK  # kartı okumak kayıt açmaz
