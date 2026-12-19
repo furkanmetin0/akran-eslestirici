@@ -1,4 +1,5 @@
-// Uygulama genelindeki sabitler: sayfa adları ve bu cihazı kullanan öğrenci.
+// Uygulama genelindeki sabitler: sayfa adları ve avatar renkleri.
+// Bu cihazı kullanan öğrenci artık girişten gelir: useKimlik().ogrenciId (giris/kimlik.ts).
 export type Sayfa =
   | "kesfet"
   | "oyna"
@@ -10,9 +11,6 @@ export type Sayfa =
   | "teshis";
 
 export const SAYFALAR: Sayfa[] = ["kesfet", "oyna", "hazirlik", "etkinlikler", "arkadaslar", "profil", "ogretmen", "teshis"];
-
-/** Bu cihazda ekranı kullanan öğrenci (demo: Deniz). */
-export const BEN = "P7";
 
 /** Her öğrenciye sabit bir avatar rengi (id sırasına göre). */
 const AVATAR_RENKLERI = ["#3d7fe6", "#2f9a68", "#7b5ce0", "#ef9d2a", "#ff6b4a", "#1f9bb5", "#d4508a", "#5a6acf"];
