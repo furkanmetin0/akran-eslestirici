@@ -28,16 +28,16 @@ export default function App() {
   const [bildirim, setBildirim] = useState<string | null>(null);
   const saglik = usePolling(api.saglik, 5000);
 
-  const [sinifHatasi, setSinifHatasi] = useState(false);
+  const [sinifHatasi, setSinifHatasi] = useState<string | null>(null);
   const sinifGetir = useCallback(
     () =>
       api
         .sinif()
         .then((s) => {
           setSinif(s);
-          setSinifHatasi(false);
+          setSinifHatasi(null);
         })
-        .catch(() => setSinifHatasi(true)),
+        .catch((e: Error) => setSinifHatasi(e.message || "bilinmeyen hata")),
     [],
   );
 
@@ -84,7 +84,9 @@ export default function App() {
     }
   };
 
-  const baglanti = saglik.veri ? "bagli" : saglik.hata ? "kopuk" : "bekleniyor";
+  // Eski iskelet de /api/saglik cevabı verir ama "surum" alanı yoktur: o durumda yeni uçlar çalışmaz.
+  const eskiBackend = !!saglik.veri && saglik.veri.surum !== "kopruacik-mvp";
+  const baglanti = saglik.veri ? (eskiBackend ? "eski" : "bagli") : saglik.hata ? "kopuk" : "bekleniyor";
 
   return (
     <>
@@ -121,9 +123,11 @@ export default function App() {
                 ? saglik.veri?.llm
                   ? "Yapay zekâ bağlı"
                   : "Hazır kartlarla çalışıyor"
-                : baglanti === "kopuk"
-                  ? "Sunucu kapalı"
-                  : "Bağlanıyor"}
+                : baglanti === "eski"
+                  ? "Eski backend çalışıyor"
+                  : baglanti === "kopuk"
+                    ? "Sunucu kapalı"
+                    : "Bağlanıyor"}
             </span>
             <button type="button" className="dugme dugme--sessiz dugme--kucuk" aria-pressed={sade} onClick={() => setSade((x) => !x)}>
               Sade görünüm
@@ -141,10 +145,22 @@ export default function App() {
         )}
 
         <main className="icerik">
-          {(baglanti === "kopuk" || (sinifHatasi && !sinif)) && (
+          {baglanti === "kopuk" && (
             <p className="bilgi-karti bilgi-karti--uyari" role="alert">
-              Sunucuya ulaşılamıyor. Backend klasöründe <code>uvicorn main:app --reload</code> komutunu çalıştırıp
-              sayfayı yenileyin.
+              Sunucuya ulaşılamıyor. Backend klasöründe <code>uvicorn main:app --reload</code> komutunu çalıştırın;
+              sayfa kendiliğinden bağlanır.
+            </p>
+          )}
+          {baglanti === "eski" && (
+            <p className="bilgi-karti bilgi-karti--uyari" role="alert">
+              8000 portunda KöprüAçık'ın eski backend'i çalışıyor; yeni özellikler bu yüzden görünmüyor. Çalışan uvicorn
+              penceresinde Ctrl + C yapın, ardından backend klasöründe <code>git pull</code> ve{" "}
+              <code>uvicorn main:app --reload</code> komutlarını çalıştırın.
+            </p>
+          )}
+          {baglanti === "bagli" && sinifHatasi && !sinif && (
+            <p className="bilgi-karti bilgi-karti--uyari" role="alert">
+              Sunucu açık ama sınıf verisi alınamadı: {sinifHatasi}. uvicorn penceresindeki hata satırını kontrol edin.
             </p>
           )}
           {!sinif ? (

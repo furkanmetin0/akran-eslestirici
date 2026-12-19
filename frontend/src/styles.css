@@ -202,7 +202,8 @@ button {
   background: var(--petrol);
 }
 
-.baglanti--kopuk::before {
+.baglanti--kopuk::before,
+.baglanti--eski::before {
   background: var(--turuncu);
 }
 

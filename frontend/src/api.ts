@@ -48,7 +48,7 @@ export type HamleTuru =
   | "devam";
 
 export const api = {
-  saglik: () => istek<{ durum: string; llm: boolean }>("/saglik"),
+  saglik: () => istek<{ durum: string; llm?: boolean; surum?: string }>("/saglik"),
   sinif: () => istek<Sinif>("/class"),
   konu: () => istek<Konu>("/topic"),
   ogrenci: (id: string) => istek<Ogrenci>(`/students/${id}`),

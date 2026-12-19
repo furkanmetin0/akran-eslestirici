@@ -24,7 +24,14 @@ def _uzman_istasyonu():
 
 def test_saglik():
     r = c.get("/api/saglik").json()
-    assert r["durum"] == "çalışıyor" and "llm" in r
+    assert r["durum"] == "çalışıyor" and r["surum"] == "kopruacik-mvp" and "llm" in r
+
+
+def test_eski_komut_da_yeni_apiyi_baslatir():
+    from app.main import app as eski_yol
+
+    r = TestClient(eski_yol).get("/api/class")
+    assert r.status_code == 200 and r.json()["ogrenciler"]
 
 
 def test_ortak_gorev_iki_ogrenci_de_cevaplar_yanlis_can_goturmez():
