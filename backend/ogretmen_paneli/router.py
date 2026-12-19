@@ -21,10 +21,13 @@ class ProgramGirdi(BaseModel):
     aktif: bool
     asama: int | None = None
     gerekce: str | None = None
+    aile_onayi: bool = False  # programa alırken zorunlu
+    ogrenci_onayi: bool = False  # programa alırken zorunlu
 
 
 class TanidikGirdi(BaseModel):
     akranlar: list[str]
+    akran_onayi: bool = False  # seçilen arkadaşların onayı alındı mı
 
 
 class AsamaGirdi(BaseModel):
@@ -42,7 +45,14 @@ def kart(ogrenci_id: str):
 def program(ogrenci_id: str, body: ProgramGirdi):
     _ogrenci(ogrenci_id)
     try:
-        kademeli.program_ayarla(ogrenci_id, body.aktif, body.asama, body.gerekce)
+        kademeli.program_ayarla(
+            ogrenci_id,
+            body.aktif,
+            body.asama,
+            body.gerekce,
+            aile_onayi=body.aile_onayi,
+            ogrenci_onayi=body.ogrenci_onayi,
+        )
     except kademeli.KademeliHatasi as e:
         raise HTTPException(409, str(e)) from e
     return ogrenci_karti.kart(ogrenci_id)
@@ -52,7 +62,7 @@ def program(ogrenci_id: str, body: ProgramGirdi):
 def tanidik(ogrenci_id: str, body: TanidikGirdi):
     _ogrenci(ogrenci_id)
     try:
-        kademeli.tanidik_ayarla(ogrenci_id, body.akranlar)
+        kademeli.tanidik_ayarla(ogrenci_id, body.akranlar, body.akran_onayi)
     except kademeli.KademeliHatasi as e:
         raise HTTPException(409, str(e)) from e
     return ogrenci_karti.kart(ogrenci_id)

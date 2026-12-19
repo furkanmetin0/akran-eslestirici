@@ -113,6 +113,8 @@ export function OgrenciKarti({
           </dl>
           <p className="kucuk-not">
             Son 3 oturumda {k.katilim.son_oturumlarda_mola} mola, {k.katilim.son_oturumlarda_erken_ayrilma} erken ayrılma.
+            {k.katilim.bu_asamada &&
+              ` Bu aşamada ${k.katilim.bu_asamada.oturum} oturum, ${k.katilim.bu_asamada.mola} mola.`}
             Öğrenci {k.katilim.hazirim ? '"hazırım" dedi.' : 'henüz "hazırım" demedi.'}
           </p>
         </div>

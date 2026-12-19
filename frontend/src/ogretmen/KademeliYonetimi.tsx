@@ -3,12 +3,14 @@ import { api } from "../api";
 import type { OgrenciKarti } from "../types";
 
 const SAAT = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const GUN = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long" });
 const KAYNAK: Record<string, string> = { ogretmen: "Öğretmen", oneri: "Öneri onaylandı", geri_alma: "Geri alındı" };
 const EN_FAZLA = 3;
 
 /**
  * Kademeli köprü yönetimi (öğrenci kartının içinde):
- * aşama çizelgesi, önceki/sonraki aşama, programa alma/çıkarma, tanıdık akran grubu, aşama geçmişi.
+ * aşama çizelgesi, geçiş koşulları, önceki/sonraki aşama, programa alma/çıkarma (aile ve öğrenci onayıyla),
+ * tanıdık akran grubu (akran onayıyla), aşama geçmişi.
  */
 export function KademeliYonetimi({
   kart,
@@ -22,10 +24,20 @@ export function KademeliYonetimi({
   const [secili, setSecili] = useState<string[]>(kp.tanidik.map((t) => t.id));
   const [mesaj, setMesaj] = useState<string | null>(null);
   const [bekliyor, setBekliyor] = useState(false);
+  const [aileOnayi, setAileOnayi] = useState(false);
+  const [ogrenciOnayi, setOgrenciOnayi] = useState(false);
+  const [akranOnayi, setAkranOnayi] = useState(false);
 
   // Başka bir öğrenciye geçilince ya da sunucudan yeni grup gelince seçim güncellenir.
   const tanidikAnahtari = kp.tanidik.map((t) => t.id).join(",");
-  useEffect(() => setSecili(tanidikAnahtari ? tanidikAnahtari.split(",") : []), [tanidikAnahtari, kart.id]);
+  useEffect(() => {
+    setSecili(tanidikAnahtari ? tanidikAnahtari.split(",") : []);
+    setAkranOnayi(false);
+  }, [tanidikAnahtari, kart.id]);
+  useEffect(() => {
+    setAileOnayi(false);
+    setOgrenciOnayi(false);
+  }, [kart.id, kp.aktif]);
 
   const islem = async (fn: () => Promise<OgrenciKarti>, basari: string) => {
     setBekliyor(true);
@@ -55,11 +67,28 @@ export function KademeliYonetimi({
             Öğrenci olağan sınıf akışında. Sosyal etkileşimde destek gerekiyorsa, aile ve öğrencinin onayıyla kademeli
             programa alabilirsiniz. Öğrenci Aşama 0 (Keşif) ile başlar.
           </p>
+          <fieldset className="onay-kutulari">
+            <legend>Onaylar (ikisi de gerekli)</legend>
+            <label>
+              <input type="checkbox" checked={aileOnayi} onChange={(e) => setAileOnayi(e.target.checked)} />
+              Ailenin onayı alındı
+            </label>
+            <label>
+              <input type="checkbox" checked={ogrenciOnayi} onChange={(e) => setOgrenciOnayi(e.target.checked)} />
+              Öğrencinin onayı alındı
+            </label>
+            <p className="kucuk-not">Yalnızca onayın alındığı ve tarihi kaydedilir; belge ya da gerekçe saklanmaz.</p>
+          </fieldset>
           <button
             type="button"
             className="dugme dugme--kucuk"
-            disabled={bekliyor}
-            onClick={() => islem(() => api.programAyarla(kart.id, true), "Öğrenci kademeli programa alındı.")}
+            disabled={bekliyor || !aileOnayi || !ogrenciOnayi}
+            onClick={() =>
+              islem(
+                () => api.programAyarla(kart.id, true, { aile_onayi: aileOnayi, ogrenci_onayi: ogrenciOnayi }),
+                "Öğrenci kademeli programa alındı.",
+              )
+            }
           >
             Kademeli programa al
           </button>
@@ -74,6 +103,31 @@ export function KademeliYonetimi({
               </li>
             ))}
           </ol>
+
+          {kp.onay && (
+            <p className="kucuk-not">Aile ve öğrenci onayı: {GUN.format(new Date(kp.onay.zaman))}.</p>
+          )}
+
+          {kp.gecis_kosullari.length > 0 && (
+            <div className="kademeli-yonetimi__kosullar">
+              <h4>Sonraki aşamaya geçiş koşulları (bu aşamada)</h4>
+              <ul className="kosul-listesi">
+                {kp.gecis_kosullari.map((k) => (
+                  <li key={k.ad} className={k.tamam ? "kosul kosul--tamam" : "kosul"}>
+                    <span className="kosul__isaret" aria-hidden="true">
+                      {k.tamam ? "✓" : "•"}
+                    </span>
+                    <span className="kosul__ad">{k.ad}</span>
+                    <span className="kosul__deger">{k.deger}</span>
+                    <span className="gorunmez">{k.tamam ? "sağlandı" : "henüz sağlanmadı"}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="kucuk-not">
+                Koşullar sağlanınca öneri gelir; geçişi siz onaylarsınız. Sayılar aşama değişince sıfırlanır.
+              </p>
+            </div>
+          )}
 
           <div className="kademeli-yonetimi__kontroller">
             <label className="karar-karti__gerekce">
@@ -107,7 +161,7 @@ export function KademeliYonetimi({
                 type="button"
                 className="dugme dugme--kucuk dugme--sessiz"
                 disabled={bekliyor}
-                onClick={() => islem(() => api.programAyarla(kart.id, false, gerekce), "Öğrenci programdan çıktı.")}
+                onClick={() => islem(() => api.programAyarla(kart.id, false, { gerekce }), "Öğrenci programdan çıktı.")}
               >
                 Programdan çıkar
               </button>
@@ -121,7 +175,7 @@ export function KademeliYonetimi({
             </legend>
             <p className="kucuk-not">
               Aşama 1 ve 2'de öğrenci yalnızca bu arkadaşlarla eşleşir; grup dönüşümlü çalışır, böylece hep aynı
-              arkadaş yorulmaz. Akranın da onayını alın.
+              arkadaş yorulmaz. Akran da gönüllüdür: grubu kaydetmeden önce onayını alın.
             </p>
             <div className="secim-dugmeleri">
               {kart.sinif_arkadaslari.map((a) => (
@@ -137,11 +191,20 @@ export function KademeliYonetimi({
                 </button>
               ))}
             </div>
+            {grupDegisti && (
+              <label className="onay-kutusu">
+                <input type="checkbox" checked={akranOnayi} onChange={(e) => setAkranOnayi(e.target.checked)} />
+                Seçtiğim arkadaşların onayını aldım
+              </label>
+            )}
+            {kp.akran_onayi && !grupDegisti && (
+              <p className="kucuk-not">Akran onayı: {GUN.format(new Date(kp.akran_onayi.zaman))}.</p>
+            )}
             <button
               type="button"
               className="dugme dugme--ana dugme--kucuk"
-              disabled={bekliyor || !grupDegisti || secili.length === 0}
-              onClick={() => islem(() => api.tanidikAyarla(kart.id, secili), "Tanıdık akran grubu kaydedildi.")}
+              disabled={bekliyor || !grupDegisti || secili.length === 0 || !akranOnayi}
+              onClick={() => islem(() => api.tanidikAyarla(kart.id, secili, akranOnayi), "Tanıdık akran grubu kaydedildi.")}
             >
               Grubu kaydet
             </button>

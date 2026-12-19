@@ -398,6 +398,8 @@ export interface OgrenciKarti {
     son_oturumlarda_mola: number;
     son_oturumlarda_erken_ayrilma: number;
     anlatici_oldugu: number;
+    /** İçinde bulunulan aşamanın başından beri; program dışındaysa null. */
+    bu_asamada: { oturum: number; mola: number; erken_ayrilma: number } | null;
   };
   kademeli: {
     aktif: boolean;
@@ -406,6 +408,9 @@ export interface OgrenciKarti {
     asamalar: { no: number; ad: string; durum: "gecildi" | "burada" | "sirada" }[];
     tanidik: { id: string; ad: string }[];
     gecmis: AsamaKaydi[];
+    gecis_kosullari: { ad: string; deger: string; tamam: boolean }[];
+    onay: { aile: boolean; ogrenci: boolean; zaman: string } | null;
+    akran_onayi: { akranlar: string[]; zaman: string } | null;
   };
   ikili_gecmisi: IkiliKaydi[];
   es_ozeti: { es: string; es_ad: string; oturum: number; basarili: number }[];

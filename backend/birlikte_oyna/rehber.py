@@ -7,6 +7,7 @@ kısa cümle, mecaz yok, etiket yok.
 
 import engine
 import state
+from ogretmen_paneli import gecis
 
 from . import akis, eslesme, isinma, ogretmen_karari, sinif_koprusu, tercihler
 from .oturum import ogrencinin_son_oturumu
@@ -182,28 +183,8 @@ def _canli_isinma(ogrenci_id):
 
 
 def _canli_ogretmen_karari(ogrenci_id):
-    o = state.SINIF[ogrenci_id]
-    k = o["katilim"]
-    kp = o["kademeli_program"]
     return {
-        "kosullar": [
-            {
-                "ad": "Kademeli programda",
-                "deger": "Evet" if kp.get("aktif") else "Hayır",
-                "tamam": bool(kp.get("aktif")),
-            },
-            {
-                "ad": "Tamamlanan oturum (en az 3)",
-                "deger": str(k["tamamlanan_oturum"]),
-                "tamam": k["tamamlanan_oturum"] >= 3,
-            },
-            {"ad": "Mola sayısı (en çok 1)", "deger": str(k["mola"]), "tamam": k["mola"] <= 1},
-            {
-                "ad": 'Öğrenci "hazırım" dedi',
-                "deger": "Evet" if k.get("hazirim") else "Hayır",
-                "tamam": bool(k.get("hazirim")),
-            },
-        ],
+        "kosullar": gecis.kosullar(ogrenci_id),
         "ozet": ogretmen_karari.ozet(ogrenci_id),
         "gecmis": ogretmen_karari.gecmis(ogrenci_id),
     }

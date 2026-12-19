@@ -3650,3 +3650,34 @@ button.demo-adimlari__adim--aktif:hover {
     animation: none !important;
   }
 }
+
+/* Kademeli köprü: aile, öğrenci ve akran onayı kutuları */
+.onay-kutulari {
+  border: var(--cizgi);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin: 0 0 10px;
+}
+
+.onay-kutulari legend {
+  font-weight: 700;
+  padding: 0 4px;
+}
+
+.onay-kutulari label,
+.onay-kutusu {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+}
+
+.onay-kutulari input,
+.onay-kutusu input {
+  width: 20px;
+  height: 20px;
+}
+
+.kademeli-yonetimi__kosullar {
+  margin: 10px 0;
+}

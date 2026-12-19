@@ -8,6 +8,7 @@ import engine
 import ogretmen
 import state
 
+from . import gecis
 from .kademeli import ASAMA_ADLARI, gecmis
 
 ILETISIM = {
@@ -139,6 +140,7 @@ def kart(ogrenci_id):
             "son_oturumlarda_mola": sum(x["mola"] for x in son3),
             "son_oturumlarda_erken_ayrilma": sum(1 for x in son3 if x["erken_ayrilma"]),
             "anlatici_oldugu": sum(1 for x in ikili if x["rol"] == "Anlattı" and x["basarili"]),
+            "bu_asamada": gecis.sayilar(ogrenci_id) if kp.get("aktif") else None,
         },
         "kademeli": {
             "aktif": bool(kp.get("aktif")),
@@ -149,6 +151,9 @@ def kart(ogrenci_id):
                 {"id": t, "ad": state.SINIF[t]["ad"]} for t in kp.get("tanidik_akranlar", [])
             ],
             "gecmis": list(reversed(gecmis(ogrenci_id))),
+            "gecis_kosullari": gecis.kosullar(ogrenci_id) if kp.get("aktif") else [],
+            "onay": kp.get("onay"),
+            "akran_onayi": kp.get("akran_onayi"),
         },
         "ikili_gecmisi": ikili,
         "es_ozeti": _es_ozeti(ikili),

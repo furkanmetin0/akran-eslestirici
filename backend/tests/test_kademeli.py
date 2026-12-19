@@ -110,15 +110,35 @@ def test_ogrenci_karti():
     assert k["katilim"]["mola"] == 1 and "P7" not in [x["id"] for x in k["sinif_arkadaslari"]]
 
 
-def test_tanidik_grubu_ve_program():
-    r = c.put("/api/teacher/students/P7/familiar", json={"akranlar": ["P1", "P3", "P5"]})
-    assert [t["id"] for t in r.json()["kademeli"]["tanidik"]] == ["P1", "P3", "P5"]
-    assert c.put("/api/teacher/students/P7/familiar", json={"akranlar": ["P7"]}).status_code == 409
-    assert c.put("/api/teacher/students/P7/familiar", json={"akranlar": []}).status_code == 409
-    assert c.put("/api/teacher/students/P7/familiar", json={"akranlar": ["P9"]}).status_code == 409
+def _tanidik(akranlar, onay=True):
+    return c.put(
+        "/api/teacher/students/P7/familiar", json={"akranlar": akranlar, "akran_onayi": onay}
+    )
 
-    r = c.put("/api/teacher/students/P4/program", json={"aktif": True}).json()
+
+def test_tanidik_grubu_ve_program():
+    r = _tanidik(["P1", "P3", "P5"])
+    assert [t["id"] for t in r.json()["kademeli"]["tanidik"]] == ["P1", "P3", "P5"]
+    assert r.json()["kademeli"]["akran_onayi"]["akranlar"] == ["P1", "P3", "P5"]
+    assert _tanidik(["P7"]).status_code == 409
+    assert _tanidik([]).status_code == 409
+    assert _tanidik(["P9"]).status_code == 409
+    assert _tanidik(["P1"], onay=False).status_code == 409  # akran da gönüllü
+
+    # Aile ve öğrenci onayı olmadan programa alınmaz.
+    assert c.put("/api/teacher/students/P4/program", json={"aktif": True}).status_code == 409
+    assert (
+        c.put(
+            "/api/teacher/students/P4/program", json={"aktif": True, "aile_onayi": True}
+        ).status_code
+        == 409
+    )
+    r = c.put(
+        "/api/teacher/students/P4/program",
+        json={"aktif": True, "aile_onayi": True, "ogrenci_onayi": True},
+    ).json()
     assert r["kademeli"]["aktif"] and r["kademeli"]["asama"] == 0
+    assert r["kademeli"]["onay"]["aile"] and r["kademeli"]["onay"]["ogrenci"]
     r = c.put("/api/teacher/students/P4/program", json={"aktif": False}).json()
     assert not r["kademeli"]["aktif"] and r["kademeli"]["asama"] is None
 
@@ -191,3 +211,46 @@ def test_tesekkur_karti():
         ).status_code
         == 409
     )
+
+
+# ---------- Geçiş koşulları aşama içinde sayılır ----------
+
+
+def test_kosullar_asama_basindan_sayilir():
+    k = c.get("/api/teacher/students/P7").json()
+    assert k["katilim"]["bu_asamada"] == {"oturum": 2, "mola": 1, "erken_ayrilma": 0}
+    _asama2()
+    # Aşama 2'ye geçince sayaç sıfırlanır: ısınma oturumları Aşama 3 önerisini tetiklemez.
+    k = c.get("/api/teacher/students/P7").json()
+    assert k["katilim"]["bu_asamada"]["oturum"] == 0
+    c.put("/api/play/ready/P7", json={"hazirim": True})
+    bekleyen = c.get("/api/play/decisions").json()["bekleyen"]
+    assert not [x for x in bekleyen if x["tur"] == "asama_gecisi" and x["ogrenci"] == "P7"]
+    kosul = {x["ad"]: x["tamam"] for x in k["kademeli"]["gecis_kosullari"]}
+    assert kosul["Uzman istasyonu (en az 1)"] is False
+
+
+def test_asama2_bir_uzman_istasyonu_ve_hazirimla_asama3_onerisi():
+    _asama2()
+    o = c.post("/api/sessions", json={"ogrenci_a": "P7", "ogrenci_b": "P1"}).json()
+    oid = o["id"]
+    _hamle(oid, "P7", "aciklama", "Payları aynıysa paydası küçük olan kesir daha büyüktür.")
+    _hamle(oid, "P1", "ortak_gorev", state.OTURUMLAR[oid]["kart"]["ortak_gorev"]["dogru"])
+    _hamle(oid, "P1", "anlama_kontrolu", state.OTURUMLAR[oid]["kart"]["anlama_kontrolu"]["dogru"])
+    c.put("/api/play/ready/P7", json={"hazirim": True})
+    oneri = next(
+        x for x in c.get("/api/play/decisions").json()["bekleyen"] if x["tur"] == "asama_gecisi"
+    )
+    assert "Aşama 3" in oneri["metin"] and "1 uzman istasyonu" in oneri["dayanak"]
+
+
+def test_karar_geri_alininca_asama_sayaci_korunur():
+    _isinma_bitir()
+    c.put("/api/play/ready/P7", json={"hazirim": True})
+    oneri = next(
+        x for x in c.get("/api/play/decisions").json()["bekleyen"] if x["tur"] == "asama_gecisi"
+    )
+    c.post(f"/api/play/decisions/{oneri['id']}", json={"karar": "uygula"})
+    c.post("/api/play/decisions/undo")
+    k = c.get("/api/teacher/students/P7").json()
+    assert k["kademeli"]["asama"] == 1 and k["katilim"]["bu_asamada"]["oturum"] == 3

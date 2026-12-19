@@ -109,10 +109,13 @@ export const api = {
 
   // Öğretmen paneli: öğrenci kartı ve kademeli program yönetimi
   ogrenciKarti: (id: string) => istek<OgrenciKarti>(`/teacher/students/${id}`),
-  programAyarla: (id: string, aktif: boolean, gerekce?: string) =>
-    istek<OgrenciKarti>(`/teacher/students/${id}/program`, { method: "PUT", body: { aktif, gerekce } }),
-  tanidikAyarla: (id: string, akranlar: string[]) =>
-    istek<OgrenciKarti>(`/teacher/students/${id}/familiar`, { method: "PUT", body: { akranlar } }),
+  programAyarla: (
+    id: string,
+    aktif: boolean,
+    secenek: { gerekce?: string; aile_onayi?: boolean; ogrenci_onayi?: boolean } = {},
+  ) => istek<OgrenciKarti>(`/teacher/students/${id}/program`, { method: "PUT", body: { aktif, ...secenek } }),
+  tanidikAyarla: (id: string, akranlar: string[], akran_onayi: boolean) =>
+    istek<OgrenciKarti>(`/teacher/students/${id}/familiar`, { method: "PUT", body: { akranlar, akran_onayi } }),
   asamaAdim: (id: string, yon: "ileri" | "geri", gerekce?: string) =>
     istek<OgrenciKarti>(`/teacher/students/${id}/stage`, { method: "POST", body: { yon, gerekce } }),
 

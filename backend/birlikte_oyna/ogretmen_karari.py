@@ -16,6 +16,18 @@ from ogretmen_paneli import kademeli
 
 from .ortak import HamleHatasi
 
+# Öğrenciye gösterilen kısa cümleler: aşamaya göre bir sonraki oturum ne olacak.
+SONRAKI = {
+    1: "Bir sonraki oturum ısınma oyunu.",
+    2: "Bir sonraki oturum uzman istasyonu.",
+    3: "Artık sınıfın olağan akran oturumlarına katılıyorsun.",
+}
+DEVAM = {
+    0: "Keşfe devam.",
+    1: "Isınma oyunlarına devam.",
+    2: "Uzman istasyonlarına devam.",
+}
+
 
 def bekleyenler(ogrenci_id=None):
     """Karar bekleyen öneriler; ogrenci_id verilirse yalnızca o öğrenciyle ilgili olanlar."""
@@ -47,6 +59,7 @@ def karar_ver(oneri_id, karar, gerekce=None):
         if kp.get("aktif") and 0 <= kp["asama"] + yon <= 3:
             etki = {"ogrenci": o["id"], "eski_asama": kp["asama"], "yeni_asama": kp["asama"] + yon}
             # Yeni aşamada öğrenci kendi "hazırım"ını yeniden verir (asama_degistir sıfırlar).
+            etki["eski_baslangic"] = kp.get("asama_baslangic", 0)
             kademeli.asama_degistir(
                 o["id"], etki["yeni_asama"], "oneri", gerekce or oneri["dayanak"]
             )
@@ -73,7 +86,11 @@ def geri_al():
     if kayit["etki"]:
         e = kayit["etki"]
         kademeli.asama_degistir(
-            e["ogrenci"], e["eski_asama"], "geri_alma", "Öğretmen kararı geri aldı"
+            e["ogrenci"],
+            e["eski_asama"],
+            "geri_alma",
+            "Öğretmen kararı geri aldı",
+            baslangic=e.get("eski_baslangic"),
         )
         if kayit["oneri"]["tur"] == "asama_gecisi":
             # Öneri tekrar görünsün: öğrencinin "hazırım"ı ve tamamladığı keşif geri gelir.
@@ -97,17 +114,14 @@ def ozet(ogrenci_id):
         mesaj = "Öğretmenin, oturumlara bakıp bir sonraki aşamaya geçmeye karar verecek."
     elif son and son["karar"] == "uygula":
         durum = "onaylandi"
-        mesaj = (
-            f"Öğretmenin onayladı: artık Aşama {kp['asama']}. Bir sonraki oturum uzman istasyonu."
-        )
+        mesaj = f"Öğretmenin onayladı: artık Aşama {kp['asama']}. {SONRAKI.get(kp['asama'], '')}"
     elif son:
         durum = "ertelendi"
-        mesaj = "Öğretmenin şimdilik bu aşamada devam etmeyi seçti. Isınma oyunlarına devam."
+        mesaj = "Öğretmenin şimdilik bu aşamada devam etmeyi seçti. " + DEVAM.get(kp["asama"], "")
     elif kp.get("aktif") and kp["asama"] < 3:
         durum = "gerekmiyor"
         mesaj = (
-            "Henüz karar zamanı değil. Isınma oyunları tamamlanıp koşullar sağlanınca "
-            "öğretmene aşama geçişi önerisi gelir."
+            "Henüz karar zamanı değil. Koşullar sağlanınca öğretmene aşama geçişi önerisi gelir."
         )
     else:
         durum = "gerekmiyor"

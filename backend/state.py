@@ -128,6 +128,22 @@ def reset():
         for o, e, y, g, k, n in _ILK_ASAMA_GECMISI
     )
     DINLEMEK_ISTEYEN.clear()
+    _ilk_program_kayitlari()
+
+
+def _ilk_program_kayitlari():
+    """Demo geçmişine göre: programa giriş onayı, tanıdık akran onayı ve aşama başlangıcı.
+
+    asama_baslangic, öğrencinin şu anki aşamaya geçtiği andan önce biten oturum sayısıdır;
+    geçiş koşulları (ogretmen_paneli/gecis.py) bu noktadan sonraki oturumları sayar.
+    """
+    for k in ASAMA_GECMISI:
+        kp = SINIF[k["ogrenci"]]["kademeli_program"]
+        if k["eski"] is None:
+            kp["onay"] = {"aile": True, "ogrenci": True, "zaman": k["zaman"]}
+            if kp.get("tanidik_akranlar"):
+                kp["akran_onayi"] = {"akranlar": list(kp["tanidik_akranlar"]), "zaman": k["zaman"]}
+        kp["asama_baslangic"] = sum(1 for g in GECMIS if g["tarih"] < k["zaman"])
 
 
 reset()

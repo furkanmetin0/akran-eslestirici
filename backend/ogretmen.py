@@ -5,39 +5,30 @@
 
 import engine
 import state
+from ogretmen_paneli import gecis
 
 SIK_MOLA_ESIGI = 2  # son 3 oturumda mola + erken ayrılma bundan fazlaysa
 
 
+ASAMA_METNI = {
+    0: "Aşama 1'e (ısınma oyunları) geçmeye hazır olabilir.",
+    1: "Aşama 2'ye (ders köprüsü) geçmeye hazır olabilir.",
+    2: "Aşama 3'e (sınıfa katılım) geçmeye hazır olabilir.",
+}
+
+
 def _asama_gecisi(o):
-    kp, k = o["kademeli_program"], o["katilim"]
-    if kp.get("aktif") and kp["asama"] == 0:
-        if k.get("kesif_tamam") and k.get("hazirim"):
-            return {
-                "id": f"asama-{o['id']}-0",
-                "ogrenci": o["id"],
-                "tur": "asama_gecisi",
-                "metin": f"{o['ad']} Aşama 1'e (ısınma oyunları) geçmeye hazır olabilir.",
-                "dayanak": 'Keşif ekranını tamamladı; öğrenci "hazırım" dedi',
-            }
+    """Koşullar ogretmen_paneli/gecis.py'de; burada yalnızca öneri kartına dönüşür."""
+    kp = o["kademeli_program"]
+    if not kp.get("aktif") or kp["asama"] >= 3 or not gecis.hazir_mi(o["id"]):
         return None
-    if (
-        kp.get("aktif")
-        and kp["asama"] < 3
-        and k["tamamlanan_oturum"] >= 3
-        and k["mola"] <= 1
-        and k["hazirim"]
-    ):
-        return {
-            "id": f"asama-{o['id']}-{kp['asama']}",
-            "ogrenci": o["id"],
-            "tur": "asama_gecisi",
-            "metin": f"{o['ad']} Aşama {kp['asama'] + 1}'ye geçmeye hazır olabilir.",
-            "dayanak": (
-                f"{k['tamamlanan_oturum']} oturuma dayanıyor; "
-                f'{k["mola"]} mola; öğrenci "hazırım" dedi'
-            ),
-        }
+    return {
+        "id": f"asama-{o['id']}-{kp['asama']}",
+        "ogrenci": o["id"],
+        "tur": "asama_gecisi",
+        "metin": f"{o['ad']} {ASAMA_METNI[kp['asama']]}",
+        "dayanak": gecis.dayanak(o["id"]),
+    }
 
 
 def _sik_mola(o):

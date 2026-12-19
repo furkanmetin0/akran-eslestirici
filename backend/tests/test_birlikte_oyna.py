@@ -130,7 +130,12 @@ def test_karar_kaydi_ve_geri_alma():
     ozet = c.get("/api/play/decisions", params={"ogrenci": "P7"}).json()
     assert ozet["durum"] == "bekliyor" and ozet["bekleyen"]
     kayit = _asama_onayla().json()["kayit"]
-    assert kayit["etki"] == {"ogrenci": "P7", "eski_asama": 1, "yeni_asama": 2}
+    assert kayit["etki"] == {
+        "ogrenci": "P7",
+        "eski_asama": 1,
+        "yeni_asama": 2,
+        "eski_baslangic": 0,
+    }
     assert kayit["gerekce"] == "3 oturum iyi geçti"
     assert c.get("/api/play/decisions", params={"ogrenci": "P7"}).json()["durum"] == "onaylandi"
 
