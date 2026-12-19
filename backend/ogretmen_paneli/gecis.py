@@ -7,7 +7,7 @@ sağlanması (sistemin önerisi), öğretmenin onayı ve öğrencinin kendi "Haz
 |----------------|-------------------------------------------------------------|
 | 0 Keşif        | Keşif tamamlandı + en az 1 ısınma provası + "Hazırım"       |
 | 1 Isınma       | Bu aşamada en az 3 oturum + en çok 1 mola + "Hazırım"       |
-| 2 Ders köprüsü | Bu aşamada en az 1 uzman istasyonu + "Hazırım"              |
+| 2 Ders köprüsü | Bu aşamada en az 1 uzman istasyonu + en az 1 anlatma provası + "Hazırım" |
 | 3 Sınıfa katılım | Son aşama, öneri yok                                      |
 
 Sayılar öğrencinin tüm geçmişinden değil, içinde bulunduğu aşamanın başından itibaren
@@ -18,6 +18,10 @@ Aşama 2'deki "en az 1 uzman istasyonu", önerinin gösterebileceği bir veriye 
 Aşama 0'daki ısınma provası Hazırlık köşesinde prova arkadaşıyla oynanır (hazirlik/).
 Bu sayı aşamaya göre sıfırlanmaz: provayı bir kez yapmış öğrenci Aşama 0'a dönerse koşul
 sağlanmış sayılır. Aşama 1'de Hazırlık köşesi açık kalır ama koşullara sayılmaz.
+
+Aşama 2'deki anlatma provası da Hazırlık köşesindedir (yapay zekâ geri bildirimli, yedekli).
+Yapay zekâ yalnızca provada geri bildirim verir; öneriyi bu dosyadaki sayılar belirler.
+Sınıfa açılma kartı ve ilk yeni arkadaş seçimi sinifa_acilma.py'dedir.
 """
 
 import state
@@ -27,6 +31,7 @@ ISINMA_EN_AZ_OTURUM = 3
 ISINMA_EN_COK_MOLA = 1
 KOPRU_EN_AZ_OTURUM = 1
 HAZIRLIK_EN_AZ_ISINMA_PROVASI = 1
+ANLATMA_EN_AZ_PROVA = 1
 
 
 def asama_oturumlari(ogrenci_id):
@@ -89,13 +94,19 @@ def kosullar(ogrenci_id):
             ),
         ]
     elif asama == 2:
-        liste.append(
+        anlatma = hazirlik_ilerleme.sayilar(ogrenci_id)["anlatma"]
+        liste += [
             _kosul(
                 f"Uzman istasyonu (en az {KOPRU_EN_AZ_OTURUM})",
                 s["oturum"],
                 s["oturum"] >= KOPRU_EN_AZ_OTURUM,
-            )
-        )
+            ),
+            _kosul(
+                f"En az {ANLATMA_EN_AZ_PROVA} anlatma provası",
+                anlatma,
+                anlatma >= ANLATMA_EN_AZ_PROVA,
+            ),
+        ]
     else:
         liste.append(_kosul("Son aşama", "Sınıfa katılım", False))
         return liste
@@ -118,4 +129,8 @@ def dayanak(ogrenci_id):
         return f'Keşif ekranını tamamladı; {prova} ısınma provası; öğrenci "hazırım" dedi'
     if kp["asama"] == 1:
         return f'Bu aşamada {s["oturum"]} oturum, {s["mola"]} mola; öğrenci "hazırım" dedi'
-    return f'Bu aşamada {s["oturum"]} uzman istasyonu; öğrenci "hazırım" dedi'
+    anlatma = hazirlik_ilerleme.sayilar(ogrenci_id)["anlatma"]
+    return (
+        f"Bu aşamada {s['oturum']} uzman istasyonu; {anlatma} anlatma provası; "
+        'öğrenci "hazırım" dedi'
+    )

@@ -12,7 +12,7 @@ Bu modül:
 
 import ogretmen
 import state
-from ogretmen_paneli import kademeli
+from ogretmen_paneli import kademeli, sinifa_acilma
 
 from .ortak import HamleHatasi
 
@@ -45,11 +45,19 @@ def gecmis(ogrenci_id=None):
     return list(reversed(kayitlar))
 
 
-def karar_ver(oneri_id, karar, gerekce=None):
-    """Öneriye "uygula" ya da "yok_say" der. Öneri yoksa ya da karar verildiyse None döner."""
+def karar_ver(oneri_id, karar, gerekce=None, yeni_arkadas=None):
+    """Öneriye "uygula" ya da "yok_say" der. Öneri yoksa ya da karar verildiyse None döner.
+
+    yeni_arkadas: Aşama 2 → 3 önerisini uygularken öğretmenin seçtiği ilk yeni arkadaş.
+    Yalnızca önerideki adaylardan biri olabilir; verilmezse öğrenci sınıfın olağan
+    eşleştirmesine katılır.
+    """
     oneri = next((x for x in ogretmen.oneriler() if x["id"] == oneri_id), None)
     if not oneri:
         return None
+    adaylar = {a["id"] for a in oneri.get("yeni_arkadas_adaylari", [])}
+    if yeni_arkadas and (karar != "uygula" or yeni_arkadas not in adaylar):
+        raise HamleHatasi("İlk yeni arkadaş, önerideki adaylardan biri olmalı")
 
     etki = None
     if karar == "uygula" and oneri["tur"] in ("asama_gecisi", "sik_mola"):
@@ -63,6 +71,11 @@ def karar_ver(oneri_id, karar, gerekce=None):
             kademeli.asama_degistir(
                 o["id"], etki["yeni_asama"], "oneri", gerekce or oneri["dayanak"]
             )
+            if etki["yeni_asama"] == 3 and yeni_arkadas:
+                etki["yeni_arkadas"] = yeni_arkadas
+                etki["onceki_yeni_arkadas"] = sinifa_acilma.ilk_arkadas_ayarla(
+                    o["id"], yeni_arkadas
+                )
 
     state.KARARLAR[oneri_id] = karar
     kayit = {
@@ -92,6 +105,8 @@ def geri_al():
             "Öğretmen kararı geri aldı",
             baslangic=e.get("eski_baslangic"),
         )
+        if "yeni_arkadas" in e:
+            sinifa_acilma.ilk_arkadas_ayarla(e["ogrenci"], e.get("onceki_yeni_arkadas"))
         if kayit["oneri"]["tur"] == "asama_gecisi":
             # Öneri tekrar görünsün: öğrencinin "hazırım"ı ve tamamladığı keşif geri gelir.
             k = state.SINIF[e["ogrenci"]]["katilim"]
