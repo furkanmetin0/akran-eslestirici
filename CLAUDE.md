@@ -30,7 +30,7 @@ Bu dosya, projeye VS Code'daki Claude Code ile devam ederken bağlam sağlar. cl
 - Uygulama: http://localhost:5173, API belgesi: http://localhost:8000/docs.
 
 ## Kontroller (her değişiklikten sonra)
-- Backend: `cd backend` → `ruff check .` → `ruff format --check .` → `pytest -q` (şu an 65 test geçiyor).
+- Backend: `cd backend` → `ruff check .` → `ruff format --check .` → `pytest -q` (şu an 62 test geçiyor).
 - Frontend: `cd frontend` → `npm run build` (tsc + vite).
 - İçerik: `python scripts/icerik_kontrol.py`.
 
@@ -40,12 +40,7 @@ Bu dosya, projeye VS Code'daki Claude Code ile devam ederken bağlam sağlar. cl
   - `birlikte_oyna/`: beş adımın modülleri: `tercihler.py`, `isinma.py`, `ogretmen_karari.py`,
     `uzman_istasyonu.py`, `sinif_koprusu.py`; ayrıca `kesif.py` (Aşama 0), `tesekkur.py`, `rehber.py`,
     `demo_kisayolu.py`, `akis.py`, `oturum.py`, `eslesme.py`, `router.py` (`/api/play/...`).
-  - `ogretmen_paneli/`: `ogrenci_karti.py`, `kademeli.py`, `gecis.py`, `router.py` (`/api/teacher/students/...`).
-  - `gecis.py`: aşama geçiş koşullarının tek kaynağı. 0→1 keşif + hazırım; 1→2 bu aşamada ≥3 oturum,
-    ≤1 mola, hazırım; 2→3 bu aşamada ≥1 uzman istasyonu, hazırım. Sayılar `asama_baslangic`'tan
-    (aşamaya geçildiği andaki `GECMIS` uzunluğu) itibaren sayılır; karar geri alınınca eski sayaç döner.
-  - Programa almak aile ve öğrenci onayı, tanıdık akran grubunu kaydetmek akran onayı ister
-    (yalnızca "alındı" ve tarih tutulur).
+  - `ogretmen_paneli/`: `ogrenci_karti.py`, `kademeli.py`, `router.py` (`/api/teacher/students/...`).
   - `ogretmen.py`: ısı haritası ve öneri kuralları (aşama geçişi, sık mola, anlatıcı adayı, sınıf geneli).
   - `ai.py`: Anthropic/OpenAI httpx ile, 8 sn zaman aşımı, Pydantic şeması, yasak etiket kelimeleri,
     başarısızlıkta `data/yedek_kartlar.json`. Canlı LLM henüz hiç denenmedi (anahtar yok).
