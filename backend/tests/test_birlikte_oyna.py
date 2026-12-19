@@ -28,6 +28,7 @@ def _isinmayi_bitir():
     oid = c.post("/api/sessions", json={"ogrenci_a": "P7", "ogrenci_b": "P1"}).json()["id"]
     dogru = state.OTURUMLAR[oid]["oyun"]["dogru"]
     assert _hamle(oid, "P7", "anlama_kontrolu", dogru).json()["bitti"]
+    c.put("/api/play/ready/P7", json={"hazirim": True})  # Deniz "Hazırım" der
     return oid
 
 
@@ -205,6 +206,7 @@ def test_akis_bes_adimi_sirayla_ilerler():
     assert _aktif() == "isinma"
     _hamle(oid, "P7", "anlama_kontrolu", state.OTURUMLAR[oid]["oyun"]["dogru"])
     assert _aktif() == "ogretmen_karari"
+    c.put("/api/play/ready/P7", json={"hazirim": True})
     _asama_onayla()
     assert _aktif() == "uzman_istasyonu"
     _uzmani_bitir()

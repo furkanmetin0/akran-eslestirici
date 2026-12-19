@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import { type ReactNode, useCallback } from "react";
 import { api } from "../api";
 import type { IlgiAlani, Iletisim, Ogrenci, TercihProfili } from "../types";
 import { usePolling } from "../usePolling";
@@ -17,10 +17,13 @@ export function TercihlerAdimi({
   ogrenci,
   onDegistir,
   onDevam,
+  ek,
 }: {
   ogrenci: Ogrenci;
   onDegistir: (t: TercihProfili) => void;
   onDevam: () => void;
+  /** Yol haritasının altına eklenecek içerik (kademeli öğrencide "Hazırım" düğmesi). */
+  ek?: ReactNode;
 }) {
   const t = ogrenci.tercih_profili;
   // Seçimlerin oturumda neyi değiştirdiğini backend açıklar; tercih değişince yeniden sorulur.
@@ -85,6 +88,7 @@ export function TercihlerAdimi({
       </fieldset>
 
       <YolHaritasi tema={t.ilgi_alani} asama={asama} sade={t.sade_mod} />
+      {ek}
 
       {ozet.veri && (
         <div className="etki-listesi">

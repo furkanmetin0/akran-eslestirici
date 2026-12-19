@@ -1,6 +1,8 @@
 // Backend ile konuşan tek dosya. Vite geliştirme sunucusu /api isteklerini FastAPI'ye yönlendirir.
 import type {
   AdimRehberi,
+  KesifHikayesi,
+  OgrenciKarti,
   AkisAdimId,
   Akis,
   BugunPlani,
@@ -53,7 +55,8 @@ export type HamleTuru =
   | "ortak_gorev"
   | "anlama_kontrolu"
   | "mola"
-  | "devam";
+  | "devam"
+  | "ayril";
 
 export const api = {
   saglik: () => istek<{ durum: string; llm?: boolean; surum?: string }>("/saglik"),
@@ -94,6 +97,25 @@ export const api = {
   kopru: () => istek<KopruDurumu>("/play/bridge"),
   rehber: (adim: AkisAdimId, ogrenci: string) =>
     istek<AdimRehberi>(`/play/steps/${adim}?ogrenci=${encodeURIComponent(ogrenci)}`),
+  // Kademeli köprü: öğrencinin düğmeleri
+  hazirimBildir: (id: string, hazirim = true) =>
+    istek<Ogrenci["katilim"]>(`/play/ready/${id}`, { method: "PUT", body: { hazirim } }),
+  kesif: (id: string) => istek<KesifHikayesi>(`/play/discovery/${id}`),
+  kesifTamam: (id: string) => istek<KesifHikayesi>(`/play/discovery/${id}/complete`, { method: "POST" }),
+  rolTercihi: (id: string, dinlemek: boolean) =>
+    istek<{ dinlemek: boolean }>(`/play/role/${id}`, { method: "PUT", body: { dinlemek } }),
+  tesekkur: (oturumId: string, ogrenci: string, secenek: string) =>
+    istek<Oturum>(`/play/sessions/${oturumId}/thanks`, { method: "POST", body: { ogrenci, secenek } }),
+
+  // Öğretmen paneli: öğrenci kartı ve kademeli program yönetimi
+  ogrenciKarti: (id: string) => istek<OgrenciKarti>(`/teacher/students/${id}`),
+  programAyarla: (id: string, aktif: boolean, gerekce?: string) =>
+    istek<OgrenciKarti>(`/teacher/students/${id}/program`, { method: "PUT", body: { aktif, gerekce } }),
+  tanidikAyarla: (id: string, akranlar: string[]) =>
+    istek<OgrenciKarti>(`/teacher/students/${id}/familiar`, { method: "PUT", body: { akranlar } }),
+  asamaAdim: (id: string, yon: "ileri" | "geri", gerekce?: string) =>
+    istek<OgrenciKarti>(`/teacher/students/${id}/stage`, { method: "POST", body: { yon, gerekce } }),
+
   demoAtla: (adim: AkisAdimId, ogrenci: string) =>
     istek<{ hedef: AkisAdimId; oturum: string | null }>(`/play/demo/jump/${adim}`, {
       method: "POST",

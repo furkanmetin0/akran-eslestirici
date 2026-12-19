@@ -8,7 +8,7 @@ kısa cümle, mecaz yok, etiket yok.
 import engine
 import state
 
-from . import akis, isinma, ogretmen_karari, sinif_koprusu, tercihler
+from . import akis, eslesme, isinma, ogretmen_karari, sinif_koprusu, tercihler
 from .oturum import ogrencinin_son_oturumu
 
 ADIM_SIRASI = ["tercihler", "isinma", "ogretmen_karari", "uzman_istasyonu", "sinif_koprusu"]
@@ -67,6 +67,8 @@ ANLATIM = {
         ],
         "kurallar": [
             'Öneri için: en az 3 tamamlanmış oturum, en çok 1 mola ve öğrencinin "hazırım" demesi.',
+            "Son oturumlarda sık mola ya da erken ayrılma varsa, eşi değiştirmek ya da önceki "
+            "aşamaya dönmek önerilir.",
             "Öneri hiçbir zaman kendiliğinden uygulanmaz.",
             "Her karar zamanıyla kaydedilir; son karar geri alınabilir.",
             "Öneriler duygu ya da kişilik tahmini içermez; yalnızca katılım verisine dayanır.",
@@ -122,11 +124,7 @@ def _es(ogrenci_id):
     if son and not son["bitti"]:
         a, b = son["ogrenciler"]
         return b if a == ogrenci_id else a
-    ciftler = engine.tum_ciftler(list(state.SINIF.values()), state.ADIM_ADLARI, ogrenci_id)
-    if not ciftler:
-        return None
-    c = ciftler[0]
-    return c["ogrenci_b"] if c["ogrenci_a"] == ogrenci_id else c["ogrenci_a"]
+    return eslesme.en_iyi_es(ogrenci_id)
 
 
 def _canli_tercihler(ogrenci_id, es_id):
@@ -216,7 +214,7 @@ def _canli_uzman(ogrenci_id, es_id):
         return {"odak": None}
     A, B = state.SINIF[ogrenci_id], state.SINIF[es_id]
     _, a_og, b_og = engine.cift_skoru(A, B)
-    odak = engine._odak(A, B, a_og, b_og)
+    odak = eslesme.odak(ogrenci_id, es_id)
     son = next(
         (
             o

@@ -16,7 +16,13 @@ export interface Ogrenci {
   skorlar: Record<string, number>;
   tercih_profili: TercihProfili;
   kademeli_program: { aktif: boolean; asama: number; tanidik_akranlar: string[] };
-  katilim: { tamamlanan_oturum: number; mola: number; erken_ayrilma: number; hazirim?: boolean };
+  katilim: {
+    tamamlanan_oturum: number;
+    mola: number;
+    erken_ayrilma: number;
+    hazirim?: boolean;
+    kesif_tamam?: boolean;
+  };
   aciklar: string[];
   gucluler: string[];
 }
@@ -82,7 +88,7 @@ export interface Oturum {
   odak: Odak | null;
   sira: string;
   adim_no: number;
-  paylasilan: { ogrenci: string; metin: string }[];
+  paylasilan: { ogrenci: string; metin: string; tur?: "ipucu" | "cumle" }[];
   aciklama: string | null;
   anlama_kontrolu: { cevap: number; dogru_mu: boolean } | null;
   ortak_gorev: { ogrenci: string; cevap: number; dogru_mu: boolean } | null;
@@ -100,12 +106,23 @@ export interface Oturum {
   es_karti?: string;
   tema?: IlgiAlani;
   ozet?: OturumOzeti;
+  ayrilan?: string | null;
+  tesekkurler?: TesekkurKarti[];
+  tesekkur_secenekleri?: { id: string; metin: string }[];
+}
+
+export interface TesekkurKarti {
+  gonderen: string;
+  alan: string;
+  gonderen_ad: string;
+  metin: string;
+  zaman: string;
 }
 
 export interface Oneri {
   id: string;
   ogrenci: string | null;
-  tur: "asama_gecisi" | "anlatici_adayi" | "sinif_geneli";
+  tur: "asama_gecisi" | "anlatici_adayi" | "sinif_geneli" | "sik_mola";
   metin: string;
   dayanak: string;
 }
@@ -168,8 +185,13 @@ export interface TercihOzeti {
   gecmis: TercihDegisikligi[];
 }
 
+export interface RolDaveti {
+  durum: "davet" | "dinleyecek" | "hazirlik";
+  metin: string;
+}
+
 export type BugunPlani =
-  | { ogrenci: string; var: false; mesaj: string }
+  | { ogrenci: string; var: false; mesaj: string; kesif?: boolean }
   | {
       ogrenci: string;
       var: true;
@@ -182,6 +204,8 @@ export type BugunPlani =
       odak: Odak | null;
       neden: string;
       guvence: string;
+      akran_hazirlik: { baslik: string; maddeler: string[] };
+      rol_daveti: RolDaveti | null;
     };
 
 export interface KararKaydi {
@@ -310,3 +334,81 @@ export type AdimRehberi = RehberOrtak &
     | { id: "uzman_istasyonu"; canli: UzmanCanli }
     | { id: "sinif_koprusu"; canli: KopruDurumu }
   );
+
+// ---------- Aşama 0 Keşif ----------
+
+export interface KesifHikayesi {
+  ogrenci: string;
+  tema: string;
+  kareler: { no: number; ikon: "tercih" | "arkadas" | "mola" | "harita"; baslik: string; metin: string }[];
+  kesif_tamam: boolean;
+  hazirim: boolean;
+  sonraki: string;
+}
+
+// ---------- Öğretmen paneli: öğrenci kartı (/api/teacher/students/{id}) ----------
+
+export interface AsamaKaydi {
+  ogrenci: string;
+  eski: number | null;
+  yeni: number;
+  eski_ad: string | null;
+  yeni_ad: string;
+  zaman: string;
+  kaynak: "ogretmen" | "oneri" | "geri_alma";
+  gerekce: string | null;
+}
+
+export interface IkiliKaydi {
+  id: string;
+  tarih: string;
+  es: string;
+  es_ad: string;
+  tip: "isinma" | "uzman_istasyonu";
+  tip_adi: string;
+  adim: string | null;
+  adim_adi: string | null;
+  rol: string;
+  basarili: boolean;
+  mola: number;
+  erken_ayrilma: boolean;
+  es_ayrildi: boolean;
+  not: string | null;
+}
+
+export interface OgrenciKarti {
+  id: string;
+  ad: string;
+  skorlar: {
+    adim: string;
+    ad: string;
+    skor: number;
+    durum: "acik" | "orta" | "guclu";
+    degisim: { eski: number; yeni: number } | null;
+  }[];
+  gucluler: string[];
+  aciklar: string[];
+  tercih: { sade_mod: boolean; iletisim: string; ilgi_alani: string };
+  katilim: {
+    tamamlanan_oturum: number;
+    mola: number;
+    erken_ayrilma: number;
+    hazirim: boolean;
+    kesif_tamam: boolean;
+    son_oturumlarda_mola: number;
+    son_oturumlarda_erken_ayrilma: number;
+    anlatici_oldugu: number;
+  };
+  kademeli: {
+    aktif: boolean;
+    asama: number | null;
+    asama_adi: string | null;
+    asamalar: { no: number; ad: string; durum: "gecildi" | "burada" | "sirada" }[];
+    tanidik: { id: string; ad: string }[];
+    gecmis: AsamaKaydi[];
+  };
+  ikili_gecmisi: IkiliKaydi[];
+  es_ozeti: { es: string; es_ad: string; oturum: number; basarili: number }[];
+  oneriler: Oneri[];
+  sinif_arkadaslari: { id: string; ad: string }[];
+}

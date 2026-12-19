@@ -6,9 +6,21 @@
 import engine
 import state
 
+SIK_MOLA_ESIGI = 2  # son 3 oturumda mola + erken ayrılma bundan fazlaysa
+
 
 def _asama_gecisi(o):
     kp, k = o["kademeli_program"], o["katilim"]
+    if kp.get("aktif") and kp["asama"] == 0:
+        if k.get("kesif_tamam") and k.get("hazirim"):
+            return {
+                "id": f"asama-{o['id']}-0",
+                "ogrenci": o["id"],
+                "tur": "asama_gecisi",
+                "metin": f"{o['ad']} Aşama 1'e (ısınma oyunları) geçmeye hazır olabilir.",
+                "dayanak": 'Keşif ekranını tamamladı; öğrenci "hazırım" dedi',
+            }
+        return None
     if (
         kp.get("aktif")
         and kp["asama"] < 3
@@ -17,7 +29,7 @@ def _asama_gecisi(o):
         and k["hazirim"]
     ):
         return {
-            "id": f"asama-{o['id']}",
+            "id": f"asama-{o['id']}-{kp['asama']}",
             "ogrenci": o["id"],
             "tur": "asama_gecisi",
             "metin": f"{o['ad']} Aşama {kp['asama'] + 1}'ye geçmeye hazır olabilir.",
@@ -26,6 +38,32 @@ def _asama_gecisi(o):
                 f'{k["mola"]} mola; öğrenci "hazırım" dedi'
             ),
         }
+
+
+def _sik_mola(o):
+    """Son 3 oturumda sık mola ya da erken ayrılma: eşi değiştirmek ya da önceki aşamaya dönmek."""
+    son = [k for k in state.GECMIS if o["id"] in k["ogrenciler"]][-3:]
+    mola = sum(k["molalar"].get(o["id"], 0) for k in son)
+    ayrilma = sum(1 for k in son if k["ayrilan"] == o["id"])
+    if len(son) < 2 or mola + ayrilma <= SIK_MOLA_ESIGI:
+        return None
+    kp = o["kademeli_program"]
+    geri = kp.get("aktif") and kp["asama"] > 0
+    return {
+        "id": f"mola-{o['id']}-{len(state.GECMIS)}",
+        "ogrenci": o["id"],
+        "tur": "sik_mola",
+        "metin": (
+            f"{o['ad']} son oturumlarda sık mola verdi; "
+            + (
+                "eşini değiştirmeyi ya da bir önceki aşamaya dönmeyi düşünebilirsiniz."
+                if geri
+                else "eşini değiştirmeyi ya da oturumları kısaltmayı düşünebilirsiniz."
+            )
+        ),
+        "dayanak": f"Son {len(son)} oturumda {mola} mola, {ayrilma} erken ayrılma",
+        "uygula_etkisi": "Önceki aşamaya döner" if geri else None,
+    }
 
 
 def _anlatici_adaylari(ogrenciler):
@@ -79,7 +117,12 @@ def _sinif_geneli(ogrenciler):
 
 def oneriler():
     ogr = list(state.SINIF.values())
-    hepsi = [x for x in map(_asama_gecisi, ogr) if x] + _anlatici_adaylari(ogr) + _sinif_geneli(ogr)
+    hepsi = (
+        [x for x in map(_asama_gecisi, ogr) if x]
+        + [x for x in map(_sik_mola, ogr) if x]
+        + _anlatici_adaylari(ogr)
+        + _sinif_geneli(ogr)
+    )
     return [x for x in hepsi if x["id"] not in state.KARARLAR]
 
 

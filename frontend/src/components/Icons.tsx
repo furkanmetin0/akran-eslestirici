@@ -119,3 +119,11 @@ export const RoketIkon = () => (
     <path d="M10.4 19.6c-1.8.4-3.4 2.7-3.9 6 3.3-.5 5.6-2.1 6-3.9Z" fill="#ff7a3d" />
   </svg>
 );
+
+export const OgretmenIkon = () => (
+  <Ikon>
+    <rect x="3" y="4" width="18" height="12" rx="2.5" />
+    <path d="M7 12l3-3 2.5 2L17 7.5" />
+    <path d="M9 20h6M12 16v4" />
+  </Ikon>
+);

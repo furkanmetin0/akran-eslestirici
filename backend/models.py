@@ -42,6 +42,7 @@ class HamleIn(BaseModel):
         "anlama_kontrolu",
         "mola",
         "devam",
+        "ayril",
     ]
     deger: str | int | None = None
 

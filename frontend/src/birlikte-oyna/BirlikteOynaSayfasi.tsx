@@ -72,7 +72,10 @@ export function BirlikteOynaSayfasi({ sinif, sifirlamaSayaci }: { sinif: Sinif; 
     await akis.yenile();
   };
 
-  const sag = cift ? (cift.ogrenci_a === BEN ? cift.ogrenci_b : cift.ogrenci_a) : "P1";
+  // Açık bir oturum varsa sağ panel o oturumdaki arkadaştır; yoksa bu turun en iyi eşi.
+  // (Oturumdan sonra skorlar değişir ve en iyi eş başkası olabilir.)
+  const oturumdakiEs = oturum?.ogrenciler.find((x) => x !== BEN);
+  const sag = oturumdakiEs ?? (cift ? (cift.ogrenci_a === BEN ? cift.ogrenci_b : cift.ogrenci_a) : "P1");
   const aktif = akis.veri?.aktif;
   const isinmaBitti = oturum?.bitti && oturum.tip === "isinma";
   const uzmanBitti = oturum?.bitti && oturum.tip === "uzman_istasyonu";

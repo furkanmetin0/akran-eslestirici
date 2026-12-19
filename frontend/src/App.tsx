@@ -9,6 +9,7 @@ import {
   GozIkon,
   KapatIkon,
   MenuIkon,
+  OgretmenIkon,
   OyunIkon,
   ProfilIkon,
   SesIkon,
@@ -33,6 +34,7 @@ const UST_MENU: { id: Sayfa; ad: string; ikon: () => ReactElement }[] = [
   { id: "oyna", ad: "Birlikte Oyna", ikon: OyunIkon },
   { id: "etkinlikler", ad: "Etkinlikler", ikon: TakvimIkon },
   { id: "arkadaslar", ad: "Arkadaşlarım", ikon: ArkadasIkon },
+  { id: "ogretmen", ad: "Öğretmen", ikon: OgretmenIkon },
 ];
 
 const ALT_MENU: { id: Sayfa; ad: string; ikon: () => ReactElement }[] = [

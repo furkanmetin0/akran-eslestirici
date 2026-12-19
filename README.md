@@ -64,8 +64,8 @@ Köprü kartlarını canlı üretmek için repo kökünde `.env` dosyası oluşt
 ### Demo akışı (3 dakika)
 Her provadan önce sağ üstteki **Demoyu baştan al** düğmesine basın.
 1. **Keşfet → Hemen keşfet (Birlikte Oyna):** Deniz (solda, sade görünüm) ve Ada (sağda) tercihlerini görür, "Bugün ne yapacağımızı göster" ile planı açar, ikisi de "Hazırım, başlayalım" der.
-2. **Isınma oyunu:** İpuçlarını sırayla paylaşıp doğru istasyonu (Çınar İstasyonu) birlikte seçerler.
-3. **Öğretmen paneli** (sağ üstteki profil menüsünden; telefonda ☰ menüsünden): "Deniz Aşama 2'ye geçmeye hazır olabilir" önerisinde **Uygula**.
+2. **Isınma oyunu:** İpuçlarını sırayla paylaşıp doğru istasyonu (Çınar İstasyonu) birlikte seçerler. Deniz başarı kartındaki **Hazırım** düğmesine basar (öneri ancak öğrenci hazır olduğunu söyleyince gelir).
+3. **Öğretmen** sekmesi (ana menüde; telefonda ☰ menüsünde) ya da Birlikte Oyna'daki öğretmen kartı: "Deniz Aşama 2'ye geçmeye hazır olabilir" önerisinde **Uygula**. Öğrenciler tablosunda Deniz'in adına tıklayınca öğrenci kartı açılır (aşama, tanıdık akran grubu, ikili geçmişi).
 4. **Birlikte Oyna → Sonraki oturumu hazırla:** Uzman istasyonu. Deniz açıklamasını yazar; ikisi birlikte ortak görevi çözer; Ada soruyu cevaplar (doğrusu 2/5).
 5. **Sınıf köprüsü** tamamlanır.
 

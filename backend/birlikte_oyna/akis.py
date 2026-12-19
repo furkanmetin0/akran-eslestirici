@@ -34,6 +34,9 @@ def akis(ogrenci_id):
     karar = ogretmen_karari.ozet(ogrenci_id)
     kopru = sinif_koprusu.durum()
 
+    # Bugünlük bitirilen (ayrılınan) oturum tamamlanmış sayılmaz.
+    isinmalar = [x for x in isinmalar if not x.get("ayrilan")]
+    uzmanlar = [x for x in uzmanlar if not x.get("ayrilan")]
     isinma_suruyor = any(not x["bitti"] for x in isinmalar)
     uzman_suruyor = any(not x["bitti"] for x in uzmanlar)
     uzman_bitti = any(x["bitti"] for x in uzmanlar)
