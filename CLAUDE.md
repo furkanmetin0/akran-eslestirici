@@ -30,9 +30,10 @@ Bu dosya, projeye VS Code'daki Claude Code ile devam ederken bağlam sağlar. cl
 - Uygulama: http://localhost:5173, API belgesi: http://localhost:8000/docs.
 
 ## Kontroller (her değişiklikten sonra)
-- Backend: `cd backend` → `ruff check .` → `ruff format --check .` → `pytest -q` (şu an 113 test geçiyor).
+- Backend: `cd backend` → `ruff check .` → `ruff format --check .` → `pytest -q` (şu an 137 test geçiyor).
+  `tests/conftest.py` testleri demo modunda başlatır (`GIRIS_ZORUNLU=0`, `OGRETMEN_PIN=1234`).
 - Frontend: `cd frontend` → `npm run build` (tsc + vite).
-- İçerik: `python scripts/icerik_kontrol.py`.
+- İçerik: `python scripts/icerik_kontrol.py` (PyYAML gerekir; `backend\.venv` Python'uyla çalıştırın).
 
 ## Mimari
 - Backend: FastAPI (Python 3.11+), bellekte durum (`backend/state.py`, JSON'dan yüklenir, `POST /api/reset`).
@@ -50,6 +51,12 @@ Bu dosya, projeye VS Code'daki Claude Code ile devam ederken bağlam sağlar. cl
     `tur.py` (uygulama turu), `prova_arkadasi.py` (kurallı prova arkadaşı, yapay zekâ yok),
     `kaliplar.py` (sohbet kalıpları), `anlatma_provasi.py` (yapay zekâ + `data/yedek_provalar.json`), `router.py`.
     Öğrencinin yazdığı metin saklanmaz; yalnızca sayılar ve tarih tutulur.
+  - `kimlik/`: giriş ve yetki (`/api/auth/...`). `oturumlar.py` (bellekte token), `resimli_sifre.py`
+    (9 resim, demo şifreleri `data/giris.json`, hata sayısı yalnızca "Öğretmenine sorabilirsin" için; kilit yok),
+    `bagimliliklar.py` (`aktif_kullanici`, `aktif_ogrenci`, `ogretmen_gerekli`, `yol_yetkisi`), `router.py`.
+    Öğrenci token'ı yalnızca kendi `{ogrenci_id}` uçlarını kullanır; öğretmen uçları PIN ister; öğrenciye giden
+    `/api/class` arkadaşların açığını ve programını içermez. `GIRIS_ZORUNLU=0`/tanımsız: token'sız istek öğretmen
+    sayılır (demo modu). Kapı (`ozel`/`ogrenci`) yalnızca görünümü seçer; hiçbir yerde kaydedilip gösterilmez.
   - `ogretmen.py`: ısı haritası ve öneri kuralları (aşama geçişi, sık mola, anlatıcı adayı, sınıf geneli).
   - `ai.py`: Anthropic/OpenAI httpx ile, 8 sn zaman aşımı, Pydantic şeması, yasak etiket ve yargı kelimeleri
     (köprü kartı `llm_kart`, anlatma provası `prova_geri_bildirimi`),
@@ -60,13 +67,21 @@ Bu dosya, projeye VS Code'daki Claude Code ile devam ederken bağlam sağlar. cl
   - `src/hazirlik/`: Hazırlık sayfası ve dört istasyon (tur, prova ısınması, sohbet kalıpları, anlatma provası).
   - `src/ogretmen/`: öğrenci kartı (Hazırlık sayıları dahil), kademeli yönetim, ikili geçmişi.
   - `src/pages/`: Keşfet (ana sayfa = Çocuk alanı), Etkinlikler, Arkadaşlarım, Profil, Öğretmen, Kısa teşhis.
+  - `src/giris/`: giriş ekranı (iki eşit kapı: "Özel birey girişi" adım adım, "Öğrenci girişi" tek ekran; altta
+    öğretmen girişi). Kapı adları yalnızca `metinler.ts`'te. `kimlik.ts`: token `sessionStorage`'da, `useKimlik()`
+    (`ogrenciId`, `ogretmen`, `ozel`). Bu cihazın öğrencisi artık buradan gelir; `BEN` sabiti yoktur.
+    Özel kapı: sade menü (Keşfet, Hazırlık, Birlikte Oyna, Profil), sade görünüm başta açık. Öğretmen: Öğretmen
+    sekmesi, "Öğrenci gibi gör" seçici, Birlikte Oyna'da iki ekran yan yana ve demo kısayolları.
   - `src/cocuk-alani/`: Bugün ne olacak, yol haritası, Sınıfa açılma kartı, tanıdık arkadaşlar, yeni aşama kartı.
-    Tek giriş vardır: kademeli programdaki öğrencide ana sayfa kendiliğinden bu kartları gösterir.
+    Kademeli programdaki öğrencide ana sayfa bu kartları kendiliğinden gösterir (hangi kapıdan girerse girsin).
   - Görsel dil `kopruacik-web-v3` / `paneller` tasarımından: Lexend + Nunito (@fontsource), krem zemin,
     karakter çizimleri `public/cizimler/` (`components/Avatar.tsx`).
   - Sade görünüm, hareketi azalt, ses ayarları `App.tsx`'te; mobilde alt sekme çubuğu.
 
 ## Demo akışı (3 dakika)
+Giriş bilgileri: sınıf kodu `KOPRU5`; Deniz'in resimli şifresi Güneş, Ağaç, Balık (diğerleri `backend/data/giris.json`);
+öğretmen PIN'i `.env`'deki `OGRETMEN_PIN`, yoksa `1234`. Geliştirmede ya da `?demo=1` ile "Demo: Deniz olarak gir" düğmesi var.
+Sunumu öğretmen olarak açın: Birlikte Oyna'da iki ekran yan yana ve "Bu adıma atla (demo)" yalnızca öğretmende görünür.
 0. (İsteğe bağlı, 30 sn) Hazırlık: Deniz prova arkadaşıyla bir ısınma provası oynar; kartta "Prova arkadaşı bir bilgisayar programıdır" yazar.
 1. Birlikte Oyna: Deniz ve Ada tercihlerini görür, "Bugün ne olacak?" planını açar, ikisi de "Hazırım, başlayalım".
 2. Isınma: ipuçlarını paylaşıp Çınar İstasyonu'nu seçerler. Deniz başarı kartında **Hazırım**'a basar.

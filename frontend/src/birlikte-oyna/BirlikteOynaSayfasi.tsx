@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "../api";
 import { Isiltilar } from "../components/Illustrations";
 import { tamlayan } from "../ekler";
-import { BEN } from "../sabitler";
+import { useKimlik } from "../giris/kimlik";
 import type { AkisAdimId, Cift, Sinif } from "../types";
 import { usePolling } from "../usePolling";
 import { AdimRehberi } from "./adim-rehberi/AdimRehberi";
@@ -12,7 +12,9 @@ import { OgretmenKarari } from "./OgretmenKarari";
 import { SinifKoprusuAdimi } from "./SinifKoprusuAdimi";
 
 /**
- * Birlikte Oyna sayfası (demo modu): iki öğrenci ekranı tek laptopta yan yana.
+ * Birlikte Oyna sayfası.
+ * Öğrenci kendi cihazında yalnızca kendi ekranını görür. Öğretmende iki ekran yan yana durur
+ * ("İzleme / demo görünümü"); öğretmen kararı kartı ve demo kısayolları da yalnızca öğretmendedir.
  *
  * Adımlar ve dosyaları:
  *   1 Tercihler        TercihlerAdimi.tsx, BugunPlani.tsx
@@ -23,6 +25,7 @@ import { SinifKoprusuAdimi } from "./SinifKoprusuAdimi";
  * Hangi adımın aktif olduğunu backend hesaplar (AdimSeridi.tsx, /api/play/flow).
  */
 export function BirlikteOynaSayfasi({ sinif, sifirlamaSayaci }: { sinif: Sinif; sifirlamaSayaci: number }) {
+  const { ogrenciId: BEN, ogretmen } = useKimlik();
   const [tur, setTur] = useState(0);
   const [cift, setCift] = useState<Cift | null>(null);
   const [oturumId, setOturumId] = useState<string | null>(null);
@@ -52,6 +55,22 @@ export function BirlikteOynaSayfasi({ sinif, sifirlamaSayaci }: { sinif: Sinif; 
   const akis = usePolling(useCallback(() => api.akis(BEN), []), 1500, tur);
   const oturumSorgu = usePolling(oturumId ? () => api.oturum(oturumId, BEN) : null, 1500, oturumId ?? "");
   const oturum = oturumSorgu.veri;
+
+  // Öğrenci cihazı: arkadaşı kendi cihazında oturumu açtıysa aynı oturuma katılır.
+  const sonOturum = akis.veri?.son_oturum;
+  useEffect(() => {
+    if (ogretmen || oturumId || !sonOturum) return;
+    let iptal = false;
+    api
+      .oturum(sonOturum, BEN)
+      .then((o) => {
+        if (!iptal && !o.bitti) setOturumId(o.id);
+      })
+      .catch(() => {});
+    return () => {
+      iptal = true;
+    };
+  }, [ogretmen, oturumId, sonOturum, BEN]);
 
   const basla = async () => {
     if (oturumId || !cift) return;
@@ -89,12 +108,23 @@ export function BirlikteOynaSayfasi({ sinif, sifirlamaSayaci }: { sinif: Sinif; 
           <Isiltilar />
           Birlikte Oyna
         </h1>
-        <p>İki öğrencinin ekranı yan yana. Sınıfta her öğrenci kendi tabletinde tek ekranı görür.</p>
+        <p>
+          {ogretmen
+            ? "İzleme / demo görünümü: iki öğrencinin ekranı yan yana. Sınıfta her öğrenci kendi cihazında tek ekranı görür."
+            : "Arkadaşınla birlikte oyna. Her adımda ne olacağını önceden görürsün."}
+        </p>
       </header>
 
       <AdimSeridi akis={akis.veri} secili={secili} onSec={setSecili} />
 
-      {secili && <AdimRehberi adim={secili} ogrenci={BEN} onKapat={() => setSecili(null)} onAtla={adimaAtla} />}
+      {secili && (
+        <AdimRehberi
+          adim={secili}
+          ogrenci={BEN}
+          onKapat={() => setSecili(null)}
+          onAtla={ogretmen ? adimaAtla : undefined}
+        />
+      )}
 
       <div className="demo__durum" aria-live="polite">
         {isinmaBitti && (
@@ -119,8 +149,24 @@ export function BirlikteOynaSayfasi({ sinif, sifirlamaSayaci }: { sinif: Sinif; 
         {!oturum && cift && <p>Bu turun eşleşmesi: {cift.neden}</p>}
       </div>
 
-      {kararGoster && <OgretmenKarari ogrenciId={BEN} onDegisti={akis.yenile} />}
+      {ogretmen && kararGoster && <OgretmenKarari ogrenciId={BEN} onDegisti={akis.yenile} />}
 
+      {!ogretmen && (
+        <div className="demo__paneller demo__paneller--tek">
+          <OgrenciEkrani
+            key={`${BEN}-${tur}`}
+            ogrenciId={BEN}
+            cift={cift}
+            oturumId={oturumId}
+            adlar={adlar}
+            adimAdlari={adimAdlari}
+            onBasla={basla}
+          />
+        </div>
+      )}
+
+      {ogretmen && (
+      <>
       <div className="ekran-secici" role="tablist" aria-label="Görünen ekran">
         {(["sol", "sag"] as const).map((taraf) => {
           const id = taraf === "sol" ? BEN : sag;
@@ -159,6 +205,8 @@ export function BirlikteOynaSayfasi({ sinif, sifirlamaSayaci }: { sinif: Sinif; 
           onBasla={basla}
         />
       </div>
+      </>
+      )}
 
       <SinifKoprusuAdimi yeniTasVurgusu={!!uzmanBitti} />
     </div>

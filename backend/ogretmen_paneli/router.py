@@ -2,14 +2,19 @@
 
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
 import state
+from kimlik.bagimliliklar import ogretmen_gerekli
 
 from . import kademeli, ogrenci_karti
 
-router = APIRouter(prefix="/api/teacher/students", tags=["Öğretmen paneli"])
+router = APIRouter(
+    prefix="/api/teacher/students",
+    tags=["Öğretmen paneli"],
+    dependencies=[Depends(ogretmen_gerekli)],
+)
 
 
 def _ogrenci(ogrenci_id):

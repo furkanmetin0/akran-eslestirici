@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../api";
-import { BEN } from "../sabitler";
+import { useKimlik } from "../giris/kimlik";
 import type { HazirlikIstasyonId } from "../types";
 import { usePolling } from "../usePolling";
 import { AnlatmaProvasi } from "./AnlatmaProvasi";
@@ -16,6 +16,7 @@ import { UygulamaTuru } from "./UygulamaTuru";
  * "Bugünlük bu kadar" her an mümkündür. Puan, sıralama ya da süre baskısı yoktur.
  */
 export function HazirlikSayfasi() {
+  const { ogrenciId: BEN } = useKimlik();
   const sorgu = usePolling(useCallback(() => api.hazirlik(BEN), []), 10000, BEN);
   const ozet = sorgu.veri;
   const [acik, setAcik] = useState<HazirlikIstasyonId | null>(null);
