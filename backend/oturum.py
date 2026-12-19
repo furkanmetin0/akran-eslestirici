@@ -1,4 +1,7 @@
-"""Ortak oturumlar: ısınma (Yarım harita) ve uzman istasyonu. Durum bellekte; arayüz saniyede bir GET ile yoklar."""
+"""Ortak oturumlar: ısınma (Yarım harita) ve uzman istasyonu.
+
+Durum bellekte; arayüz saniyede bir GET ile yoklar.
+"""
 
 import copy
 
@@ -146,8 +149,8 @@ def hamle(o, ogrenci, tur, deger=None):
     elif tur == "anlama_kontrolu":
         try:
             secim = int(deger)
-        except (TypeError, ValueError):
-            raise HamleHatasi("Cevap bir seçenek numarası olmalı")
+        except (TypeError, ValueError) as e:
+            raise HamleHatasi("Cevap bir seçenek numarası olmalı") from e
         if o["tip"] == "isinma":
             dogru = secim == o["oyun"]["dogru"]
         else:

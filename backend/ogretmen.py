@@ -1,4 +1,7 @@
-"""Öğretmen paneli. Öneriler LLM'den değil açık kurallardan gelir; her biri dayandığı veriyi söyler."""
+"""Öğretmen paneli.
+
+Öneriler LLM'den değil açık kurallardan gelir; her biri dayandığı veriyi söyler.
+"""
 
 import engine
 import state
@@ -18,7 +21,10 @@ def _asama_gecisi(o):
             "ogrenci": o["id"],
             "tur": "asama_gecisi",
             "metin": f"{o['ad']} Aşama {kp['asama'] + 1}'ye geçmeye hazır olabilir.",
-            "dayanak": f'{k["tamamlanan_oturum"]} oturuma dayanıyor; {k["mola"]} mola; öğrenci "hazırım" dedi',
+            "dayanak": (
+                f"{k['tamamlanan_oturum']} oturuma dayanıyor; "
+                f'{k["mola"]} mola; öğrenci "hazırım" dedi'
+            ),
         }
 
 
@@ -36,8 +42,13 @@ def _anlatici_adaylari(ogrenciler):
                         "id": f"anlatici-{o['id']}-{adim}",
                         "ogrenci": o["id"],
                         "tur": "anlatici_adayi",
-                        "metin": f"{o['ad']} {state.ADIM_ADLARI[adim]} adımında güçlü; bu hafta anlatıcı olarak denenebilir.",
-                        "dayanak": f"{adim} skoru {skor}; bu adımda açığı olan: {', '.join(ihtiyac)}",
+                        "metin": (
+                            f"{o['ad']} {state.ADIM_ADLARI[adim]} adımında güçlü; "
+                            "bu hafta anlatıcı olarak denenebilir."
+                        ),
+                        "dayanak": (
+                            f"{adim} skoru {skor}; bu adımda açığı olan: {', '.join(ihtiyac)}"
+                        ),
                     },
                 )
             )
@@ -55,7 +66,10 @@ def _sinif_geneli(ogrenciler):
                     "id": f"sinif-{a['id']}",
                     "ogrenci": None,
                     "tur": "sinif_geneli",
-                    "metin": f"{a['ad']} adımında sınıfın çoğunda açık var; bu adımı sınıfa yeniden anlatmak daha verimli olabilir.",
+                    "metin": (
+                        f"{a['ad']} adımında sınıfın çoğunda açık var; "
+                        "bu adımı sınıfa yeniden anlatmak daha verimli olabilir."
+                    ),
                     "dayanak": f"{n}/{len(ogrenciler)} öğrencide açık",
                 }
             )

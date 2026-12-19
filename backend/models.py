@@ -1,6 +1,6 @@
 """API giriş modelleri. Tanı, duygu durumu ya da kişilik alanı bilerek yoktur."""
 
-from typing import Literal
+from typing import Dict, Literal, Optional, Union
 
 from pydantic import BaseModel
 
@@ -16,19 +16,19 @@ class TercihProfili(BaseModel):
 
 
 class DiagnoseIn(BaseModel):
-    cevaplar: dict[str, int]
-    ogrenci_id: str | None = None  # verilirse o öğrencinin skorları güncellenir
-    ad: str | None = None  # ogrenci_id yoksa yeni öğrenci açılır
+    cevaplar: Dict[str, int]
+    ogrenci_id: Optional[str] = None  # verilirse o öğrencinin skorları güncellenir
+    ad: Optional[str] = None  # ogrenci_id yoksa yeni öğrenci açılır
 
 
 class MatchIn(BaseModel):
-    ogrenci_id: str | None = None  # verilirse yalnızca o öğrencinin olası çiftleri döner
+    ogrenci_id: Optional[str] = None  # verilirse yalnızca o öğrencinin olası çiftleri döner
 
 
 class OturumIn(BaseModel):
     ogrenci_a: str
     ogrenci_b: str
-    tip: Literal["isinma", "uzman_istasyonu"] | None = None  # boşsa aşamaya göre seçilir
+    tip: Optional[Literal["isinma", "uzman_istasyonu"]] = None  # boşsa aşamaya göre seçilir
 
 
 class HamleIn(BaseModel):
@@ -36,7 +36,7 @@ class HamleIn(BaseModel):
     tur: Literal[
         "ipucu_paylas", "hazir_cumle", "sira_gec", "aciklama", "anlama_kontrolu", "mola", "devam"
     ]
-    deger: str | int | None = None
+    deger: Optional[Union[str, int]] = None
 
 
 class KartIn(BaseModel):

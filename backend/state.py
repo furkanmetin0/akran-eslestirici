@@ -1,4 +1,7 @@
-"""Bellekte tutulan demo durumu. Veritabanı yok: her başlatmada ve /api/reset ile JSON'dan temiz yüklenir."""
+"""Bellekte tutulan demo durumu.
+
+Veritabanı yok: her başlatmada ve /api/reset ile JSON'dan temiz yüklenir.
+"""
 
 import copy
 import json

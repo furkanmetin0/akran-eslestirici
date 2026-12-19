@@ -1,4 +1,7 @@
-"""Demonun 5 adımı, sunumdaki sırayla. Pazar sabahı tek komutla güvence:  python -m pytest -q tests/test_demo.py"""
+"""Demonun 5 adımı, sunumdaki sırayla.
+
+Pazar sabahı tek komutla güvence:  python -m pytest -q tests/test_demo.py
+"""
 
 import sys
 from pathlib import Path

@@ -1,5 +1,7 @@
 """KöprüAçık API.  Çalıştır: uvicorn main:app --reload  ->  http://127.0.0.1:8000/docs"""
 
+from typing import Optional
+
 from fastapi import APIRouter, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -83,8 +85,9 @@ def diagnose(body: DiagnoseIn):
 
 
 @api.post("/match")
-def match(body: MatchIn = MatchIn()):
+def match(body: Optional[MatchIn] = None):
     """ogrenci_id yoksa sınıfı bire bir eşleştirir; varsa o öğrencinin olası çiftlerini sıralar."""
+    body = body or MatchIn()
     ogrenciler = list(state.SINIF.values())
     if body.ogrenci_id:
         _ogrenci(body.ogrenci_id)
@@ -114,17 +117,20 @@ def _oturum(oturum_id):
 
 @api.post("/sessions")
 def oturum_ac(body: OturumIn):
-    """Bir ikili için oturum açar. Tip boşsa: kademeli öğrenci aşama 1'deyse ısınma, değilse uzman istasyonu."""
+    """Bir ikili için oturum açar.
+
+    Tip boşsa: kademeli öğrenci aşama 1'deyse ısınma, değilse uzman istasyonu.
+    """
     _ogrenci(body.ogrenci_a), _ogrenci(body.ogrenci_b)
     try:
         o = oturum.olustur(body.ogrenci_a, body.ogrenci_b, body.tip)
     except oturum.HamleHatasi as e:
-        raise HTTPException(409, str(e))
+        raise HTTPException(409, str(e)) from e
     return oturum.gorunum(o)
 
 
 @api.get("/sessions/{oturum_id}")
-def oturum_durumu(oturum_id: str, ogrenci: str | None = None):
+def oturum_durumu(oturum_id: str, ogrenci: Optional[str] = None):
     """Arayüz bunu saniyede bir yoklar. ogrenci verilirse yalnızca o öğrencinin ipuçları eklenir."""
     o = _oturum(oturum_id)
     g = oturum.gorunum(o)
@@ -140,7 +146,7 @@ def oturum_hamle(oturum_id: str, body: HamleIn):
     try:
         ek = oturum.hamle(o, body.ogrenci, body.tur, body.deger)
     except oturum.HamleHatasi as e:
-        raise HTTPException(409, str(e))
+        raise HTTPException(409, str(e)) from e
     g = oturum.gorunum(o)
     g.pop("ipuclari", None)
     return {**g, **ek}
@@ -148,7 +154,10 @@ def oturum_hamle(oturum_id: str, body: HamleIn):
 
 @api.post("/bridge-card")
 def kopru_karti(body: KartIn):
-    """LLM'den diyalog kartı ve ortak görev; 8 sn'de geçerli yanıt yoksa yedek kart. kaynak: llm | yedek."""
+    """LLM'den diyalog kartı ve ortak görev.
+
+    8 sn'de geçerli yanıt yoksa yedek kart. kaynak: llm | yedek.
+    """
     A, B = _ogrenci(body.ogrenci_a), _ogrenci(body.ogrenci_b)
     _, a_og, b_og = engine.cift_skoru(A, B)
     odak = engine._odak(A, B, a_og, b_og)

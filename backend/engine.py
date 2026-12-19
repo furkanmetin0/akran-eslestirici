@@ -56,7 +56,10 @@ def cift_skoru(A, B):
 
 
 def _odak(A, B, a_ogrenir, b_ogrenir):
-    """Uzman istasyonunda işlenecek adım. Kademeli öğrenci öğretebiliyorsa onun güçlü adımı seçilir."""
+    """Uzman istasyonunda işlenecek adım.
+
+    Kademeli öğrenci öğretebiliyorsa onun güçlü adımı seçilir.
+    """
     adaylar = [
         {
             "adim": x,
@@ -105,7 +108,8 @@ def _neden(A, B, a_ogrenir, b_ogrenir, adim_adlari):
         p.append(f"{B['ad']}, {_yonelme(A['ad'])} {_adimlar(a_ogrenir, adim_adlari)} anlatabilir")
     if b_ogrenir:
         p.append(
-            f"{A['ad']} {_da(A['ad'])} {_yonelme(B['ad'])} {_adimlar(b_ogrenir, adim_adlari)} anlatabilir"
+            f"{A['ad']} {_da(A['ad'])} {_yonelme(B['ad'])} "
+            f"{_adimlar(b_ogrenir, adim_adlari)} anlatabilir"
         )
     return "; ".join(p) + "." if p else "Tamamlayıcı açık bulunamadı."
 
@@ -148,7 +152,9 @@ def tum_ciftler(ogrenciler, adim_adlari, ogrenci_id=None):
 
 def sinif_eslestir(ogrenciler, adim_adlari):
     """Sınıfı bire bir eşleştirir (açgözlü). Kademeli öğrenciler önce eşleşir.
-    Tek kalan öğrenci, kademeli olmayan en uygun ikiliye üçüncü kişi ('kontrol_eden') olarak eklenir."""
+    Tek kalan öğrenci, kademeli olmayan en uygun ikiliye üçüncü kişi
+    ('kontrol_eden') olarak eklenir.
+    """
     by_id = {o["id"]: o for o in ogrenciler}
     ciftler = tum_ciftler(ogrenciler, adim_adlari)
     ciftler.sort(key=lambda m: (m["kademeli"], m["skor"]), reverse=True)

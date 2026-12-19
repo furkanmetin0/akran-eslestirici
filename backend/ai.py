@@ -1,8 +1,11 @@
-"""Köprü kartı: LLM'den gelir, olmazsa yedek kart. Kişi 2 kendi LLM çağrısını `llm_kart` içine bağlar."""
+"""Köprü kartı: LLM'den gelir, olmazsa yedek kart.
+
+Kişi 2 kendi LLM çağrısını `llm_kart` içine bağlar.
+"""
 
 from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import TimeoutError as FutureTimeout
-from typing import Literal
+from typing import List, Literal
 
 from pydantic import BaseModel, ValidationError, model_validator
 
@@ -19,7 +22,7 @@ class Hamle(BaseModel):
 
 class Soru(BaseModel):
     soru: str
-    secenekler: list[str]
+    secenekler: List[str]
     dogru: int
     ipucu: str = ""
 
@@ -31,8 +34,8 @@ class Soru(BaseModel):
 
 
 class KopruKarti(BaseModel):
-    diyalog: list[Hamle]
-    hazir_cumleler: list[str]
+    diyalog: List[Hamle]
+    hazir_cumleler: List[str]
     ortak_gorev: Soru
     anlama_kontrolu: Soru
     akran_ipucu: str = ""
