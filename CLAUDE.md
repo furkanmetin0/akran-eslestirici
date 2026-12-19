@@ -28,9 +28,16 @@ Bu dosya, projeye VS Code'daki Claude Code ile devam ederken bağlam sağlar. cl
 - `uvicorn main:app` mutlaka `backend` klasöründe çalıştırılır.
 - PowerShell `&&` desteklemez; komutlar ayrı satırlarda.
 - Uygulama: http://localhost:5173, API belgesi: http://localhost:8000/docs.
+- İki cihaz (aynı Wi-Fi): `.\baslat.ps1 -Ag` arayüzü derler, her şeyi tek porttan (8000, `0.0.0.0`) açar ve telefon
+  adresini yazar. `baslat.ps1` 8000 ve 5173'teki eski süreçleri kapatır.
+- Tek adres: `frontend/dist` varsa backend arayüzü `/` altında sunar (`/api` ve `/ws` önce gelir).
+- Yayın: `backend/Dockerfile` çok aşamalı (ana klasörden `docker build -f backend/Dockerfile .`). Render/Railway'de
+  tek örnek, `GIRIS_ZORUNLU=1`, `OGRETMEN_PIN`. Hızlı tünel: `cloudflared tunnel --url http://localhost:8000`.
+- `IZINLI_ADRESLER` CORS içindir (boşsa yalnızca localhost). WebSocket için `websockets` paketi gerekir
+  (`requirements.txt`'te; yoksa istemci yoklamaya düşer).
 
 ## Kontroller (her değişiklikten sonra)
-- Backend: `cd backend` → `ruff check .` → `ruff format --check .` → `pytest -q` (şu an 137 test geçiyor).
+- Backend: `cd backend` → `ruff check .` → `ruff format --check .` → `pytest -q` (şu an 154 test geçiyor).
   `tests/conftest.py` testleri demo modunda başlatır (`GIRIS_ZORUNLU=0`, `OGRETMEN_PIN=1234`).
 - Frontend: `cd frontend` → `npm run build` (tsc + vite).
 - İçerik: `python scripts/icerik_kontrol.py` (PyYAML gerekir; `backend\.venv` Python'uyla çalıştırın).
@@ -57,12 +64,23 @@ Bu dosya, projeye VS Code'daki Claude Code ile devam ederken bağlam sağlar. cl
     Öğrenci token'ı yalnızca kendi `{ogrenci_id}` uçlarını kullanır; öğretmen uçları PIN ister; öğrenciye giden
     `/api/class` arkadaşların açığını ve programını içermez. `GIRIS_ZORUNLU=0`/tanımsız: token'sız istek öğretmen
     sayılır (demo modu). Kapı (`ozel`/`ogrenci`) yalnızca görünümü seçer; hiçbir yerde kaydedilip gösterilmez.
+  - `canli/`: iki cihazdan oynama (WebSocket `/ws/canli`, REST yedeği `/api/live`). `baglantilar.py` (her bağlantıda
+    bir gözcü, yalnızca değişeni gönderir), `varlik.py` (WS açık ya da son 30 sn), `lobi.py` ("Oyuna hazırım",
+    davet, 4 haneli kod, öğretmen eşleştirmesi; kademeli öğrenci önce), `durum.py` (öğrenci özeti yalnızca
+    `ogrenci_gorunumu`; öğretmene yalnızca bağlantı durumu), `mesajlar.py` (kalıp, emoji, izinli ≤80 karakter yazı;
+    oturum bitince silinir), `ws.py`, `router.py`. Mesaj tablosu `canli/__init__.py`'de. "Şimdi değil" sayılmaz;
+    kopma canlı oturumu duraklatır (`durum: "duraklatildi"`, mola/ayrılma sayılmaz). Tek örnek, veritabanı yok.
   - `ogretmen.py`: ısı haritası ve öneri kuralları (aşama geçişi, sık mola, anlatıcı adayı, sınıf geneli).
   - `ai.py`: Anthropic/OpenAI httpx ile, 8 sn zaman aşımı, Pydantic şeması, yasak etiket ve yargı kelimeleri
     (köprü kartı `llm_kart`, anlatma provası `prova_geri_bildirimi`),
     başarısızlıkta `data/yedek_kartlar.json`. Canlı LLM henüz hiç denenmedi (anahtar yok).
   - `backend/app/` eski üniversite iskeleti (BKT); `app/main.py` yeni uygulamayı yeniden dışa aktarır.
-- Frontend: React 19 + Vite + TypeScript, düz CSS (`src/styles.css`), saniyede bir yoklama (WebSocket yok).
+- Frontend: React 19 + Vite + TypeScript, düz CSS (`src/styles.css`). Çoğu sayfa saniyede bir yoklar; çevrimiçi oyun
+  WebSocket kullanır.
+  - `src/canli/`: `useCanli.ts` (WS, 10 sn ping, yeniden bağlanma; açılamazsa `/api/live/me` yoklaması),
+    bekleme ekranı, davet kartı, bağlantı durumu, arkadaş şeridi ("Sıra sende"), mesaj kutusu, `CevrimiciOyna.tsx`.
+    Öğrenci Birlikte Oyna'da tek panel görür; öğretmen izleme görünümünde iki panel ve `ogretmen/CanliOyunAraclari.tsx`
+    (kod, eşleştirme, serbest yazı izni). Öğretmen tablosunda "Bağlantı" sütunu.
   - `src/birlikte-oyna/`: Birlikte Oyna sayfası ve adım bileşenleri; `adim-rehberi/` şeritteki 1-5 düğmelerinin panelleri.
   - `src/hazirlik/`: Hazırlık sayfası ve dört istasyon (tur, prova ısınması, sohbet kalıpları, anlatma provası).
   - `src/ogretmen/`: öğrenci kartı (Hazırlık sayıları dahil), kademeli yönetim, ikili geçmişi.
@@ -90,13 +108,18 @@ Sunumu öğretmen olarak açın: Birlikte Oyna'da iki ekran yan yana ve "Bu adı
 5. Sınıf köprüsü 8/8 tamamlanır.
 - Şeritteki adıma tıklayıp "Bu adıma atla (demo)" ile istenen adımdan başlanabilir.
 
+İki telefonla (`.\baslat.ps1 -Ag`): bilgisayarda öğretmen; telefonlarda Deniz (Özel birey girişi) ve Ada (Öğrenci
+girişi). İkisi de "Oyuna hazırım" → davet kartı → "Başlayalım". Her telefon yalnızca kendi ipuçlarını görür. Bir
+telefon koparsa ötekinde "Ada şu an bağlı değil… Oyun kaldığı yerde duruyor.", öğretmen tablosunda "Duraklatıldı".
+
 ## Açık işler
 - Hackathon kuralları: önceden yazılmış koda izin var mı, organizatöre yazılı sorulmalı (en büyük risk).
 - Canlı LLM'i bir API anahtarıyla denemek, 4 senaryoda prompt kalite turu, 8 sn zaman aşımı testi.
 - `backend/app/` eski iskeleti ve `icerik/` klasöründeki eski türev içeriğini temizlemek; CI'ı Kesirler içeriğine bağlamak.
 - Üçlü grupta "kontrol eden" rolü (kapsam dışı bırakıldı).
 - Uzman görüşmesi, rakip taraması, sunum slaytları, yedek demo videosu, ikinci laptop kurulumu.
-- `main`'e yeni PR: `ozellik/mvp-arayuz` daha önce squash ile birleşti; yeni dal `main`'den açılmalı.
+- İki gerçek telefonla okul Wi-Fi'sinde deneme (istemci yalnızca masaüstü Edge'de iki sekmeyle sınandı);
+  Docker imajı yerelde derlenmedi (makinede Docker yok), Render/Railway'de ilk yayın.
 
 ## Çalışma tarzı
 - Türkçe yanıt; kısa, net cümleler.
