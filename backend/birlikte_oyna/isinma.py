@@ -51,7 +51,7 @@ def kur(oturum, tema):
 def gizle(gorunum):
     """Cevabı ve öteki öğrencinin ipuçlarını görünümden çıkarır."""
     if "oyun" in gorunum:
-        for alan in ("dogru", "ipuclari_a", "ipuclari_b"):
+        for alan in ("dogru", "ipuclari_a", "ipuclari_b", "eleyenler"):
             gorunum["oyun"].pop(alan, None)
 
 

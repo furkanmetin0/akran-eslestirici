@@ -1,0 +1,44 @@
+[
+  {
+    "id": "giris",
+    "baslik": "Bu bir deneme ekranı",
+    "metin": "Bu ekran, arkadaşınla oynayacağın ekranın bir kopyasıdır. Burada bastığın düğmeler hiçbir şeyi değiştirmez.",
+    "hedef": "ileri"
+  },
+  {
+    "id": "sira",
+    "baslik": "Sıra kimde?",
+    "metin": "Üstteki yazı sıranın kimde olduğunu söyler. Şimdi sıra yazısına bas.",
+    "hedef": "sira"
+  },
+  {
+    "id": "hazir_cumle",
+    "baslik": "Hazır cümleler",
+    "metin": "Yazmak istemezsen hazır bir cümle seçebilirsin. Şimdi bir hazır cümleye bas.",
+    "hedef": "hazir_cumle"
+  },
+  {
+    "id": "emoji",
+    "baslik": "Emojiyle cevap",
+    "metin": "Emoji de gönderebilirsin. Her emojinin anlamı yanında yazar. Şimdi bir emojiye bas.",
+    "hedef": "emoji"
+  },
+  {
+    "id": "mola",
+    "baslik": "Mola ver",
+    "metin": "Ara vermek istersen Mola ver düğmesine basarsın. Açıklama yapman gerekmez. Şimdi Mola ver düğmesine bas.",
+    "hedef": "mola"
+  },
+  {
+    "id": "devam",
+    "baslik": "Devam et",
+    "metin": "Hazır olunca Devam et düğmesine basarsın. Arkadaşın seni bekler. Şimdi Devam et düğmesine bas.",
+    "hedef": "devam"
+  },
+  {
+    "id": "bitir",
+    "baslik": "Bugünlük bitir",
+    "metin": "Bitirmek istersen Bugünlük bitir düğmesine basarsın. Ceza yoktur. Şimdi Bugünlük bitir düğmesine bas.",
+    "hedef": "bitir"
+  }
+]

@@ -21,6 +21,9 @@ ADIM_ADLARI = {a["id"]: a["ad"] for a in KONU["adimlar"]}
 ISINMA_OYUNLARI = load_json("isinma_oyunlari.json")
 ORTAK_GOREVLER = load_json("ortak_gorevler.json")
 YEDEK_KARTLAR = load_json("yedek_kartlar.json")
+HAZIRLIK_TURU = load_json("hazirlik_turu.json")
+SOHBET_KALIPLARI = load_json("sohbet_kaliplari.json")
+YEDEK_PROVALAR = load_json("yedek_provalar.json")
 _SINIF_ILK = load_json("sinif.json")
 
 KOPRU_HEDEF = 8
@@ -57,6 +60,17 @@ ASAMA_GECMISI: list = []  # kademeli programdaki her aşama değişikliği
 DINLEMEK_ISTEYEN: set = (
     set()
 )  # anlatıcı davetini bu tur için "önce dinlemek istiyorum" diye geri çevirenler
+
+# Hazırlık köşesi. Yalnızca sayılar ve tarih tutulur; öğrencinin yazdığı metin saklanmaz.
+# HAZIRLIK: ogrenci_id -> {"tur_tamam", "isinma", "kalip", "anlatma", "son"}
+# PROVA_OTURUMLARI: "h1" -> prova arkadaşıyla ısınma (ipucu id'leri ve hazır cümleler)
+# KALIP_TURLARI: "k1" -> {"ogrenci", "sayildi"}: sohbet kalıbı istasyonunun her açılışı
+HAZIRLIK: dict = {}
+PROVA_OTURUMLARI: dict = {}
+KALIP_TURLARI: dict = {}
+
+# Demo: Deniz Aşama 1'de; Aşama 0'daki hazırlığı geçmişte yapılmış görünür.
+_ILK_HAZIRLIK = {"P7": {"tur_tamam": True, "isinma": 2, "kalip": 1, "anlatma": 1, "gun_once": 2}}
 
 
 def simdi():
@@ -128,6 +142,15 @@ def reset():
         for o, e, y, g, k, n in _ILK_ASAMA_GECMISI
     )
     DINLEMEK_ISTEYEN.clear()
+    HAZIRLIK.clear()
+    HAZIRLIK.update(
+        {
+            o: {**{k: v for k, v in h.items() if k != "gun_once"}, "son": _gun_once(h["gun_once"])}
+            for o, h in _ILK_HAZIRLIK.items()
+        }
+    )
+    PROVA_OTURUMLARI.clear()
+    KALIP_TURLARI.clear()
     _ilk_program_kayitlari()
 
 
