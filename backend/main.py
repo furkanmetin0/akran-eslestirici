@@ -8,6 +8,8 @@ import engine
 import ogretmen
 import oturum
 import state
+from birlikte_oyna import tercihler
+from birlikte_oyna.router import router as birlikte_oyna_router
 from models import DiagnoseIn, HamleIn, HazirimIn, KararIn, KartIn, MatchIn, OturumIn, TercihProfili
 
 app = FastAPI(title="KöprüAçık Backend")
@@ -63,9 +65,8 @@ def ogrenci(ogrenci_id: str):
 
 @api.put("/students/{ogrenci_id}/preferences")
 def tercih_kaydet(ogrenci_id: str, body: TercihProfili):
-    o = _ogrenci(ogrenci_id)
-    o["tercih_profili"] = body.model_dump()
-    return o["tercih_profili"]
+    _ogrenci(ogrenci_id)
+    return tercihler.kaydet(ogrenci_id, body.model_dump())
 
 
 @api.post("/diagnose")
@@ -109,9 +110,8 @@ def match(body: MatchIn | None = None):
 @api.put("/students/{ogrenci_id}/ready")
 def hazirim(ogrenci_id: str, body: HazirimIn):
     """Öğrencinin "Hazırım" düğmesi (aşama geçişi önerisinin şartlarından biri)."""
-    o = _ogrenci(ogrenci_id)
-    o["katilim"]["hazirim"] = body.hazirim
-    return o["katilim"]
+    _ogrenci(ogrenci_id)
+    return tercihler.hazirim_ayarla(ogrenci_id, body.hazirim)
 
 
 # ---------- Oturumlar (ısınma ve uzman istasyonu) ----------
@@ -140,12 +140,7 @@ def oturum_ac(body: OturumIn):
 @api.get("/sessions/{oturum_id}")
 def oturum_durumu(oturum_id: str, ogrenci: str | None = None):
     """Arayüz bunu saniyede bir yoklar. ogrenci verilirse yalnızca o öğrencinin ipuçları eklenir."""
-    o = _oturum(oturum_id)
-    g = oturum.gorunum(o)
-    if "ipuclari" in g:
-        g["benim_ipuclarim"] = g["ipuclari"].get(ogrenci, []) if ogrenci else []
-        del g["ipuclari"]
-    return g
+    return oturum.ogrenci_gorunumu(_oturum(oturum_id), ogrenci)
 
 
 @api.post("/sessions/{oturum_id}")
@@ -196,7 +191,7 @@ def ogretmen_ozeti():
 
 @api.post("/teacher/suggestions/{oneri_id}")
 def oneri_karari(oneri_id: str, body: KararIn):
-    sonuc = ogretmen.karar_ver(oneri_id, body.karar)
+    sonuc = ogretmen.karar_ver(oneri_id, body.karar, body.gerekce)
     if not sonuc:
         raise HTTPException(404, "Öneri bulunamadı ya da zaten karar verildi")
     return sonuc
@@ -210,3 +205,4 @@ def reset():
 
 
 app.include_router(api)
+app.include_router(birlikte_oyna_router)

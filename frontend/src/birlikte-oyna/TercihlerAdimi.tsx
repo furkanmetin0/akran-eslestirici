@@ -1,5 +1,8 @@
+import { useCallback } from "react";
+import { api } from "../api";
 import type { IlgiAlani, Iletisim, Ogrenci, TercihProfili } from "../types";
-import { TEMA_ADI, YolHaritasi } from "./Visuals";
+import { usePolling } from "../usePolling";
+import { TEMA_ADI, YolHaritasi } from "../components/Visuals";
 
 const ILETISIM: { deger: Iletisim; ad: string }[] = [
   { deger: "yazili", ad: "Yazarak" },
@@ -10,7 +13,7 @@ const ILETISIM: { deger: Iletisim; ad: string }[] = [
 
 const TEMALAR: IlgiAlani[] = ["trenler", "uzay", "hayvanlar", "blok_dunyasi"];
 
-export function PreferenceCard({
+export function TercihlerAdimi({
   ogrenci,
   onDegistir,
   onDevam,
@@ -20,6 +23,9 @@ export function PreferenceCard({
   onDevam: () => void;
 }) {
   const t = ogrenci.tercih_profili;
+  // Seçimlerin oturumda neyi değiştirdiğini backend açıklar; tercih değişince yeniden sorulur.
+  const anahtar = `${ogrenci.id}-${JSON.stringify(t)}`;
+  const ozet = usePolling(useCallback(() => api.tercihOzeti(ogrenci.id), [ogrenci.id]), 4000, anahtar);
   const asama = ogrenci.kademeli_program.aktif ? ogrenci.kademeli_program.asama : 3;
   const id = ogrenci.id;
 
@@ -79,6 +85,17 @@ export function PreferenceCard({
       </fieldset>
 
       <YolHaritasi tema={t.ilgi_alani} asama={asama} sade={t.sade_mod} />
+
+      {ozet.veri && (
+        <div className="etki-listesi">
+          <h4>Bu seçimler ne değiştirir?</h4>
+          <ul>
+            {ozet.veri.etkiler.map((e) => (
+              <li key={e}>{e}</li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       <button type="button" className="dugme dugme--ana" onClick={onDevam}>
         Bugün ne yapacağımızı göster

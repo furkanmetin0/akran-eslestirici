@@ -1,6 +1,12 @@
 // Backend ile konuşan tek dosya. Vite geliştirme sunucusu /api isteklerini FastAPI'ye yönlendirir.
 import type {
+  Akis,
+  BugunPlani,
   Cift,
+  KararKaydi,
+  KararOzeti,
+  KopruDurumu,
+  TercihOzeti,
   Konu,
   OgretmenOzeti,
   Ogrenci,
@@ -73,4 +79,15 @@ export const api = {
   oneriKarari: (id: string, karar: "uygula" | "yok_say") =>
     istek(`/teacher/suggestions/${id}`, { method: "POST", body: { karar } }),
   sifirla: () => istek<{ ok: boolean }>("/reset", { method: "POST" }),
+
+  // Birlikte Oyna: beş adımın uçları (backend/birlikte_oyna/router.py)
+  akis: (id: string) => istek<Akis>(`/play/flow/${id}`),
+  tercihOzeti: (id: string) => istek<TercihOzeti>(`/play/preferences/${id}`),
+  plan: (id: string, es?: string) =>
+    istek<BugunPlani>(`/play/plan/${id}${es ? `?es=${encodeURIComponent(es)}` : ""}`),
+  kararOzeti: (id: string) => istek<KararOzeti>(`/play/decisions?ogrenci=${encodeURIComponent(id)}`),
+  kararVer: (oneriId: string, karar: "uygula" | "yok_say", gerekce?: string) =>
+    istek<{ kayit: KararKaydi }>(`/play/decisions/${oneriId}`, { method: "POST", body: { karar, gerekce } }),
+  kararGeriAl: () => istek<KararKaydi>("/play/decisions/undo", { method: "POST" }),
+  kopru: () => istek<KopruDurumu>("/play/bridge"),
 };

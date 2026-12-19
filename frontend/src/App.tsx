@@ -16,7 +16,7 @@ import {
 } from "./components/Icons";
 import { Logo } from "./components/Illustrations";
 import { ActivitiesPage } from "./pages/ActivitiesPage";
-import { DemoPage } from "./pages/DemoPage";
+import { BirlikteOynaSayfasi } from "./birlikte-oyna/BirlikteOynaSayfasi";
 import { DiagnosePage } from "./pages/DiagnosePage";
 import { FriendsPage } from "./pages/FriendsPage";
 import { HomePage } from "./pages/HomePage";
@@ -336,7 +336,7 @@ export default function App() {
         {sayfa === "kesfet" && <HomePage sinif={sinif} git={git} setSade={setSade} setHareketsiz={setHareketsiz} />}
         {sinif ? (
           <>
-            {sayfa === "oyna" && <DemoPage sinif={sinif} sifirlamaSayaci={sifirlamaSayaci} />}
+            {sayfa === "oyna" && <BirlikteOynaSayfasi sinif={sinif} sifirlamaSayaci={sifirlamaSayaci} />}
             {sayfa === "etkinlikler" && <ActivitiesPage sinif={sinif} git={git} />}
             {sayfa === "arkadaslar" && <FriendsPage sinif={sinif} git={git} />}
             {sayfa === "profil" && <ProfilePage git={git} ayarlar={ayarlar} onSifirla={sifirla} baglanti={baglantiYazisi} />}
