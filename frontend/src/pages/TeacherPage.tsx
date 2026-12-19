@@ -1,0 +1,176 @@
+import { useCallback, useState } from "react";
+import { api } from "../api";
+import { SinifKoprusu, skorSinifi, skorYaz } from "../components/Visuals";
+import type { Sinif } from "../types";
+import { usePolling } from "../usePolling";
+
+/** Öğretmen paneli: ısı haritası, kural tabanlı öneriler, sınıf köprüsü, öğrenciler ve eşleşmeler.
+ *  Yalnızca gözlemlenebilir eğitim verisi gösterilir; tanı ya da duygu çıkarımı yoktur. */
+export function TeacherPage({ sinif }: { sinif: Sinif }) {
+  const ozet = usePolling(api.ogretmen, 1500);
+  const eslesme = usePolling(useCallback(() => api.eslestir(), []), 4000);
+  const [islemde, setIslemde] = useState<string | null>(null);
+  const [geriBildirim, setGeriBildirim] = useState<string | null>(null);
+
+  const adlar = Object.fromEntries(sinif.ogrenciler.map((o) => [o.id, o.ad]));
+  const veri = ozet.veri;
+
+  const karar = async (id: string, k: "uygula" | "yok_say") => {
+    setIslemde(id);
+    try {
+      await api.oneriKarari(id, k);
+      setGeriBildirim(k === "uygula" ? "Öneri uygulandı." : "Öneri yok sayıldı.");
+      await ozet.yenile();
+      await eslesme.yenile();
+    } catch (e) {
+      setGeriBildirim(e instanceof Error ? e.message : "Karar kaydedilemedi");
+    } finally {
+      setIslemde(null);
+    }
+  };
+
+  if (!veri) {
+    return <p className="bilgi-karti">{ozet.hata ? `Panel yüklenemedi: ${ozet.hata}` : "Panel yükleniyor"}</p>;
+  }
+
+  const toplam = veri.ogrenciler.length;
+
+  return (
+    <div className="ogretmen">
+      <section className="ogretmen__harita yuzey" aria-labelledby="harita-baslik">
+        <h2 id="harita-baslik">Sınıfın açık haritası</h2>
+        <p className="aciklama-metni">Her adımda açığı olan öğrenci sayısı (skor 0,50'nin altında).</p>
+        <ul className="isi-haritasi">
+          {sinif.adimlar.map((a) => {
+            const n = veri.isi_haritasi[a.id] ?? 0;
+            return (
+              <li key={a.id}>
+                <span className="isi-haritasi__ad">
+                  {a.id} {a.ad}
+                </span>
+                <span className="isi-haritasi__cubuk" aria-hidden="true">
+                  <span style={{ width: `${(n / toplam) * 100}%` }} className={n > toplam / 2 ? "yogun" : ""} />
+                </span>
+                <span className="isi-haritasi__sayi">
+                  {n}/{toplam}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+        <SinifKoprusu tas={veri.sinif_koprusu.tas} hedef={veri.sinif_koprusu.hedef} />
+      </section>
+
+      <section className="ogretmen__oneriler yuzey" aria-labelledby="oneri-baslik">
+        <h2 id="oneri-baslik">Bu haftanın önerileri</h2>
+        <p className="aciklama-metni">Öneriler açık kurallardan üretilir. Son karar sizindir.</p>
+        {geriBildirim && (
+          <p className="panel-uyarisi panel-uyarisi--olumlu" role="status">
+            {geriBildirim}
+          </p>
+        )}
+        {veri.oneriler.length === 0 ? (
+          <p className="bos-durum">Şu an yeni öneri yok. Oturumlar ilerledikçe burada görünecek.</p>
+        ) : (
+          <ul className="oneri-listesi">
+            {veri.oneriler.map((o) => (
+              <li key={o.id} className={`oneri oneri--${o.tur}`}>
+                <p className="oneri__metin">{o.metin}</p>
+                <p className="oneri__dayanak">Dayandığı veri: {o.dayanak}</p>
+                <div className="dugme-sirasi">
+                  <button
+                    type="button"
+                    className="dugme dugme--ana dugme--kucuk"
+                    disabled={islemde === o.id}
+                    onClick={() => karar(o.id, "uygula")}
+                  >
+                    Uygula
+                  </button>
+                  <button
+                    type="button"
+                    className="dugme dugme--sessiz dugme--kucuk"
+                    disabled={islemde === o.id}
+                    onClick={() => karar(o.id, "yok_say")}
+                  >
+                    Yok say
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="ogretmen__tablo yuzey" aria-labelledby="ogrenci-baslik">
+        <h2 id="ogrenci-baslik">Öğrenciler</h2>
+        <div className="tablo-kaydirma">
+          <table>
+            <caption className="gorunmez">Öğrencilerin adım skorları, aşamaları ve katılımı</caption>
+            <thead>
+              <tr>
+                <th scope="col">Öğrenci</th>
+                {sinif.adimlar.map((a) => (
+                  <th key={a.id} scope="col" title={a.ad}>
+                    {a.id}
+                  </th>
+                ))}
+                <th scope="col">Kademeli köprü</th>
+                <th scope="col">Oturum</th>
+                <th scope="col">Mola</th>
+              </tr>
+            </thead>
+            <tbody>
+              {veri.ogrenciler.map((o) => (
+                <tr key={o.id}>
+                  <th scope="row">{o.ad}</th>
+                  {sinif.adimlar.map((a) => (
+                    <td key={a.id}>
+                      <span className={`skor ${skorSinifi(o.skorlar[a.id])}`}>{skorYaz(o.skorlar[a.id])}</span>
+                    </td>
+                  ))}
+                  <td>{o.asama !== null ? `Aşama ${o.asama}` : "Yok"}</td>
+                  <td>{o.katilim.tamamlanan_oturum}</td>
+                  <td>{o.katilim.mola}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="lejant">
+          <span className="skor skor--acik">Açık</span> 0,50'nin altı
+          <span className="skor skor--orta">Gelişiyor</span> 0,50–0,74
+          <span className="skor skor--guclu">Güçlü</span> 0,75 ve üstü
+        </p>
+      </section>
+
+      <section className="ogretmen__eslesmeler yuzey" aria-labelledby="eslesme-baslik">
+        <h2 id="eslesme-baslik">Bugünün eşleşmeleri</h2>
+        {!eslesme.veri ? (
+          <p className="bos-durum">Eşleşmeler hesaplanıyor</p>
+        ) : (
+          <ul className="eslesme-listesi">
+            {eslesme.veri.ciftler.map((c) => (
+              <li key={`${c.ogrenci_a}-${c.ogrenci_b}`}>
+                <p className="eslesme-listesi__ikili">
+                  {adlar[c.ogrenci_a]} ve {adlar[c.ogrenci_b]}
+                  {c.kontrol_eden && <> (kontrol eden: {adlar[c.kontrol_eden]})</>}
+                </p>
+                <p className="eslesme-listesi__neden">{c.neden}</p>
+                <p className="eslesme-listesi__tip">
+                  {c.oturum_tipi === "isinma" ? "Isınma oyunu" : "Uzman istasyonu"}
+                  {c.karsilikli ? ", iki yönlü" : ", tek yönlü"}
+                </p>
+              </li>
+            ))}
+            {eslesme.veri.eslesmeyen.length > 0 && (
+              <li className="eslesme-listesi__bos">
+                Bu turda eşleşmeyen: {eslesme.veri.eslesmeyen.map((id) => adlar[id] ?? id).join(", ")}. Öğretmen
+                masasında birlikte çalışabilirler.
+              </li>
+            )}
+          </ul>
+        )}
+      </section>
+    </div>
+  );
+}

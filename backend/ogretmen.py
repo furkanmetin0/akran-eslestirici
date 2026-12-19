@@ -47,7 +47,8 @@ def _anlatici_adaylari(ogrenciler):
                             "bu hafta anlatıcı olarak denenebilir."
                         ),
                         "dayanak": (
-                            f"{adim} skoru {skor}; bu adımda açığı olan: {', '.join(ihtiyac)}"
+                            f"{adim} skoru {skor:.2f}".replace(".", ",")
+                            + f"; bu adımda açığı olan: {', '.join(ihtiyac)}"
                         ),
                     },
                 )
