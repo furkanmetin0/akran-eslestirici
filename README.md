@@ -58,6 +58,32 @@ Arayüz: http://localhost:5173
 
 Docker kuruluysa ikisini birden başlatmak için: `Copy-Item .env.example .env` ve `docker compose up --build`.
 
+Kısayol (Windows): ana klasörde `.\baslat.ps1` ikisini ayrı pencerelerde açar.
+
+### İki cihazdan oynamak (aynı Wi-Fi)
+```powershell
+.\baslat.ps1 -Ag
+```
+Arayüzü derler ve her şeyi tek porttan (8000) ağa açar. Ekranda yazan `http://192.168.x.x:8000` adresini
+telefonlarda açın. Windows Güvenlik Duvarı Python için izin sorarsa "Özel ağ"a izin verin. Okul ağı cihazları
+birbirinden ayırıyorsa telefondan hotspot açın. Elle: `cd frontend` → `npm run build`, sonra `cd backend` →
+`uvicorn main:app --host 0.0.0.0 --port 8000`.
+
+### Çevrimiçi yayın (Render, Railway ya da tünel)
+Uygulama tek servis olarak yayınlanır: `backend/Dockerfile` önce arayüzü derler, sonra backend onu sunar.
+Durum bellekte tutulduğu için **tek örnek olarak çalıştırılmalı** (ölçekleme kapalı, 1 instance); yeniden
+başlayınca demo verisi başa döner.
+1. Render ya da Railway'de yeni bir web servisi açın, bu repoyu bağlayın, Dockerfile yolu `backend/Dockerfile`,
+   bağlam (context) ana klasör.
+2. Ortam değişkenleri: `GIRIS_ZORUNLU=1`, `OGRETMEN_PIN=<kendi PIN'iniz>`, isteğe bağlı `LLM_API_KEY`.
+   Port platformdan `PORT` olarak gelir. Arayüz aynı adresten sunulduğu için `IZINLI_ADRESLER` gerekmez.
+3. Instance sayısını 1'de bırakın.
+
+Hızlı deneme için tünel: `.\baslat.ps1 -Ag` çalışırken `cloudflared tunnel --url http://localhost:8000`.
+Verilen `https://...trycloudflare.com` adresi her yerden açılır; tünel açıkken `.env`'de `GIRIS_ZORUNLU=1` olsun.
+Yerelde aynı imajı denemek için: `docker build -f backend/Dockerfile -t kopruacik .` ve
+`docker run -p 8000:8000 --env-file .env kopruacik`.
+
 ### Yapay zekâ (isteğe bağlı)
 Köprü kartlarını canlı üretmek için repo kökünde `.env` dosyası oluşturun (`.env.example`'dan kopyalayın) ve `LLM_API_KEY` alanını doldurun. `LLM_PROVIDER` için `anthropic` (varsayılan) ya da `openai` yazılabilir. Anahtar yoksa, yanıt 8 saniyeyi aşarsa ya da geçersizse uygulama kendiliğinden önceden hazırlanmış kartları kullanır; üst çubukta "Hazır kartlarla çalışıyor" yazar.
 
@@ -81,6 +107,15 @@ Uygulama bir giriş ekranıyla açılır. Gerçek hesap, e-posta ya da parola yo
 4. **Birlikte Oyna → Sonraki oturumu hazırla:** Uzman istasyonu. Deniz açıklamasını yazar; ikisi birlikte ortak görevi çözer; Ada soruyu cevaplar (doğrusu 2/5).
 5. **Sınıf köprüsü** tamamlanır.
 
+### İki telefonla demo
+`.\baslat.ps1 -Ag` ile başlatın. Bilgisayarda öğretmen olarak girin; iki telefonda adresi açıp biri Deniz
+(Özel birey girişi), öteki Ada (Öğrenci girişi) olarak girsin.
+1. İkisi de Birlikte Oyna'da **Oyuna hazırım** der. Davet kartında arkadaşın adı, oyun ve adım sayısı görünür;
+   ikisi de **Başlayalım** deyince oyun açılır. Öğretmen dilerse kendisi eşleştirir ya da 4 haneli kod verir.
+2. Her telefon yalnızca kendi ipuçlarını görür; sıra geçince "Sıra sende" yazar. Hazır cümle ve emoji gönderilir.
+3. Bir telefonun Wi-Fi'si kapanırsa ötekinde "Ada şu an bağlı değil… Oyun kaldığı yerde duruyor." yazar; öğretmen
+   tablosunda "Duraklatıldı" görünür. Bağlantı dönünce oyun kaldığı yerden sürer.
+
 ## Testler ve kontroller
 
 ```bash
@@ -90,7 +125,7 @@ python ai/simulator/simulator.py          # eşleştirme yöntemlerini sentetik 
 cd frontend && npm run build
 ```
 
-CI aynı kontrolleri her PR'da `backend`, `icerik` ve `frontend` işleri olarak çalıştırır.
+`pytest` canlı katmanı da sınar (`tests/test_canli.py`: davet, kod, duraklatma, gizli bilgi). CI aynı kontrolleri her PR'da `backend`, `icerik` ve `frontend` işleri olarak çalıştırır.
 
 ## Ekip ve klasör yapısı
 

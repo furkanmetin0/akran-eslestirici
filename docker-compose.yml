@@ -12,6 +12,8 @@ services:
       - "8000:8000"
     volumes:
       - ./backend:/uygulama/backend
+    # Geliştirmede kod değişince yeniden yükle; yayında Dockerfile'daki komut (--reload yok) kullanılır.
+    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
 
   frontend:
     build: ./frontend

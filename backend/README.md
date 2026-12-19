@@ -76,6 +76,42 @@ Token'lar bellekte durur; `POST /api/reset` hepsini siler.
 - `GIRIS_ZORUNLU=1`: token şarttır; çevrimiçi yayında bu kullanılmalı.
 - `OGRETMEN_PIN`: yoksa demo değeri `1234` kullanılır ve sunucu başlarken bir uyarı yazar.
 
+## Canlı katman (`canli/`)
+Birlikte Oyna'yı iki ayrı cihazdan oynamak için. Tek sunucu süreci, durum bellekte (veritabanı ya da Redis yok):
+**uygulama tek örnek olarak çalıştırılmalı.** Oturum kuralları değişmez; canlı katman yalnızca bağlantı, lobi ve
+bildirim ekler. WebSocket mesajlarının tam tablosu `canli/__init__.py` dosyasındadır.
+
+| Dosya | Ne yapar |
+|---|---|
+| `baglantilar.py` | Bağlantı yöneticisi. Her bağlantının bir gözcüsü öğrenci özetini hesaplar, yalnızca değişeni gönderir |
+| `varlik.py` | Kim bağlı: WebSocket açıksa bağlı; REST yedeğinde son 30 sn içinde görülen |
+| `lobi.py` | "Oyuna hazırım" listesi, davetler, 4 haneli kodlar, öğretmenin eşleştirmesi. Kademeli öğrenci önce, tanıdık akran kuralı korunur |
+| `durum.py` | Öğrenci özeti (yalnızca `ogrenci_gorunumu`) ve öğretmenin bağlantı tablosu; kopmada oturumu duraklatır |
+| `mesajlar.py` | Oturum içi hazır cümle, emoji ve öğretmen izin verirse en çok 80 karakterlik yazı. Oturum bitince silinir |
+| `ws.py`, `router.py` | `/ws/canli` ve REST yedeği `/api/live` |
+
+| Uç | Ne yapar |
+|---|---|
+| `WS /ws/canli?token=...` | Canlı bağlantı; kötü token 4401 ile kapanır |
+| `GET /api/live/me` | WebSocket açılamazsa saniyede bir yoklanan özet |
+| `POST /api/live/ready` | `{"hazir": true}` "Oyuna hazırım", `false` "Şimdi değil" (sayılmaz, cezasız) |
+| `POST /api/live/invites/{id}` | `{"kabul": true}` "Başlayalım"; ikisi de kabul edince oturum açılır |
+| `POST /api/live/code`, `POST /api/live/code/{kod}` | 4 haneli oyun kodu oluştur / koda katıl (15 dk geçerli) |
+| `POST /api/live/messages` | `{oturum_id, tur: kalip \| emoji \| yazi, deger}` |
+| `GET /api/live/class` (öğretmen) | Her öğrencinin bağlantı durumu: bağlı, bekliyor, oturumda, duraklatıldı, bağlı değil |
+| `POST /api/live/pair` (öğretmen) | `{a, b}`: iki öğrenciye davet gönderir |
+| `PUT /api/live/free-text` (öğretmen) | `{a, b, izin}`: bir ikili için serbest yazıya izin |
+
+**Kurallar.** "Şimdi değil" hiçbir yerde sayılmaz. Geri sayım yok. Kopma ceza değildir: canlı oturum duraklar
+(`durum: "duraklatildi"`), mola ya da ayrılma sayılmaz, iki taraf dönünce kaldığı yerden sürer. Öğretmen yalnızca
+bağlantı durumunu görür, mesaj içeriğini görmez. Aşama 2→3 kararında öğretmenin seçtiği ilk yeni arkadaşa
+kendiliğinden davet gider.
+
+**Tek adres.** `frontend/dist` varsa (`npm run build` sonrası) `main.py` arayüzü `/` altında sunar; bilinmeyen yollar
+`index.html`'e düşer, `/api` ve `/ws` yolları önceliklidir. Böylece her şey tek porttan (8000) çalışır.
+`IZINLI_ADRESLER` (virgülle) CORS'a izin verilen adreslerdir; boşsa yalnızca localhost. Sunucu dışarıya açıkken
+(`--host 0.0.0.0`, Render, Railway) `GIRIS_ZORUNLU=0` ise başlangıçta uyarı yazılır.
+
 ## Hazırlık köşesi paketi (`hazirlik/`)
 Akranla eşleşmeden önce isteğe bağlı alıştırma alanı. Herkese açık; Aşama 0–1'de önerilir. Not, puan,
 sıralama yok; her istasyon atlanabilir. Öğrencinin yazdığı metin saklanmaz ve loglanmaz; yalnızca
