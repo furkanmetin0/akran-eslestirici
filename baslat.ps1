@@ -42,7 +42,7 @@ Start-Process powershell -WorkingDirectory $backend -ArgumentList @(
 )
 Start-Process powershell -WorkingDirectory $frontend -ArgumentList @(
     "-NoExit", "-Command",
-    "`$Host.UI.RawUI.WindowTitle = 'KöprüAçık frontend'; npm run dev -- --host"
+    "`$Host.UI.RawUI.WindowTitle = 'KöprüAçık frontend'; npm run dev"
 )
 
 # 5. Backend hazır olunca tarayıcıyı aç.
