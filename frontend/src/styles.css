@@ -1340,10 +1340,6 @@ thead th {
 }
 
 @media (max-width: 560px) {
-  .baglanti {
-    display: none;
-  }
-
   .sekmeler {
     width: 100%;
     overflow-x: auto;

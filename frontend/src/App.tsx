@@ -28,11 +28,29 @@ export default function App() {
   const [bildirim, setBildirim] = useState<string | null>(null);
   const saglik = usePolling(api.saglik, 5000);
 
-  const sinifGetir = useCallback(() => api.sinif().then(setSinif).catch(() => undefined), []);
+  const [sinifHatasi, setSinifHatasi] = useState(false);
+  const sinifGetir = useCallback(
+    () =>
+      api
+        .sinif()
+        .then((s) => {
+          setSinif(s);
+          setSinifHatasi(false);
+        })
+        .catch(() => setSinifHatasi(true)),
+    [],
+  );
 
   useEffect(() => {
     sinifGetir();
   }, [sinifGetir, sifirlamaSayaci]);
+
+  // Sınıf yüklenemediyse sunucu açılana kadar 3 saniyede bir yeniden dener.
+  useEffect(() => {
+    if (sinif && !sinifHatasi) return;
+    const z = window.setInterval(sinifGetir, 3000);
+    return () => window.clearInterval(z);
+  }, [sinif, sinifHatasi, sinifGetir]);
 
   useEffect(() => {
     const dinle = () => setSekme(sekmeOku());
@@ -123,14 +141,14 @@ export default function App() {
         )}
 
         <main className="icerik">
-          {baglanti === "kopuk" && (
+          {(baglanti === "kopuk" || (sinifHatasi && !sinif)) && (
             <p className="bilgi-karti bilgi-karti--uyari" role="alert">
               Sunucuya ulaşılamıyor. Backend klasöründe <code>uvicorn main:app --reload</code> komutunu çalıştırıp
               sayfayı yenileyin.
             </p>
           )}
           {!sinif ? (
-            <p className="bilgi-karti">Sınıf yükleniyor</p>
+            <p className="bilgi-karti">Sınıf yükleniyor. Sunucu açılınca kendiliğinden gelecek.</p>
           ) : (
             <>
               {sekme === "demo" && <DemoPage sinif={sinif} sifirlamaSayaci={sifirlamaSayaci} />}
