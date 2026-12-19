@@ -4,10 +4,11 @@ Oturum açma ve hamle uçları geriye uyum için /api/sessions altında kalır
 (main.py); bu dosya beş adımın okuma ve yönetim uçlarını toplar.
 """
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
 import state
+from kimlik.bagimliliklar import Kullanici, ogrenci_izni, ogretmen_gerekli, yol_yetkisi
 from models import KararIn, TercihProfili
 from ogretmen_paneli import kademeli, sinifa_acilma
 
@@ -25,7 +26,9 @@ from . import (
 from .ortak import HamleHatasi
 from .oturum import ogrenci_gorunumu
 
-router = APIRouter(prefix="/api/play", tags=["Birlikte Oyna"])
+# Yolda {ogrenci_id} ya da ?ogrenci= varsa token'daki öğrenciyle aynı olmalı (kimlik paketi).
+router = APIRouter(prefix="/api/play", tags=["Birlikte Oyna"], dependencies=[Depends(yol_yetkisi)])
+OGRETMEN = [Depends(ogretmen_gerekli)]
 
 
 def _ogrenci(ogrenci_id):
@@ -48,7 +51,9 @@ def akis_durumu(ogrenci_id: str):
 
 
 @router.get("/steps/{adim_id}", summary="Adım rehberi: amaç, roller, kurallar ve canlı veri")
-def adim_rehberi(adim_id: str, ogrenci: str = "P7"):
+def adim_rehberi(adim_id: str, ogrenci: str = "P7", *, k: Kullanici):
+    if k["rol"] == "ogrenci":
+        ogrenci = k["ogrenci_id"]
     _ogrenci(ogrenci)
     try:
         return rehber.adim(adim_id, ogrenci)
@@ -60,7 +65,11 @@ class AtlaGirdi(BaseModel):
     ogrenci: str = "P7"
 
 
-@router.post("/demo/jump/{adim_id}", summary="Sunum kısayolu: demoyu bu adıma getir")
+@router.post(
+    "/demo/jump/{adim_id}",
+    summary="Sunum kısayolu: demoyu bu adıma getir",
+    dependencies=OGRETMEN,
+)
 def demo_atla(adim_id: str, body: AtlaGirdi | None = None):
     body = body or AtlaGirdi()
     _ogrenci(body.ogrenci)
@@ -131,7 +140,8 @@ class TesekkurGirdi(BaseModel):
 
 
 @router.post("/sessions/{oturum_id}/thanks", summary="Teşekkür kartı gönder")
-def tesekkur_gonder(oturum_id: str, body: TesekkurGirdi):
+def tesekkur_gonder(oturum_id: str, body: TesekkurGirdi, *, k: Kullanici):
+    ogrenci_izni(k, body.ogrenci)
     if oturum_id not in state.OTURUMLAR:
         raise HTTPException(404, f"Oturum bulunamadı: {oturum_id}")
     o = state.OTURUMLAR[oturum_id]
@@ -154,14 +164,17 @@ def isinma_oyunlari(tema: str | None = None):
 
 
 @router.get("/decisions", summary="Bekleyen öneriler ve verilmiş kararlar")
-def kararlar(ogrenci: str | None = None):
+def kararlar(ogrenci: str | None = None, *, k: Kullanici):
+    """Öğrenci yalnızca kendi kararlarını okuyabilir; bütün liste öğretmenindir."""
+    if not ogrenci:
+        ogretmen_gerekli(k)
     if ogrenci:
         _ogrenci(ogrenci)
         return ogretmen_karari.ozet(ogrenci) | {"gecmis": ogretmen_karari.gecmis(ogrenci)}
     return {"bekleyen": ogretmen_karari.bekleyenler(), "gecmis": ogretmen_karari.gecmis()}
 
 
-@router.post("/decisions/undo", summary="Son kararı geri al")
+@router.post("/decisions/undo", summary="Son kararı geri al", dependencies=OGRETMEN)
 def karar_geri_al():
     try:
         return ogretmen_karari.geri_al()
@@ -169,7 +182,7 @@ def karar_geri_al():
         raise HTTPException(409, str(e)) from e
 
 
-@router.post("/decisions/{oneri_id}", summary="Öneriye karar ver")
+@router.post("/decisions/{oneri_id}", summary="Öneriye karar ver", dependencies=OGRETMEN)
 def karar_ver(oneri_id: str, body: KararIn):
     try:
         sonuc = ogretmen_karari.karar_ver(oneri_id, body.karar, body.gerekce, body.yeni_arkadas)
