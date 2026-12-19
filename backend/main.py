@@ -192,7 +192,10 @@ def ogretmen_ozeti():
 
 @api.post("/teacher/suggestions/{oneri_id}")
 def oneri_karari(oneri_id: str, body: KararIn):
-    sonuc = ogretmen.karar_ver(oneri_id, body.karar, body.gerekce)
+    try:
+        sonuc = ogretmen.karar_ver(oneri_id, body.karar, body.gerekce, body.yeni_arkadas)
+    except oturum.HamleHatasi as e:
+        raise HTTPException(409, str(e)) from e
     if not sonuc:
         raise HTTPException(404, "Öneri bulunamadı ya da zaten karar verildi")
     return sonuc

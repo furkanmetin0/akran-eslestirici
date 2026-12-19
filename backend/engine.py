@@ -7,6 +7,7 @@ STRENGTH = 0.75  # skor >= 0.75 -> güçlü
 KARSILIKLI_BONUS = 0.5  # iki yönlü çift: ikisi de hem öğrenir hem öğretir
 ANLATICI_BONUS = 0.3  # kademeli öğrencinin öğreten olduğu çifti öne al
 DONUSUM_CEZASI = 0.25  # kademeli öğrencinin son eşi: eşit güçteki adaylar arasında dönüşüm
+ILK_ARKADAS_BONUS = 1.0  # Aşama 3: öğretmenin seçtiği ilk yeni arkadaş önce gelir
 
 
 def gaps(skorlar):
@@ -43,6 +44,15 @@ def kesifte(o):
 def isinmada(o):
     kp = o.get("kademeli_program") or {}
     return bool(kp.get("aktif")) and kp.get("asama", 3) == 1
+
+
+def ilk_yeni_arkadas(A, B):
+    """Sınıfa açılan (Aşama 3) öğrenci ile öğretmenin onun için seçtiği ilk yeni arkadaş mı?"""
+    for K, P in ((A, B), (B, A)):
+        kp = K.get("kademeli_program") or {}
+        if kp.get("aktif") and kp.get("asama") == 3 and kp.get("ilk_yeni_arkadas") == P["id"]:
+            return True
+    return False
 
 
 def izinli(A, B):
@@ -195,6 +205,10 @@ def tum_ciftler(
             continue
         skor, donusum_notu = _donusum(A, B, skor, gecmis or [])
         neden = _neden(A, B, a_og, b_og, adim_adlari)
+        if ilk_yeni_arkadas(A, B):
+            # Öğretmenin onayıyla seçilen ilk yeni arkadaş öne çıkar.
+            skor = round(skor + ILK_ARKADAS_BONUS, 2)
+            donusum_notu = "Öğretmenin seçtiği ilk yeni arkadaş."
         sonuc.append(
             {
                 "ogrenci_a": A["id"],

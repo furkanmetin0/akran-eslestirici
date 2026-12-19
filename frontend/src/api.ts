@@ -10,6 +10,7 @@ import type {
   ProvaYaniti,
   TurAdimi,
   KesifHikayesi,
+  SinifaAcilma,
   OgrenciKarti,
   AkisAdimId,
   Akis,
@@ -89,8 +90,8 @@ export const api = {
   hamle: (id: string, ogrenci: string, tur: HamleTuru, deger?: string | number) =>
     istek<Oturum>(`/sessions/${id}`, { method: "POST", body: { ogrenci, tur, deger } }),
   ogretmen: () => istek<OgretmenOzeti>("/teacher/overview"),
-  oneriKarari: (id: string, karar: "uygula" | "yok_say") =>
-    istek(`/teacher/suggestions/${id}`, { method: "POST", body: { karar } }),
+  oneriKarari: (id: string, karar: "uygula" | "yok_say", yeniArkadas?: string) =>
+    istek(`/teacher/suggestions/${id}`, { method: "POST", body: { karar, yeni_arkadas: yeniArkadas } }),
   sifirla: () => istek<{ ok: boolean }>("/reset", { method: "POST" }),
 
   // Birlikte Oyna: beş adımın uçları (backend/birlikte_oyna/router.py)
@@ -99,8 +100,11 @@ export const api = {
   plan: (id: string, es?: string) =>
     istek<BugunPlani>(`/play/plan/${id}${es ? `?es=${encodeURIComponent(es)}` : ""}`),
   kararOzeti: (id: string) => istek<KararOzeti>(`/play/decisions?ogrenci=${encodeURIComponent(id)}`),
-  kararVer: (oneriId: string, karar: "uygula" | "yok_say", gerekce?: string) =>
-    istek<{ kayit: KararKaydi }>(`/play/decisions/${oneriId}`, { method: "POST", body: { karar, gerekce } }),
+  kararVer: (oneriId: string, karar: "uygula" | "yok_say", gerekce?: string, yeniArkadas?: string) =>
+    istek<{ kayit: KararKaydi }>(`/play/decisions/${oneriId}`, {
+      method: "POST",
+      body: { karar, gerekce, yeni_arkadas: yeniArkadas },
+    }),
   kararGeriAl: () => istek<KararKaydi>("/play/decisions/undo", { method: "POST" }),
   kopru: () => istek<KopruDurumu>("/play/bridge"),
   rehber: (adim: AkisAdimId, ogrenci: string) =>
@@ -112,6 +116,9 @@ export const api = {
   kesifTamam: (id: string) => istek<KesifHikayesi>(`/play/discovery/${id}/complete`, { method: "POST" }),
   rolTercihi: (id: string, dinlemek: boolean) =>
     istek<{ dinlemek: boolean }>(`/play/role/${id}`, { method: "PUT", body: { dinlemek } }),
+  // Sınıfa açılma (Aşama 2 → 3) ve öğrencinin önceki aşamaya dönüşü
+  sinifaAcilma: (id: string) => istek<SinifaAcilma>(`/play/class-opening/${id}`),
+  oncekiAsamayaDon: (id: string) => istek<SinifaAcilma>(`/play/stage/${id}/back`, { method: "POST" }),
   tesekkur: (oturumId: string, ogrenci: string, secenek: string) =>
     istek<Oturum>(`/play/sessions/${oturumId}/thanks`, { method: "POST", body: { ogrenci, secenek } }),
 

@@ -3,24 +3,12 @@
 
 /** KöprüAçık işareti: beş renkli taştan bir köprü kemeri. */
 export function Logo({ boyut = 44 }: { boyut?: number }) {
-  const taslar = ["#ff6b4a", "#f9c63c", "#4cc38a", "#3d7fe6", "#8f6ff0"];
   return (
-    <svg width={boyut} height={boyut} viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-      {taslar.map((renk, i) => {
-        const a0 = Math.PI - (i * Math.PI) / 5;
-        const a1 = Math.PI - ((i + 1) * Math.PI) / 5;
-        const r1 = 21;
-        const r0 = 11;
-        const n = (a: number, r: number) => `${24 + r * Math.cos(a)} ${34 - r * Math.sin(a)}`;
-        return (
-          <path
-            key={renk}
-            d={`M${n(a0 - 0.04, r0)} L${n(a0 - 0.04, r1)} A${r1} ${r1} 0 0 1 ${n(a1 + 0.04, r1)} L${n(a1 + 0.04, r0)} A${r0} ${r0} 0 0 0 ${n(a0 - 0.04, r0)} Z`}
-            fill={renk}
-          />
-        );
-      })}
-      <rect x="2" y="36" width="44" height="5" rx="2.5" fill="#232a6b" />
+    <svg width={boyut} height={boyut} viewBox="0 0 44 44" aria-hidden="true" focusable="false">
+      <rect width="44" height="44" rx="14" fill="#DCD3F5" />
+      <path d="M8 30c4-11 24-11 28 0" fill="none" stroke="#2F6FA8" strokeWidth="4" strokeLinecap="round" />
+      <circle cx="12" cy="31" r="4" fill="#62B48C" />
+      <circle cx="32" cy="31" r="4" fill="#E08A62" />
     </svg>
   );
 }
