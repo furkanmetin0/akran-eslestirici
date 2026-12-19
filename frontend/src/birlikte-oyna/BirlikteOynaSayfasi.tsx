@@ -3,8 +3,9 @@ import { api } from "../api";
 import { Isiltilar } from "../components/Illustrations";
 import { tamlayan } from "../ekler";
 import { BEN } from "../sabitler";
-import type { Cift, Sinif } from "../types";
+import type { AkisAdimId, Cift, Sinif } from "../types";
 import { usePolling } from "../usePolling";
+import { AdimRehberi } from "./adim-rehberi/AdimRehberi";
 import { AdimSeridi } from "./AdimSeridi";
 import { OgrenciEkrani } from "./OgrenciEkrani";
 import { OgretmenKarari } from "./OgretmenKarari";
@@ -27,6 +28,8 @@ export function BirlikteOynaSayfasi({ sinif, sifirlamaSayaci }: { sinif: Sinif; 
   const [oturumId, setOturumId] = useState<string | null>(null);
   // Telefonda iki ekran yan yana sığmaz: hangisinin görüneceğini öğrenci seçer.
   const [mobilEkran, setMobilEkran] = useState<"sol" | "sag">("sol");
+  // Şeritte tıklanan adım: rehber paneli açılır. null ise panel kapalı.
+  const [secili, setSecili] = useState<AkisAdimId | null>(null);
 
   const adlar = useMemo(() => Object.fromEntries(sinif.ogrenciler.map((o) => [o.id, o.ad])), [sinif]);
   const adimAdlari = useMemo(() => Object.fromEntries(sinif.adimlar.map((a) => [a.id, a.ad])), [sinif]);
@@ -61,6 +64,14 @@ export function BirlikteOynaSayfasi({ sinif, sifirlamaSayaci }: { sinif: Sinif; 
     setTur((t) => t + 1);
   };
 
+  // Sunum kısayolu: backend demoyu baştan kurar ve hedef adıma kadar gerçek hamlelerle ilerletir.
+  const adimaAtla = async (adim: AkisAdimId) => {
+    const r = await api.demoAtla(adim, BEN);
+    setOturumId(r.oturum);
+    setTur((t) => t + 1);
+    await akis.yenile();
+  };
+
   const sag = cift ? (cift.ogrenci_a === BEN ? cift.ogrenci_b : cift.ogrenci_a) : "P1";
   const aktif = akis.veri?.aktif;
   const isinmaBitti = oturum?.bitti && oturum.tip === "isinma";
@@ -78,7 +89,9 @@ export function BirlikteOynaSayfasi({ sinif, sifirlamaSayaci }: { sinif: Sinif; 
         <p>İki öğrencinin ekranı yan yana. Sınıfta her öğrenci kendi tabletinde tek ekranı görür.</p>
       </header>
 
-      <AdimSeridi akis={akis.veri} />
+      <AdimSeridi akis={akis.veri} secili={secili} onSec={setSecili} />
+
+      {secili && <AdimRehberi adim={secili} ogrenci={BEN} onKapat={() => setSecili(null)} onAtla={adimaAtla} />}
 
       <div className="demo__durum" aria-live="polite">
         {isinmaBitti && (
@@ -129,7 +142,6 @@ export function BirlikteOynaSayfasi({ sinif, sifirlamaSayaci }: { sinif: Sinif; 
           ogrenciId={BEN}
           cift={cift}
           oturumId={oturumId}
-          tur={tur}
           adlar={adlar}
           adimAdlari={adimAdlari}
           onBasla={basla}
@@ -139,7 +151,6 @@ export function BirlikteOynaSayfasi({ sinif, sifirlamaSayaci }: { sinif: Sinif; 
           ogrenciId={sag}
           cift={cift}
           oturumId={oturumId}
-          tur={tur}
           adlar={adlar}
           adimAdlari={adimAdlari}
           onBasla={basla}

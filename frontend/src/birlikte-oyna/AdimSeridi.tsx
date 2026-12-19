@@ -1,4 +1,4 @@
-import type { AdimDurumu, Akis } from "../types";
+import type { AdimDurumu, Akis, AkisAdimId } from "../types";
 
 const DURUM_YAZISI: Record<AdimDurumu, string> = {
   tamam: "Tamamlandı",
@@ -7,32 +7,49 @@ const DURUM_YAZISI: Record<AdimDurumu, string> = {
   atlandi: "Bu öğrenci için gerekmiyor",
 };
 
-/** Birlikte Oyna'nın beş adımı. Hangi adımın aktif olduğunu backend hesaplar (/api/play/flow). */
-export function AdimSeridi({ akis }: { akis: Akis | null }) {
+/**
+ * Birlikte Oyna'nın beş adımı. Hangi adımın aktif olduğunu backend hesaplar (/api/play/flow).
+ * Her adım bir düğmedir: tıklanınca o adımın rehberi açılır, tekrar tıklanınca kapanır.
+ */
+export function AdimSeridi({
+  akis,
+  secili,
+  onSec,
+}: {
+  akis: Akis | null;
+  secili: AkisAdimId | null;
+  onSec: (id: AkisAdimId | null) => void;
+}) {
   if (!akis) return <p className="adim-seridi__yukleniyor">Akış yükleniyor</p>;
   const aktif = akis.adimlar.find((a) => a.id === akis.aktif);
 
   return (
     <div className="adim-seridi">
-      <ol className="demo-adimlari" aria-label="Birlikte Oyna adımları">
+      <div className="demo-adimlari" role="tablist" aria-label="Birlikte Oyna adımları">
         {akis.adimlar.map((a, i) => (
-          <li
+          <button
             key={a.id}
-            className={`demo-adimlari__adim demo-adimlari__adim--${a.durum}${a.id === akis.aktif ? " demo-adimlari__adim--aktif" : ""}`}
-            aria-current={a.id === akis.aktif ? "step" : undefined}
-            title={DURUM_YAZISI[a.durum]}
+            type="button"
+            role="tab"
+            id={`adim-sekme-${a.id}`}
+            aria-selected={secili === a.id}
+            aria-controls={secili === a.id ? "adim-rehberi" : undefined}
+            className={`demo-adimlari__adim demo-adimlari__adim--${a.durum}${a.id === akis.aktif ? " demo-adimlari__adim--aktif" : ""}${secili === a.id ? " demo-adimlari__adim--secili" : ""}`}
+            title={`${DURUM_YAZISI[a.durum]}. Rehberi açmak için tıkla.`}
+            onClick={() => onSec(secili === a.id ? null : a.id)}
           >
             <span className="demo-adimlari__no" aria-hidden="true">
               {a.durum === "tamam" ? "✓" : i + 1}
             </span>
             {a.ad}
             <span className="gorunmez">: {DURUM_YAZISI[a.durum]}</span>
-          </li>
+          </button>
         ))}
-      </ol>
-      {aktif && (
+      </div>
+      {aktif && !secili && (
         <p className="adim-seridi__aciklama" aria-live="polite">
-          <strong>{aktif.ad}:</strong> {aktif.aciklama}
+          <strong>{aktif.ad}:</strong> {aktif.aciklama}{" "}
+          <span className="adim-seridi__ipucu">Ayrıntı için bir adıma tıkla.</span>
         </p>
       )}
     </div>

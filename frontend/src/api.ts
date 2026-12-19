@@ -1,5 +1,7 @@
 // Backend ile konuşan tek dosya. Vite geliştirme sunucusu /api isteklerini FastAPI'ye yönlendirir.
 import type {
+  AdimRehberi,
+  AkisAdimId,
   Akis,
   BugunPlani,
   Cift,
@@ -90,4 +92,11 @@ export const api = {
     istek<{ kayit: KararKaydi }>(`/play/decisions/${oneriId}`, { method: "POST", body: { karar, gerekce } }),
   kararGeriAl: () => istek<KararKaydi>("/play/decisions/undo", { method: "POST" }),
   kopru: () => istek<KopruDurumu>("/play/bridge"),
+  rehber: (adim: AkisAdimId, ogrenci: string) =>
+    istek<AdimRehberi>(`/play/steps/${adim}?ogrenci=${encodeURIComponent(ogrenci)}`),
+  demoAtla: (adim: AkisAdimId, ogrenci: string) =>
+    istek<{ hedef: AkisAdimId; oturum: string | null }>(`/play/demo/jump/${adim}`, {
+      method: "POST",
+      body: { ogrenci },
+    }),
 };

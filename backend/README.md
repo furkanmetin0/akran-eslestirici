@@ -35,6 +35,7 @@ Arayüzdeki Birlikte Oyna sekmesinin beş adımı; her adımın kendi dosyası v
 | 3 Öğretmen kararı | `ogretmen_karari.py` | Öneriyi uygular ya da bekletir; her kararı not ve zamanla kaydeder; son kararı geri alır |
 | 4 Uzman istasyonu | `uzman_istasyonu.py` | Diyalog kartı (LLM ya da hazır kart, temaya uygun ortak görev); açıklama en az bir tam cümle; ortak görev ve anlama kontrolü; skor artışı ve bitiş özeti |
 | 5 Sınıf köprüsü | `sinif_koprusu.py` | Taşı kim, hangi adımda, ne zaman koydu; doluluğa göre sınıf mesajı; sıralama yok |
+| Rehber ve sunum | `rehber.py`, `demo_kisayolu.py` | Şeritteki 1-5 düğmelerinin içeriği; sunumda istenen adıma geçiş |
 | Yardımcı | `oturum.py`, `akis.py`, `router.py`, `ortak.py` | Oturumu açar ve hamleyi doğru adıma yönlendirir; öğrencinin hangi adımda olduğunu hesaplar; `/api/play` uçları |
 
 | Uç | Ne yapar |
@@ -48,6 +49,8 @@ Arayüzdeki Birlikte Oyna sekmesinin beş adımı; her adımın kendi dosyası v
 | `POST /api/play/decisions/{id}` | `{"karar":"uygula","gerekce":"..."}` |
 | `POST /api/play/decisions/undo` | Son kararı geri al |
 | `GET /api/play/bridge` | Köprü: taşlar (adlarla), mesaj, kalan taş |
+| `GET /api/play/steps/{adim}?ogrenci=P7` | Adım rehberi (şeritteki 1-5 düğmeleri): amaç, kim ne yapar, kurallar, öğretmene not, canlı veri |
+| `POST /api/play/demo/jump/{adim}` | Sunum kısayolu: demoyu baştan kurar, önceki adımları gerçek hamlelerle tamamlar |
 
 ## Uçlar
 | Uç | Ne yapar |
