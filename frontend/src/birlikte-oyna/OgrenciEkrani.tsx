@@ -3,15 +3,15 @@ import { api, type HamleTuru } from "../api";
 import type { Cift, TercihProfili } from "../types";
 import { basariSesi, siraSesi } from "../ses";
 import { usePolling } from "../usePolling";
-import { ExpertStation } from "./ExpertStation";
-import { PreferenceCard } from "./PreferenceCard";
-import { TodayCard } from "./TodayCard";
-import { WarmupGame } from "./WarmupGame";
+import { UzmanIstasyonu } from "./UzmanIstasyonu";
+import { TercihlerAdimi } from "./TercihlerAdimi";
+import { BugunPlani } from "./BugunPlani";
+import { IsinmaOyunu } from "./IsinmaOyunu";
 
 type Evre = "tercih" | "plan" | "oturum";
 
 /** Tek bir öğrencinin ekranı. Demo modunda iki tanesi yan yana durur. */
-export function StudentPanel({
+export function OgrenciEkrani({
   ogrenciId,
   cift,
   oturumId,
@@ -135,23 +135,18 @@ export function StudentPanel({
         </p>
       )}
 
-      {evre === "tercih" && <PreferenceCard ogrenci={ogrenci} onDegistir={tercihDegistir} onDevam={() => setEvre("plan")} />}
+      {evre === "tercih" && <TercihlerAdimi ogrenci={ogrenci} onDegistir={tercihDegistir} onDevam={() => setEvre("plan")} />}
 
       {evre === "plan" &&
         (cift && es ? (
-          <>
-            {oturumId && <p className="hazir-notu">{adlar[es]} hazır, seni bekliyor.</p>}
-            <TodayCard
-              ben={ogrenciId}
-              cift={cift}
-              adlar={adlar}
-              adimAdlari={adimAdlari}
-              iletisimYazili={ogrenci.tercih_profili.iletisim === "yazili"}
-              onBasla={basla}
-              onGeri={() => setEvre("tercih")}
-              bekliyor={bekliyor}
-            />
-          </>
+          <BugunPlani
+            ben={ogrenciId}
+            es={es}
+            hazirNotu={oturumId ? `${adlar[es]} hazır, seni bekliyor.` : undefined}
+            onBasla={basla}
+            onGeri={() => setEvre("tercih")}
+            bekliyor={bekliyor}
+          />
         ) : (
           <section className="adim-karti">
             <h3>Bugün ne olacak?</h3>
@@ -178,11 +173,11 @@ export function StudentPanel({
       )}
 
       {evre === "oturum" && oturum && !molada && oturum.tip === "isinma" && (
-        <WarmupGame oturum={oturum} ben={ogrenciId} adlar={adlar} onHamle={hamle} />
+        <IsinmaOyunu oturum={oturum} ben={ogrenciId} adlar={adlar} onHamle={hamle} />
       )}
 
       {evre === "oturum" && oturum && !molada && oturum.tip === "uzman_istasyonu" && (
-        <ExpertStation
+        <UzmanIstasyonu
           oturum={oturum}
           ben={ogrenciId}
           adlar={adlar}

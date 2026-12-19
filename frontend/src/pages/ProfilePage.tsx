@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { api } from "../api";
 import { Isiltilar } from "../components/Illustrations";
-import { PreferenceCard } from "../components/PreferenceCard";
+import { TercihlerAdimi } from "../birlikte-oyna/TercihlerAdimi";
 import { avatarRengi, BEN, type Sayfa } from "../sabitler";
 import type { TercihProfili } from "../types";
 import { usePolling } from "../usePolling";
@@ -75,7 +75,7 @@ export function ProfilePage({
       )}
 
       <div className="profil__izgara">
-        {ogrenci && <PreferenceCard ogrenci={ogrenci} onDegistir={tercihDegistir} onDevam={() => git("oyna")} />}
+        {ogrenci && <TercihlerAdimi ogrenci={ogrenci} onDegistir={tercihDegistir} onDevam={() => git("oyna")} />}
 
         <div className="profil__yan">
           <section className="adim-karti" aria-labelledby="cihaz-baslik">

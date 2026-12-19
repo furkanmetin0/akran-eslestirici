@@ -1,11 +1,12 @@
 import { useState } from "react";
 import type { HamleTuru } from "../api";
 import type { Oturum } from "../types";
-import { skorYaz } from "./Visuals";
+import { skorYaz } from "../components/Visuals";
 import { bulunma, tamlayan } from "../ekler";
+import { sureYaz } from "./IsinmaOyunu";
 
 /** Aşama 2 ve sonrası: Uzman istasyonu. Güçlü adımında anlatan öğrenci "uzman" olur. */
-export function ExpertStation({
+export function UzmanIstasyonu({
   oturum,
   ben,
   adlar,
@@ -47,7 +48,18 @@ export function ExpertStation({
             {adlar[d.ogrenci]}, {adimAd}: {skorYaz(d.eski)} → {skorYaz(d.yeni)}
           </p>
         )}
-        <p>Taşınız sınıfın ortak köprüsüne eklendi.</p>
+        {oturum.ozet && (
+          <ul className="ozet-listesi">
+            <li>
+              {oturum.ozet.ilk_denemede ? "Soru ilk denemede doğru" : `Soru ${oturum.ozet.anlama_deneme}. denemede doğru`}
+            </li>
+            <li>Ortak görev: {oturum.ozet.ortak_gorev_deneme} deneme</li>
+            <li>{sureYaz(oturum.ozet.sure_saniye)}</li>
+          </ul>
+        )}
+        <p>
+          {oturum.ozet?.tas_no ? `Taşınız köprünün ${oturum.ozet.tas_no}. taşı oldu.` : "Taşınız sınıfın ortak köprüsüne eklendi."}
+        </p>
       </section>
     );
   }

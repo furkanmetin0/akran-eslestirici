@@ -90,7 +90,11 @@ def ozet():
             a["id"]: sum(1 for o in ogr if o["skorlar"][a["id"]] < engine.GAP)
             for a in state.KONU["adimlar"]
         },
-        "sinif_koprusu": {**state.KOPRU, "tamamlandi": state.KOPRU["tas"] >= state.KOPRU["hedef"]},
+        "sinif_koprusu": {
+            "tas": state.KOPRU["tas"],
+            "hedef": state.KOPRU["hedef"],
+            "tamamlandi": state.KOPRU["tas"] >= state.KOPRU["hedef"],
+        },
         "oneriler": oneriler(),
         "ogrenciler": [
             {
@@ -107,13 +111,8 @@ def ozet():
     }
 
 
-def karar_ver(oneri_id, karar):
-    oneri = next((x for x in oneriler() if x["id"] == oneri_id), None)
-    if not oneri:
-        return None
-    if karar == "uygula" and oneri["tur"] == "asama_gecisi":
-        o = state.SINIF[oneri["ogrenci"]]
-        o["kademeli_program"]["asama"] += 1
-        o["katilim"]["hazirim"] = False
-    state.KARARLAR[oneri_id] = karar
-    return {"oneri": oneri, "karar": karar}
+def karar_ver(oneri_id, karar, gerekce=None):
+    """Geriye uyum: karar mantığı birlikte_oyna/ogretmen_karari.py dosyasında."""
+    from birlikte_oyna import ogretmen_karari
+
+    return ogretmen_karari.karar_ver(oneri_id, karar, gerekce)

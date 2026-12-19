@@ -2110,6 +2110,264 @@ thead th {
 }
 
 
+
+/* ---------- Birlikte Oyna: adım şeridi, öğretmen kararı, köprü, özetler ---------- */
+
+.adim-seridi {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.adim-seridi .demo-adimlari {
+  justify-self: start;
+}
+
+.adim-seridi__aciklama {
+  margin: 0;
+  color: var(--murekkep-2);
+  max-width: 80ch;
+}
+
+.adim-seridi__yukleniyor {
+  color: var(--murekkep-2);
+}
+
+.demo-adimlari__adim--tamam {
+  color: #1d6b47;
+}
+
+.demo-adimlari__adim--tamam .demo-adimlari__no {
+  background: var(--petrol);
+  border-color: var(--petrol);
+  color: #fff;
+}
+
+.demo-adimlari__adim--atlandi {
+  opacity: 0.45;
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+}
+
+.demo__durum {
+  margin-bottom: 18px;
+}
+
+.demo__durum:empty {
+  display: none;
+}
+
+.karar-karti {
+  background: #fff;
+  border-radius: 24px;
+  padding: 18px 22px;
+  margin-bottom: 22px;
+  box-shadow: var(--golge-kucuk);
+  border-left: 6px solid var(--lila);
+  max-width: 760px;
+}
+
+.karar-karti--onaylandi {
+  border-left-color: var(--petrol);
+}
+
+.karar-karti--ertelendi {
+  border-left-color: var(--seftali-koyu);
+}
+
+.karar-karti h2 {
+  font-size: 1.35rem;
+  margin-bottom: 4px;
+}
+
+.karar-karti__etiket {
+  display: inline-block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #5b3fc4;
+  background: var(--lila-acik);
+  padding: 2px 10px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+}
+
+.karar-karti__oneri {
+  background: #f7f5ff;
+  border-radius: 16px;
+  padding: 12px 14px;
+}
+
+.karar-karti__metin {
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+
+.karar-karti__dayanak {
+  font-size: 0.88rem;
+  color: var(--murekkep-2);
+}
+
+.karar-karti__gerekce {
+  display: grid;
+  gap: 4px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  max-width: 460px;
+}
+
+.karar-karti__gerekce input {
+  font: inherit;
+  font-weight: 400;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 2px solid var(--kenar);
+}
+
+.karar-karti__sonuc {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+
+.karar-karti__sonuc p {
+  margin: 0;
+  font-weight: 700;
+}
+
+.karar-karti__not {
+  font-weight: 400;
+  color: var(--murekkep-2);
+}
+
+.kopru-adimi {
+  margin: 30px auto 0;
+  max-width: 760px;
+  background: #fff;
+  border-radius: 24px;
+  padding: 20px 24px;
+  box-shadow: var(--golge-kucuk);
+}
+
+.kopru-adimi--tamam {
+  background: linear-gradient(160deg, #ffffff, #e9f8ef);
+}
+
+.kopru-adimi__ust {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.kopru-adimi__ust h2 {
+  font-size: 1.4rem;
+  margin: 0;
+}
+
+.kopru-adimi__sayi {
+  font-family: var(--baslik);
+  font-weight: 800;
+  font-size: 1.2rem;
+  margin: 0;
+}
+
+.kopru-adimi__mesaj {
+  font-weight: 700;
+  color: #1d6b47;
+}
+
+.kopru-adimi .sinif-koprusu {
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+.kopru-adimi__alt-baslik {
+  font-size: 1.05rem;
+  margin-top: 12px;
+}
+
+.tas-listesi {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 10px;
+  display: grid;
+  gap: 8px;
+}
+
+.tas-listesi__oge {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #f5f8fe;
+  border-radius: 14px;
+  padding: 8px 12px;
+}
+
+.tas-listesi__oge--yeni {
+  background: var(--hardal-acik);
+}
+
+.tas-listesi__oge strong {
+  display: block;
+}
+
+.tas-listesi__no {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--hardal);
+  font-family: var(--baslik);
+  font-weight: 800;
+}
+
+.tas-listesi__adim {
+  font-size: 0.88rem;
+  color: var(--murekkep-2);
+}
+
+.kopru-adimi__not {
+  font-size: 0.88rem;
+  color: var(--murekkep-2);
+  margin: 0;
+}
+
+.etki-listesi {
+  background: #f5f8fe;
+  border-radius: 14px;
+  padding: 10px 14px 4px;
+  margin: 12px 0 14px;
+}
+
+.etki-listesi h4 {
+  margin-bottom: 4px;
+}
+
+.etki-listesi ul,
+.ozet-listesi {
+  margin: 0 0 8px;
+  padding-left: 20px;
+}
+
+.etki-listesi li,
+.ozet-listesi li {
+  margin-bottom: 3px;
+}
+
+.ozet-listesi {
+  font-weight: 700;
+}
+
+.sade .karar-karti,
+.sade .kopru-adimi {
+  box-shadow: none;
+  border: 2px solid #cfd7e6;
+  background: #fff;
+}
+
 /* Sade görünüm yeni bölümler: gradyan, gölge ve süs yok; renkler düz ve sakin. */
 .sade .etkinlik-karti,
 .sade .resimli-kart,

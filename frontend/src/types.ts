@@ -98,6 +98,8 @@ export interface Oturum {
   sinif_koprusu: { tas: number; hedef: number };
   skor_degisimi?: { ogrenci: string; adim: string; eski: number; yeni: number };
   es_karti?: string;
+  tema?: IlgiAlani;
+  ozet?: OturumOzeti;
 }
 
 export interface Oneri {
@@ -134,4 +136,105 @@ export interface Konu {
   ad: string;
   adimlar: Adim[];
   sorular: Soru[];
+}
+
+// ---------- Birlikte Oyna (/api/play) ----------
+
+export type AdimDurumu = "tamam" | "aktif" | "sirada" | "atlandi";
+export type AkisAdimId = "tercihler" | "isinma" | "ogretmen_karari" | "uzman_istasyonu" | "sinif_koprusu";
+
+export interface Akis {
+  ogrenci: string;
+  aktif: AkisAdimId;
+  adimlar: { id: AkisAdimId; ad: string; durum: AdimDurumu; aciklama: string }[];
+  son_oturum: string | null;
+}
+
+export interface TercihDegisikligi {
+  ogrenci: string;
+  alan: string;
+  alan_adi: string;
+  eski: string;
+  yeni: string;
+  zaman: string;
+}
+
+export interface TercihOzeti {
+  ogrenci: string;
+  tercih_profili: TercihProfili;
+  etkiler: string[];
+  asama: number | null;
+  hazirim: boolean;
+  gecmis: TercihDegisikligi[];
+}
+
+export type BugunPlani =
+  | { ogrenci: string; var: false; mesaj: string }
+  | {
+      ogrenci: string;
+      var: true;
+      es: string;
+      es_ad: string;
+      oturum_tipi: "isinma" | "uzman_istasyonu";
+      baslik: string;
+      sure_dakika: number;
+      adimlar: string[];
+      odak: Odak | null;
+      neden: string;
+      guvence: string;
+    };
+
+export interface KararKaydi {
+  no: number;
+  oneri: Oneri;
+  karar: "uygula" | "yok_say";
+  gerekce: string | null;
+  etki: { ogrenci: string; eski_asama: number; yeni_asama: number } | null;
+  zaman: string;
+  geri_alindi: boolean;
+}
+
+export interface KararOzeti {
+  ogrenci: string;
+  durum: "bekliyor" | "onaylandi" | "ertelendi" | "gerekmiyor";
+  mesaj: string;
+  asama: number | null;
+  bekleyen: Oneri[];
+  son_karar: KararKaydi | null;
+  gecmis: KararKaydi[];
+}
+
+export interface KopruTasi {
+  no: number;
+  anlatan: string;
+  ogrenen: string;
+  anlatan_ad: string;
+  ogrenen_ad: string;
+  adim: string;
+  adim_adi: string;
+  tarih: string;
+}
+
+export interface KopruDurumu {
+  tas: number;
+  hedef: number;
+  tamamlandi: boolean;
+  kalan: number;
+  mesaj: string;
+  taslar: KopruTasi[];
+  adim_dagilimi: Record<string, number>;
+  katki_veren_ogrenci: number;
+}
+
+export interface OturumOzeti {
+  deneme?: number;
+  paylasilan_ipucu?: number;
+  iki_taraf_paylasti?: boolean;
+  adim_adi?: string;
+  ortak_gorev_deneme?: number;
+  anlama_deneme?: number;
+  ilk_denemede?: boolean;
+  tas_no?: number;
+  sure_saniye: number;
+  mesaj: string;
 }

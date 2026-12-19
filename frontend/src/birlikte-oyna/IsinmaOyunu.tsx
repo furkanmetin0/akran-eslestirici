@@ -4,7 +4,7 @@ import type { Oturum } from "../types";
 import { bulunma } from "../ekler";
 
 /** Aşama 1 ısınma oyunu: Yarım harita. İki öğrencide ipuçlarının yarısı var; paylaşınca hedef bulunur. */
-export function WarmupGame({
+export function IsinmaOyunu({
   oturum,
   ben,
   adlar,
@@ -28,9 +28,15 @@ export function WarmupGame({
       <section className="adim-karti adim-karti--basari" aria-live="polite">
         <h3>Birlikte vardınız</h3>
         <p className="buyuk-cevap">{oyun.secenekler[oturum.anlama_kontrolu?.cevap ?? 0]}</p>
-        <p>
-          {esAd} ile ipuçlarınızı paylaşarak doğru istasyonu buldunuz. Yol haritanda yeni bir istasyon açıldı.
-        </p>
+        <p>{oturum.ozet?.mesaj ?? `${esAd} ile birlikte doğru yeri buldunuz.`}</p>
+        {oturum.ozet && (
+          <ul className="ozet-listesi">
+            <li>{oturum.ozet.deneme === 1 ? "İlk denemede buldunuz" : `${oturum.ozet.deneme} denemede buldunuz`}</li>
+            <li>{oturum.ozet.paylasilan_ipucu} ipucu paylaşıldı</li>
+            <li>{sureYaz(oturum.ozet.sure_saniye)}</li>
+          </ul>
+        )}
+        <p>Yol haritanda yeni bir istasyon açıldı.</p>
       </section>
     );
   }
@@ -109,4 +115,11 @@ export function WarmupGame({
       </fieldset>
     </section>
   );
+}
+
+/** Süreyi kısa ve okunur yazar: "1 dk 20 sn". */
+export function sureYaz(saniye: number) {
+  const dk = Math.floor(saniye / 60);
+  const sn = saniye % 60;
+  return dk ? `${dk} dk ${sn} sn sürdü` : `${sn} sn sürdü`;
 }

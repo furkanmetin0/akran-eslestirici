@@ -1,0 +1,111 @@
+"""Birlikte Oyna uçları: /api/play/...
+
+Oturum açma ve hamle uçları geriye uyum için /api/sessions altında kalır
+(main.py); bu dosya beş adımın okuma ve yönetim uçlarını toplar.
+"""
+
+from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel
+
+import state
+from models import KararIn, TercihProfili
+
+from . import akis, isinma, ogretmen_karari, sinif_koprusu, tercihler
+from .ortak import HamleHatasi
+
+router = APIRouter(prefix="/api/play", tags=["Birlikte Oyna"])
+
+
+def _ogrenci(ogrenci_id):
+    if ogrenci_id not in state.SINIF:
+        raise HTTPException(404, f"Öğrenci bulunamadı: {ogrenci_id}")
+    return state.SINIF[ogrenci_id]
+
+
+class HazirimGirdi(BaseModel):
+    hazirim: bool = True
+
+
+# ---------- Akış ----------
+
+
+@router.get("/flow/{ogrenci_id}", summary="Öğrenci beş adımın hangisinde")
+def akis_durumu(ogrenci_id: str):
+    _ogrenci(ogrenci_id)
+    return akis.akis(ogrenci_id)
+
+
+# ---------- 1. Tercihler ----------
+
+
+@router.get("/preferences/{ogrenci_id}", summary="Tercihler, etkileri ve son değişiklikler")
+def tercih_profili(ogrenci_id: str):
+    _ogrenci(ogrenci_id)
+    return tercihler.profil(ogrenci_id)
+
+
+@router.put("/preferences/{ogrenci_id}", summary="Tercihleri kaydet")
+def tercih_kaydet(ogrenci_id: str, body: TercihProfili):
+    _ogrenci(ogrenci_id)
+    tercihler.kaydet(ogrenci_id, body.model_dump())
+    return tercihler.profil(ogrenci_id)
+
+
+@router.put("/ready/{ogrenci_id}", summary='Öğrencinin "Hazırım" bildirimi')
+def hazirim(ogrenci_id: str, body: HazirimGirdi):
+    _ogrenci(ogrenci_id)
+    return tercihler.hazirim_ayarla(ogrenci_id, body.hazirim)
+
+
+@router.get("/plan/{ogrenci_id}", summary='"Bugün ne olacak?" kartı')
+def bugun_plani(ogrenci_id: str, es: str | None = None):
+    _ogrenci(ogrenci_id)
+    if es:
+        _ogrenci(es)
+    try:
+        return tercihler.bugun_plani(ogrenci_id, es)
+    except HamleHatasi as e:
+        raise HTTPException(409, str(e)) from e
+
+
+# ---------- 2. Isınma oyunu ----------
+
+
+@router.get("/warmup/games", summary="Isınma oyunları (cevapsız)")
+def isinma_oyunlari(tema: str | None = None):
+    return isinma.oyunlar(tema)
+
+
+# ---------- 3. Öğretmen kararı ----------
+
+
+@router.get("/decisions", summary="Bekleyen öneriler ve verilmiş kararlar")
+def kararlar(ogrenci: str | None = None):
+    if ogrenci:
+        _ogrenci(ogrenci)
+        return ogretmen_karari.ozet(ogrenci) | {"gecmis": ogretmen_karari.gecmis(ogrenci)}
+    return {"bekleyen": ogretmen_karari.bekleyenler(), "gecmis": ogretmen_karari.gecmis()}
+
+
+@router.post("/decisions/undo", summary="Son kararı geri al")
+def karar_geri_al():
+    try:
+        return ogretmen_karari.geri_al()
+    except HamleHatasi as e:
+        raise HTTPException(409, str(e)) from e
+
+
+@router.post("/decisions/{oneri_id}", summary="Öneriye karar ver")
+def karar_ver(oneri_id: str, body: KararIn):
+    sonuc = ogretmen_karari.karar_ver(oneri_id, body.karar, body.gerekce)
+    if not sonuc:
+        raise HTTPException(404, "Öneri bulunamadı ya da zaten karar verildi")
+    return sonuc
+
+
+# ---------- 5. Sınıf köprüsü ----------
+
+
+@router.get("/bridge", summary="Sınıf köprüsü: taşlar ve mesaj")
+def kopru():
+    return sinif_koprusu.durum()
