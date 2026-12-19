@@ -426,7 +426,7 @@ export default function App() {
         )}
         {sinif ? (
           <>
-            {gorunen === "oyna" && <BirlikteOynaSayfasi sinif={sinif} sifirlamaSayaci={sifirlamaSayaci} />}
+            {gorunen === "oyna" && <BirlikteOynaSayfasi sinif={sinif} sifirlamaSayaci={sifirlamaSayaci} git={git} />}
             {gorunen === "hazirlik" && <HazirlikSayfasi key={sifirlamaSayaci} />}
             {gorunen === "etkinlikler" && <ActivitiesPage sinif={sinif} git={git} />}
             {gorunen === "arkadaslar" && <FriendsPage sinif={sinif} git={git} />}

@@ -131,7 +131,7 @@ def davet_olustur(a, b, kaynak):
     if tip == "isinma":
         ilk = next((x["id"] for x in (A, B) if engine.kademeli(x)), a)
         tema = state.SINIF[ilk]["tercih_profili"]["ilgi_alani"]
-        oyun = f"Isınma oyunu: {isinma.oyun_onizle(tema, a, b)['ad']}"
+        oyun = isinma.oyun_onizle(tema, a, b)["ad"]
         adimlar = ISINMA_ADIMLARI
     else:
         odak = eslesme.odak(a, b)

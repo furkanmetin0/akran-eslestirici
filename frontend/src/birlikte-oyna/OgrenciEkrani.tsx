@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, type HamleTuru } from "../api";
-import type { Cift, TercihProfili } from "../types";
+import type { Cift, Oturum, TercihProfili } from "../types";
 import { basariSesi, siraSesi } from "../ses";
 import { usePolling } from "../usePolling";
 import { UzmanIstasyonu } from "./UzmanIstasyonu";
@@ -20,7 +20,10 @@ export function OgrenciEkrani({
   adlar,
   adimAdlari,
   onBasla,
+  canliOturum,
 }: {
+  /** Canlı modda oturum WebSocket'ten gelir; REST yoklaması yapılmaz. */
+  canliOturum?: Oturum | null;
   ogrenciId: string;
   cift: Cift | null;
   oturumId: string | null;
@@ -37,12 +40,13 @@ export function OgrenciEkrani({
   const ogrenciSorgu = usePolling(useCallback(() => api.ogrenci(ogrenciId), [ogrenciId]), 2000, ogrenciId);
   const ogrenci = ogrenciSorgu.veri;
 
+  const canliMod = canliOturum !== undefined;
   const oturumSorgu = usePolling(
-    oturumId ? () => api.oturum(oturumId, ogrenciId) : null,
+    oturumId && !canliMod ? () => api.oturum(oturumId, ogrenciId) : null,
     1000,
     oturumId ?? "",
   );
-  const oturum = oturumSorgu.veri;
+  const oturum = canliMod ? canliOturum : oturumSorgu.veri;
 
   // Sesler: oturum bitince bir kez başarı sesi, sıra bu öğrenciye geçince kısa bir ton.
   const onceki = useRef<{ bitti: boolean; sira: string } | null>(null);

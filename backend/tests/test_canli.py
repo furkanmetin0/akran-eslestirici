@@ -86,11 +86,11 @@ def test_iki_ogrenci_hazir_deyince_ayni_davet_sonra_oturum():
         assert dd["arkadas"] == {"id": "P1", "ad": "Ada"}
         assert da["arkadas"] == {"id": "P7", "ad": "Deniz"}
         # Öngörülebilirlik: oyun ve adım sayısı başlamadan önce bellidir.
-        assert dd["oyun"].startswith("Isınma oyunu") and dd["adim_sayisi"] == 3
+        assert dd["tip"] == "isinma" and dd["adim_sayisi"] == 3
         assert od["oturum"]["id"] == oa["oturum"]["id"]
         o = state.OTURUMLAR[od["oturum"]["id"]]
         assert o["canli"] and set(o["ogrenciler"]) == {"P7", "P1"}
-        assert dd["oyun"].endswith(o["oyun"]["ad"])  # davetteki oyun oynanan oyundur
+        assert dd["oyun"] == o["oyun"]["ad"]  # davetteki oyun oynanan oyundur
         assert not lobi.HAZIR and not lobi.DAVETLER
 
 
