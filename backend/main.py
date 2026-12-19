@@ -13,6 +13,9 @@ import oturum
 import state
 from birlikte_oyna import eslesme, tercihler
 from birlikte_oyna.router import router as birlikte_oyna_router
+from canli.baglantilar import yonetici
+from canli.router import router as canli_router
+from canli.ws import router as canli_ws_router
 from hazirlik.router import router as hazirlik_router
 from kimlik import oturumlar
 from kimlik.bagimliliklar import (
@@ -221,6 +224,7 @@ def oturum_hamle(oturum_id: str, body: HamleIn, *, k: Kullanici):
         ek = oturum.hamle(o, body.ogrenci, body.tur, body.deger)
     except oturum.HamleHatasi as e:
         raise HTTPException(409, str(e)) from e
+    yonetici.oturuma_yayinla(o)  # canlı bağlantılara kendi görünümleri gider
     g = oturum.gorunum(o)
     g.pop("ipuclari", None)
     return {**g, **ek}
@@ -287,6 +291,8 @@ def reset(k: Ogretmen):
 app.include_router(acik)
 app.include_router(api)
 app.include_router(kimlik_router)
+app.include_router(canli_router)
+app.include_router(canli_ws_router)
 app.include_router(birlikte_oyna_router)
 app.include_router(ogretmen_paneli_router)
 app.include_router(hazirlik_router)

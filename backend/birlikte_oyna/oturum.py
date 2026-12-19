@@ -24,6 +24,9 @@ MODULLER = {"isinma": isinma, "uzman_istasyonu": uzman_istasyonu}
 
 ES_MOLA_KARTI = "Arkadaşın kısa bir mola verdi. Hazır olunca devam edeceksiniz."
 ES_AYRILMA_KARTI = "Arkadaşın bugünlük oturumu bitirdi. Birlikte çalıştığın için teşekkürler."
+DURAKLATILDI = "Arkadaşın şu an bağlı değil. Bekleyebilir ya da sonra devam edebilirsiniz."
+# Duraklatılmış oturumda yalnızca bunlar yapılabilir: mola, devam, bugünlük bitirmek.
+DURAKLATMADA_SERBEST = ("mola", "devam", "ayril")
 
 
 def olustur(a_id, b_id, tip=None):
@@ -62,6 +65,11 @@ def olustur(a_id, b_id, tip=None):
         "bitis": None,
         "ayrilan": None,
         "tesekkurler": [],
+        # Canlı (iki ayrı cihaz) oturum: bağlantı koparsa "duraklatildi" olur; ceza değildir,
+        # mola ya da ayrılma sayılmaz (canli/durum.py).
+        "canli": False,
+        "durum": "devam",
+        "duraklatmalar": 0,
     }
     if tip == "isinma":
         isinma.kur(o, tema)
@@ -115,7 +123,17 @@ def _gecmise_yaz(o, basarili):
     )
 
 
+def _mesajlari_sil(o):
+    """Oturum içi yazışma oturum bitince bellekten silinir (canli/mesajlar.py)."""
+    from canli import mesajlar
+
+    mesajlar.sil(o["id"])
+
+
 def _bitir(o):
+    if o.get("durum") == "duraklatildi":
+        return  # duraklatılmış oturum bitmez; katılımcı dönünce sürer
+    _mesajlari_sil(o)
     o["bitti"] = True
     o["bitis"] = state.simdi()
     for i in o["ogrenciler"]:
@@ -131,6 +149,7 @@ def _ayril(o, ogrenci):
     o["bitis"] = state.simdi()
     o["mola"] = None
     o["ayrilan"] = ogrenci
+    _mesajlari_sil(o)
     state.SINIF[ogrenci]["katilim"]["erken_ayrilma"] += 1
     _gecmise_yaz(o, basarili=False)
     state.DINLEMEK_ISTEYEN.difference_update(o["ogrenciler"])
@@ -157,6 +176,8 @@ def hamle(o, ogrenci, tur, deger=None):
 
     if o["bitti"]:
         raise HamleHatasi("Oturum bitti")
+    if o.get("durum") == "duraklatildi" and tur not in DURAKLATMADA_SERBEST:
+        raise HamleHatasi(DURAKLATILDI)
     if o["mola"]:
         raise HamleHatasi("Mola sürüyor")
     if tur not in SIRADAN_BAGIMSIZ and o["sira"] != ogrenci:

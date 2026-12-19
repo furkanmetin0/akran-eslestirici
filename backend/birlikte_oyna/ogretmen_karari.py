@@ -45,6 +45,19 @@ def gecmis(ogrenci_id=None):
     return list(reversed(kayitlar))
 
 
+def _canli_davet(a, b):
+    """Öğretmenin onayladığı eşleşme: iki öğrenciye çevrimiçi davet gider (canli/lobi.py).
+
+    Öğrencilerden biri başka bir oyundaysa davet gitmez; eşleşme yine olağan akışta öne çıkar.
+    """
+    from canli import lobi
+
+    try:
+        lobi.ogretmen_daveti(a, b)
+    except HamleHatasi:
+        pass
+
+
 def karar_ver(oneri_id, karar, gerekce=None, yeni_arkadas=None):
     """Öneriye "uygula" ya da "yok_say" der. Öneri yoksa ya da karar verildiyse None döner.
 
@@ -77,6 +90,7 @@ def karar_ver(oneri_id, karar, gerekce=None, yeni_arkadas=None):
                 etki["onceki_yeni_arkadas"] = sinifa_acilma.ilk_arkadas_ayarla(
                     o["id"], yeni_arkadas
                 )
+                _canli_davet(o["id"], yeni_arkadas)
 
     state.KARARLAR[oneri_id] = karar
     kayit = {

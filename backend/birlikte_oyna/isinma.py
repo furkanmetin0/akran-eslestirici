@@ -43,6 +43,13 @@ def oyun_sec(tema, a_id, b_id, ters=False):
     return copy.deepcopy(oyun)
 
 
+def oyun_onizle(tema, a_id, b_id):
+    """oyun_sec'in seçeceği oyunu kayıt yapmadan döner: davet kartı oyunu önceden gösterir."""
+    oynanan = state.OYNANAN_OYUNLAR.get(ikili_anahtari(a_id, b_id), [])
+    temadakiler = [g for g in state.ISINMA_OYUNLARI if g["tema"] == tema] or state.ISINMA_OYUNLARI
+    return next((g for g in temadakiler if g["id"] not in oynanan), temadakiler[0])
+
+
 def kur(oturum, tema):
     """Isınma oturumuna oyunu ve öğrencilere ait ipuçlarını yerleştirir."""
     a_id, b_id = oturum["ogrenciler"]
