@@ -1,6 +1,9 @@
 """KöprüAçık API.  Çalıştır: uvicorn main:app --reload  ->  http://127.0.0.1:8000/docs"""
 
-from fastapi import APIRouter, FastAPI, HTTPException
+import logging
+from contextlib import asynccontextmanager
+
+from fastapi import APIRouter, Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 import ai
@@ -11,12 +14,36 @@ import state
 from birlikte_oyna import eslesme, tercihler
 from birlikte_oyna.router import router as birlikte_oyna_router
 from hazirlik.router import router as hazirlik_router
+from kimlik import oturumlar
+from kimlik.bagimliliklar import (
+    Kullanici,
+    Ogretmen,
+    ogrenci_izni,
+    ogretmen_gerekli,
+    ogretmen_mi,
+    yol_yetkisi,
+)
+from kimlik.router import pin_ayarli_mi
+from kimlik.router import router as kimlik_router
 from models import DiagnoseIn, HamleIn, HazirimIn, KararIn, KartIn, MatchIn, OturumIn, TercihProfili
 from ogretmen_paneli.router import router as ogretmen_paneli_router
 
-app = FastAPI(title="KöprüAçık Backend")
+
+@asynccontextmanager
+async def _yasam(_app):
+    if not pin_ayarli_mi():
+        logging.getLogger("uvicorn.error").warning(
+            "OGRETMEN_PIN ayarlı değil: demo PIN'i 1234 kullanılıyor. .env dosyasında değiştirin."
+        )
+    yield
+
+
+app = FastAPI(title="KöprüAçık Backend", lifespan=_yasam)
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
-api = APIRouter(prefix="/api")
+# Girişsiz açık uç: yalnızca sağlık denetimi.
+acik = APIRouter(prefix="/api")
+# Diğer uçlar: yolda {ogrenci_id} ya da ?ogrenci= varsa token'daki öğrenciyle aynı olmalı.
+api = APIRouter(prefix="/api", dependencies=[Depends(yol_yetkisi)])
 
 
 def _ogrenci(ogrenci_id):
@@ -33,7 +60,7 @@ def _ozet(o):
     }
 
 
-@api.get("/saglik")
+@acik.get("/saglik")
 def saglik():
     """Arayüzün sunucuya bağlantıyı denetlediği uç."""
     return {
@@ -50,13 +77,37 @@ def topic():
     return {**state.KONU, "sorular": sorular}
 
 
+def _akran_ozeti(o):
+    """Öğrencinin gördüğü arkadaş: ad, güçlü adımlar ve iletişim tercihi.
+
+    Kimsenin açığı, skoru ya da kademeli program bilgisi arkadaşlarına gönderilmez.
+    """
+    return {
+        "id": o["id"],
+        "ad": o["ad"],
+        "skorlar": {},
+        "aciklar": [],
+        "gucluler": sorted(engine.strengths(o["skorlar"])),
+        "tercih_profili": o["tercih_profili"],
+        "kademeli_program": {"aktif": False, "asama": 3, "tanidik_akranlar": []},
+        "katilim": {"tamamlanan_oturum": 0, "mola": 0, "erken_ayrilma": 0, "hazirim": False},
+    }
+
+
 @api.get("/class")
-def sinif():
-    """Sınıftaki tüm profiller, skorlar, açık/güçlü adımlar, aşamalar."""
+def sinif(k: Kullanici):
+    """Sınıftaki profiller.
+
+    Öğretmen her şeyi görür; öğrenci arkadaşlarının yalnızca güçlü adımlarını görür.
+    """
+    tam = ogretmen_mi(k)
     return {
         "konu": state.KONU["ad"],
         "adimlar": state.KONU["adimlar"],
-        "ogrenciler": [_ozet(o) for o in state.SINIF.values()],
+        "ogrenciler": [
+            _ozet(o) if tam or o["id"] == k["ogrenci_id"] else _akran_ozeti(o)
+            for o in state.SINIF.values()
+        ],
     }
 
 
@@ -72,7 +123,11 @@ def tercih_kaydet(ogrenci_id: str, body: TercihProfili):
 
 
 @api.post("/diagnose")
-def diagnose(body: DiagnoseIn):
+def diagnose(body: DiagnoseIn, *, k: Kullanici):
+    if body.ogrenci_id:
+        ogrenci_izni(k, body.ogrenci_id)
+    elif not ogretmen_mi(k):
+        raise HTTPException(403, "Yeni öğrenciyi öğretmen ekler.")
     gecersiz = set(body.cevaplar) - {q["id"] for q in state.KONU["sorular"]}
     if gecersiz:
         raise HTTPException(400, f"Bilinmeyen soru: {sorted(gecersiz)}")
@@ -96,10 +151,13 @@ def diagnose(body: DiagnoseIn):
 
 
 @api.post("/match")
-def match(body: MatchIn | None = None):
-    """ogrenci_id yoksa sınıfı bire bir eşleştirir; varsa o öğrencinin olası çiftlerini sıralar."""
+def match(body: MatchIn | None = None, *, k: Kullanici):
+    """ogrenci_id yoksa sınıfı bire bir eşleştirir (öğretmen); varsa o öğrencinin olası çiftleri."""
     body = body or MatchIn()
+    if not body.ogrenci_id:
+        ogretmen_gerekli(k)
     if body.ogrenci_id:
+        ogrenci_izni(k, body.ogrenci_id)
         _ogrenci(body.ogrenci_id)
         return {
             "ciftler": eslesme.ciftler(body.ogrenci_id),
@@ -118,6 +176,11 @@ def hazirim(ogrenci_id: str, body: HazirimIn):
 # ---------- Oturumlar (ısınma ve uzman istasyonu) ----------
 
 
+def _katilimci_izni(k, ogrenciler):
+    if not ogretmen_mi(k) and k["ogrenci_id"] not in ogrenciler:
+        raise HTTPException(403, "Bu oturum başka bir ikilinin.")
+
+
 def _oturum(oturum_id):
     if oturum_id not in state.OTURUMLAR:
         raise HTTPException(404, f"Oturum bulunamadı: {oturum_id}")
@@ -125,11 +188,12 @@ def _oturum(oturum_id):
 
 
 @api.post("/sessions")
-def oturum_ac(body: OturumIn):
-    """Bir ikili için oturum açar.
+def oturum_ac(body: OturumIn, *, k: Kullanici):
+    """Bir ikili için oturum açar. Öğrenci yalnızca kendisinin bulunduğu ikiliyi açabilir.
 
     Tip boşsa: kademeli öğrenci aşama 1'deyse ısınma, değilse uzman istasyonu.
     """
+    _katilimci_izni(k, (body.ogrenci_a, body.ogrenci_b))
     _ogrenci(body.ogrenci_a), _ogrenci(body.ogrenci_b)
     try:
         o = oturum.olustur(body.ogrenci_a, body.ogrenci_b, body.tip)
@@ -139,13 +203,19 @@ def oturum_ac(body: OturumIn):
 
 
 @api.get("/sessions/{oturum_id}")
-def oturum_durumu(oturum_id: str, ogrenci: str | None = None):
-    """Arayüz bunu saniyede bir yoklar. ogrenci verilirse yalnızca o öğrencinin ipuçları eklenir."""
-    return oturum.ogrenci_gorunumu(_oturum(oturum_id), ogrenci)
+def oturum_durumu(oturum_id: str, ogrenci: str | None = None, *, k: Kullanici):
+    """Arayüz bunu saniyede bir yoklar. ogrenci verilirse yalnızca o öğrencinin ipuçları eklenir.
+
+    Öğrenci token'ıyla her zaman token'daki öğrencinin görünümü döner.
+    """
+    o = _oturum(oturum_id)
+    _katilimci_izni(k, o["ogrenciler"])
+    return oturum.ogrenci_gorunumu(o, ogrenci if ogretmen_mi(k) else k["ogrenci_id"])
 
 
 @api.post("/sessions/{oturum_id}")
-def oturum_hamle(oturum_id: str, body: HamleIn):
+def oturum_hamle(oturum_id: str, body: HamleIn, *, k: Kullanici):
+    ogrenci_izni(k, body.ogrenci)
     o = _oturum(oturum_id)
     try:
         ek = oturum.hamle(o, body.ogrenci, body.tur, body.deger)
@@ -157,11 +227,12 @@ def oturum_hamle(oturum_id: str, body: HamleIn):
 
 
 @api.post("/bridge-card")
-def kopru_karti(body: KartIn):
+def kopru_karti(body: KartIn, *, k: Kullanici):
     """LLM'den diyalog kartı ve ortak görev.
 
     8 sn'de geçerli yanıt yoksa yedek kart. kaynak: llm | yedek.
     """
+    _katilimci_izni(k, (body.ogrenci_a, body.ogrenci_b))
     A, B = _ogrenci(body.ogrenci_a), _ogrenci(body.ogrenci_b)
     _, a_og, b_og = engine.cift_skoru(A, B)
     odak = eslesme.odak(A["id"], B["id"])
@@ -185,12 +256,12 @@ def kopru_karti(body: KartIn):
 # ---------- Öğretmen paneli ----------
 
 
-@api.get("/teacher/overview")
+@api.get("/teacher/overview", dependencies=[Depends(ogretmen_gerekli)])
 def ogretmen_ozeti():
     return ogretmen.ozet()
 
 
-@api.post("/teacher/suggestions/{oneri_id}")
+@api.post("/teacher/suggestions/{oneri_id}", dependencies=[Depends(ogretmen_gerekli)])
 def oneri_karari(oneri_id: str, body: KararIn):
     try:
         sonuc = ogretmen.karar_ver(oneri_id, body.karar, body.gerekce, body.yeni_arkadas)
@@ -202,13 +273,20 @@ def oneri_karari(oneri_id: str, body: KararIn):
 
 
 @api.post("/reset")
-def reset():
-    """Demo öncesi sınıfı başlangıç durumuna döndürür."""
+def reset(k: Ogretmen):
+    """Demo öncesi sınıfı başlangıç durumuna döndürür. Bütün token'lar silinir.
+
+    İsteği yapan öğretmen giriş yapmışsa ona yeni bir token verilir; ekranı kapanmaz.
+    """
     state.reset()
+    if k.get("token"):
+        return {"ok": True, "token": oturumlar.olustur("ogretmen")}
     return {"ok": True}
 
 
+app.include_router(acik)
 app.include_router(api)
+app.include_router(kimlik_router)
 app.include_router(birlikte_oyna_router)
 app.include_router(ogretmen_paneli_router)
 app.include_router(hazirlik_router)

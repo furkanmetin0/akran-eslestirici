@@ -26,13 +26,17 @@ import { FriendsPage } from "./pages/FriendsPage";
 import { HomePage } from "./pages/HomePage";
 import { ProfilePage } from "./pages/ProfilePage";
 import { TeacherPage } from "./pages/TeacherPage";
-import { BEN, type Sayfa, SAYFALAR } from "./sabitler";
+import { GirisSayfasi, type GirisSonucu } from "./giris/GirisSayfasi";
+import { cikisYap, kimlikAyarla, ogrenciGibiGor, tokenYenile, useKimlik, VARSAYILAN_OGRENCI } from "./giris/kimlik";
+import { type Sayfa, SAYFALAR } from "./sabitler";
 import { sesAyarla } from "./ses";
 import type { Sinif } from "./types";
 import { usePolling } from "./usePolling";
 
 
-const UST_MENU: { id: Sayfa; ad: string; ikon: () => ReactElement }[] = [
+type MenuOgesi = { id: Sayfa; ad: string; ikon: () => ReactElement };
+
+const UST_MENU: MenuOgesi[] = [
   { id: "kesfet", ad: "Keşfet", ikon: EvIkon },
   { id: "oyna", ad: "Birlikte Oyna", ikon: OyunIkon },
   { id: "hazirlik", ad: "Hazırlık", ikon: HazirlikIkon },
@@ -41,13 +45,28 @@ const UST_MENU: { id: Sayfa; ad: string; ikon: () => ReactElement }[] = [
   { id: "ogretmen", ad: "Öğretmen", ikon: OgretmenIkon },
 ];
 
-const ALT_MENU: { id: Sayfa; ad: string; ikon: () => ReactElement }[] = [
+const ALT_MENU: MenuOgesi[] = [
   { id: "kesfet", ad: "Ana Sayfa", ikon: EvIkon },
   { id: "oyna", ad: "Oyunlar", ikon: OyunIkon },
   { id: "hazirlik", ad: "Hazırlık", ikon: HazirlikIkon },
   { id: "arkadaslar", ad: "Arkadaşlar", ikon: ArkadasIkon },
   { id: "profil", ad: "Profil", ikon: ProfilIkon },
 ];
+
+/** Adım adım kapıdan girene sade menü: Keşfet, Hazırlık, Birlikte Oyna, Profil. */
+const OZEL_MENU: MenuOgesi[] = [
+  { id: "kesfet", ad: "Keşfet", ikon: EvIkon },
+  { id: "hazirlik", ad: "Hazırlık", ikon: HazirlikIkon },
+  { id: "oyna", ad: "Birlikte Oyna", ikon: OyunIkon },
+  { id: "profil", ad: "Profil", ikon: ProfilIkon },
+];
+
+/** Kimin hangi sayfaları açabileceği. Öğretmen sekmesi ve teşhis yalnızca öğretmende. */
+function izinliSayfalar(ogretmen: boolean, ozel: boolean): Sayfa[] {
+  if (ogretmen) return SAYFALAR;
+  if (ozel) return OZEL_MENU.map((m) => m.id);
+  return ["kesfet", "oyna", "hazirlik", "etkinlikler", "arkadaslar", "profil"];
+}
 
 function sayfaOku(): Sayfa {
   const h = window.location.hash.replace("#", "");
@@ -56,6 +75,7 @@ function sayfaOku(): Sayfa {
 }
 
 export default function App() {
+  const { kimlik, ogrenciId, ogretmen, ozel } = useKimlik();
   const [sayfa, setSayfa] = useState<Sayfa>(sayfaOku);
   const [sade, setSade] = useState(() => depoOku("kopruacik-sade") === "1");
   const [hareketsiz, setHareketsiz] = useState(() => depoOku("kopruacik-hareketsiz") === "1");
@@ -69,28 +89,30 @@ export default function App() {
   const profilRef = useRef<HTMLDivElement>(null);
 
   const [sinifHatasi, setSinifHatasi] = useState<string | null>(null);
-  const sinifGetir = useCallback(
-    () =>
-      api
-        .sinif()
-        .then((s) => {
-          setSinif(s);
-          setSinifHatasi(null);
-        })
-        .catch((e: Error) => setSinifHatasi(e.message || "bilinmeyen hata")),
-    [],
-  );
+  const token = kimlik?.token;
+  // Token'a bağlı: öğrenci arkadaşlarının yalnızca güçlü adımlarını görür.
+  const sinifGetir = useCallback(() => {
+    if (!token) return Promise.resolve();
+    return api
+      .sinif()
+      .then((s) => {
+        setSinif(s);
+        setSinifHatasi(null);
+      })
+      .catch((e: Error) => setSinifHatasi(e.message || "bilinmeyen hata"));
+  }, [token]);
 
   useEffect(() => {
+    if (!token) setSinif(null);
     sinifGetir();
-  }, [sinifGetir, sifirlamaSayaci]);
+  }, [sinifGetir, sifirlamaSayaci, token]);
 
   // Sınıf yüklenemediyse sunucu açılana kadar 3 saniyede bir yeniden dener.
   useEffect(() => {
-    if (sinif && !sinifHatasi) return;
+    if (!token || (sinif && !sinifHatasi)) return;
     const z = window.setInterval(sinifGetir, 3000);
     return () => window.clearInterval(z);
-  }, [sinif, sinifHatasi, sinifGetir]);
+  }, [sinif, sinifHatasi, sinifGetir, token]);
 
   useEffect(() => {
     const dinle = () => {
@@ -143,6 +165,11 @@ export default function App() {
     };
   }, [profilAcik, menuAcik]);
 
+  // Giriş yoksa adres #giris olur; giriş yapılınca git() asıl sayfaya götürür.
+  useEffect(() => {
+    if (!kimlik && window.location.hash !== "#giris") window.history.replaceState(null, "", "#giris");
+  }, [kimlik]);
+
   const git = useCallback((s: Sayfa) => {
     if (window.location.hash !== `#${s}`) window.location.hash = s;
     setSayfa(s);
@@ -151,11 +178,32 @@ export default function App() {
     window.scrollTo({ top: 0 });
   }, []);
 
+  const girisYap = (s: GirisSonucu) => {
+    if ("yanit" in s) {
+      const y = s.yanit;
+      kimlikAyarla({ token: y.token, rol: "ogrenci", ogrenciId: y.ogrenci_id, ad: y.ad, kapi: y.kapi });
+      // Adım adım kapıda sade görünüm başta açıktır; öğrenci kapatabilir.
+      if (y.sade_gorunum_varsayilan) setSade(true);
+      git("kesfet");
+    } else {
+      kimlikAyarla({ token: s.ogretmenToken, rol: "ogretmen", ogrenciId: VARSAYILAN_OGRENCI, ad: "Öğretmen", kapi: null });
+      git("ogretmen");
+    }
+  };
+
+  const cikis = () => {
+    setProfilAcik(false);
+    setMenuAcik(false);
+    cikisYap();
+  };
+
   const sifirla = async () => {
     setMenuAcik(false);
     setProfilAcik(false);
     try {
-      await api.sifirla();
+      const r = await api.sifirla();
+      // Sıfırlama bütün token'ları siler; öğretmene yenisi gelir.
+      if (r.token) tokenYenile(r.token);
       setSifirlamaSayaci((n) => n + 1);
       setBildirim("Demo başa alındı.");
     } catch {
@@ -177,7 +225,11 @@ export default function App() {
           ? "Sunucu kapalı"
           : "Bağlanıyor";
 
-  const ben = sinif?.ogrenciler.find((o) => o.id === BEN);
+  const ben = sinif?.ogrenciler.find((o) => o.id === ogrenciId);
+  const izinli = izinliSayfalar(ogretmen, ozel);
+  const gorunen: Sayfa = izinli.includes(sayfa) ? sayfa : "kesfet";
+  const ustMenu = ozel ? OZEL_MENU : UST_MENU.filter((m) => izinli.includes(m.id));
+  const altMenu = ozel ? OZEL_MENU : ALT_MENU;
   const ayarlar = { sade, setSade, hareketsiz, setHareketsiz, sesKapali, setSesKapali };
 
   const ayarDugmeleri = (
@@ -199,21 +251,48 @@ export default function App() {
 
   const ekMenu = (
     <>
+      {ogretmen && sinif && (
+        <label className="ogrenci-gibi-gor">
+          <span>Öğrenci gibi gör</span>
+          <select
+            value={ogrenciId}
+            onChange={(e) => {
+              const o = sinif.ogrenciler.find((x) => x.id === e.target.value);
+              if (o) ogrenciGibiGor(o.id, o.ad);
+            }}
+          >
+            {sinif.ogrenciler.map((o) => (
+              <option key={o.id} value={o.id}>
+                {o.ad}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <button type="button" className="menu-ogesi" onClick={() => git("profil")}>
-        Profilim ve tercihlerim
+        {ogretmen ? "Öğrencinin profili" : "Profilim ve tercihlerim"}
       </button>
-      <button type="button" className="menu-ogesi" onClick={() => git("ogretmen")}>
-        Öğretmen paneli
-      </button>
-      <button type="button" className="menu-ogesi" onClick={() => git("teshis")}>
-        Kısa teşhis
-      </button>
-      <button type="button" className="menu-ogesi" onClick={sifirla}>
-        Demoyu baştan al
+      {ogretmen && (
+        <>
+          <button type="button" className="menu-ogesi" onClick={() => git("ogretmen")}>
+            Öğretmen paneli
+          </button>
+          <button type="button" className="menu-ogesi" onClick={() => git("teshis")}>
+            Kısa teşhis
+          </button>
+          <button type="button" className="menu-ogesi" onClick={sifirla}>
+            Demoyu baştan al
+          </button>
+        </>
+      )}
+      <button type="button" className="menu-ogesi" onClick={cikis}>
+        Çıkış yap
       </button>
       <p className={`baglanti baglanti--${baglanti}`}>{baglantiYazisi}</p>
     </>
   );
+
+  if (!kimlik) return <GirisSayfasi onGiris={girisYap} />;
 
   return (
     <>
@@ -237,12 +316,12 @@ export default function App() {
           </a>
 
           <nav className="ana-menu" aria-label="Ana menü">
-            {UST_MENU.map(({ id, ad, ikon: I }) => (
+            {ustMenu.map(({ id, ad, ikon: I }) => (
               <a
                 key={id}
                 href={`#${id}`}
                 className="ana-menu__oge"
-                aria-current={sayfa === id ? "page" : undefined}
+                aria-current={gorunen === id ? "page" : undefined}
                 onClick={(e) => {
                   e.preventDefault();
                   git(id);
@@ -267,7 +346,7 @@ export default function App() {
               onClick={() => setProfilAcik((x) => !x)}
             >
               <span className="avatar avatar--kucuk avatar--cizimli">
-                <Avatar id={BEN} ad={ben?.ad ?? "?"} boyut={40} />
+                <Avatar id={ogrenciId} ad={ben?.ad ?? "?"} boyut={40} />
                 <span className={`durum-noktasi durum-noktasi--${baglanti}`} />
               </span>
               <AsagiIkon />
@@ -275,7 +354,7 @@ export default function App() {
             </button>
             {profilAcik && (
               <div className="acilir">
-                <p className="acilir__ad">{ben?.ad ?? "Öğrenci"}</p>
+                <p className="acilir__ad">{ogretmen ? `Öğretmen · ${ben?.ad ?? ""} ekranı` : (ben?.ad ?? kimlik.ad)}</p>
                 {ekMenu}
               </div>
             )}
@@ -306,9 +385,11 @@ export default function App() {
 
       {menuAcik && (
         <div className="mobil-menu" role="dialog" aria-label="Menü">
-          <button type="button" className="menu-ogesi" onClick={() => git("etkinlikler")}>
-            Etkinlikler
-          </button>
+          {izinli.includes("etkinlikler") && (
+            <button type="button" className="menu-ogesi" onClick={() => git("etkinlikler")}>
+              Etkinlikler
+            </button>
+          )}
           {ekMenu}
           <div className="mobil-menu__ayarlar">{ayarDugmeleri}</div>
         </div>
@@ -320,7 +401,7 @@ export default function App() {
         </p>
       )}
 
-      <main id="ana-icerik" className={`icerik icerik--${sayfa}`}>
+      <main id="ana-icerik" className={`icerik icerik--${gorunen}`} key={ogrenciId}>
         {baglanti === "kopuk" && (
           <p className="bilgi-karti bilgi-karti--uyari" role="alert">
             Sunucuya ulaşılamıyor. Backend klasöründe <code>uvicorn main:app --reload</code> komutunu çalıştırın; sayfa
@@ -340,29 +421,39 @@ export default function App() {
           </p>
         )}
 
-        {sayfa === "kesfet" && <HomePage sinif={sinif} git={git} sade={sade} setSade={setSade} setHareketsiz={setHareketsiz} />}
+        {gorunen === "kesfet" && (
+          <HomePage sinif={sinif} git={git} sade={sade} setSade={setSade} setHareketsiz={setHareketsiz} ozel={ozel} />
+        )}
         {sinif ? (
           <>
-            {sayfa === "oyna" && <BirlikteOynaSayfasi sinif={sinif} sifirlamaSayaci={sifirlamaSayaci} />}
-            {sayfa === "hazirlik" && <HazirlikSayfasi key={sifirlamaSayaci} />}
-            {sayfa === "etkinlikler" && <ActivitiesPage sinif={sinif} git={git} />}
-            {sayfa === "arkadaslar" && <FriendsPage sinif={sinif} git={git} />}
-            {sayfa === "profil" && <ProfilePage git={git} ayarlar={ayarlar} onSifirla={sifirla} baglanti={baglantiYazisi} />}
-            {sayfa === "ogretmen" && <TeacherPage sinif={sinif} />}
-            {sayfa === "teshis" && <DiagnosePage onTamam={sinifGetir} />}
+            {gorunen === "oyna" && <BirlikteOynaSayfasi sinif={sinif} sifirlamaSayaci={sifirlamaSayaci} />}
+            {gorunen === "hazirlik" && <HazirlikSayfasi key={sifirlamaSayaci} />}
+            {gorunen === "etkinlikler" && <ActivitiesPage sinif={sinif} git={git} />}
+            {gorunen === "arkadaslar" && <FriendsPage sinif={sinif} git={git} />}
+            {gorunen === "profil" && (
+              <ProfilePage
+                git={git}
+                ayarlar={ayarlar}
+                onSifirla={ogretmen ? sifirla : undefined}
+                onCikis={cikis}
+                baglanti={baglantiYazisi}
+              />
+            )}
+            {gorunen === "ogretmen" && <TeacherPage sinif={sinif} />}
+            {gorunen === "teshis" && <DiagnosePage onTamam={sinifGetir} />}
           </>
         ) : (
-          sayfa !== "kesfet" && <p className="bilgi-karti">Sınıf yükleniyor. Sunucu açılınca kendiliğinden gelecek.</p>
+          gorunen !== "kesfet" && <p className="bilgi-karti">Sınıf yükleniyor. Sunucu açılınca kendiliğinden gelecek.</p>
         )}
       </main>
 
       <nav className="alt-menu" aria-label="Alt menü">
-        {ALT_MENU.map(({ id, ad, ikon: I }) => (
+        {altMenu.map(({ id, ad, ikon: I }) => (
           <a
             key={id}
             href={`#${id}`}
             className="alt-menu__oge"
-            aria-current={sayfa === id ? "page" : undefined}
+            aria-current={gorunen === id ? "page" : undefined}
             onClick={(e) => {
               e.preventDefault();
               git(id);

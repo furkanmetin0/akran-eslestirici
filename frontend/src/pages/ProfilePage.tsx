@@ -2,7 +2,8 @@ import { useCallback, useState } from "react";
 import { api } from "../api";
 import { Isiltilar } from "../components/Illustrations";
 import { TercihlerAdimi } from "../birlikte-oyna/TercihlerAdimi";
-import { avatarRengi, BEN, type Sayfa } from "../sabitler";
+import { useKimlik } from "../giris/kimlik";
+import { avatarRengi, type Sayfa } from "../sabitler";
 import type { TercihProfili } from "../types";
 import { usePolling } from "../usePolling";
 
@@ -20,14 +21,18 @@ export function ProfilePage({
   git,
   ayarlar,
   onSifirla,
+  onCikis,
   baglanti,
 }: {
   git: (s: Sayfa) => void;
   ayarlar: Ayarlar;
-  onSifirla: () => void;
+  /** Yalnızca öğretmende: demoyu baştan al. */
+  onSifirla?: () => void;
+  onCikis: () => void;
   baglanti: string;
 }) {
-  const sorgu = usePolling(useCallback(() => api.ogrenci(BEN), []), 4000);
+  const { ogrenciId: BEN } = useKimlik();
+  const sorgu = usePolling(useCallback(() => api.ogrenci(BEN), [BEN]), 4000, BEN);
   const [uyari, setUyari] = useState<string | null>(null);
   const ogrenci = sorgu.veri;
 
@@ -85,24 +90,34 @@ export function ProfilePage({
             {anahtar("Görünümü sadeleştir", ayarlar.sade, ayarlar.setSade)}
           </section>
 
-          <section className="adim-karti" aria-labelledby="ogretmen-baslik">
-            <h3 id="ogretmen-baslik">
-              <Isiltilar />
-              Öğretmen için
-            </h3>
-            <div className="dugme-sirasi">
-              <button type="button" className="dugme dugme--kucuk" onClick={() => git("ogretmen")}>
-                Öğretmen paneli
-              </button>
-              <button type="button" className="dugme dugme--kucuk" onClick={() => git("teshis")}>
-                Kısa teşhis
-              </button>
-              <button type="button" className="dugme dugme--kucuk dugme--sessiz" onClick={onSifirla}>
-                Demoyu baştan al
-              </button>
-            </div>
-            <p className="kucuk-not">Sunucu: {baglanti}</p>
-          </section>
+          {onSifirla ? (
+            <section className="adim-karti" aria-labelledby="ogretmen-baslik">
+              <h3 id="ogretmen-baslik">
+                <Isiltilar />
+                Öğretmen için
+              </h3>
+              <div className="dugme-sirasi">
+                <button type="button" className="dugme dugme--kucuk" onClick={() => git("ogretmen")}>
+                  Öğretmen paneli
+                </button>
+                <button type="button" className="dugme dugme--kucuk" onClick={() => git("teshis")}>
+                  Kısa teşhis
+                </button>
+                <button type="button" className="dugme dugme--kucuk dugme--sessiz" onClick={onSifirla}>
+                  Demoyu baştan al
+                </button>
+              </div>
+              <p className="kucuk-not">Sunucu: {baglanti}</p>
+            </section>
+          ) : (
+            <section className="adim-karti" aria-labelledby="hesap-baslik">
+              <h3 id="hesap-baslik">Bu cihaz</h3>
+              <p className="kucuk-not">Sunucu: {baglanti}</p>
+            </section>
+          )}
+          <button type="button" className="dugme dugme--sessiz" onClick={onCikis}>
+            Çıkış yap
+          </button>
         </div>
       </div>
     </div>

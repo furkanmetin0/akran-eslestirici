@@ -33,3 +33,6 @@ function cal(notalar: number[], sure = 0.14) {
 export const basariSesi = () => cal([523, 659, 784]);
 /** Sıra sana geçti. */
 export const siraSesi = () => cal([660], 0.12);
+
+/** Girişte tek, kısa onay sesi. */
+export const onaySesi = () => cal([587, 784], 0.1);

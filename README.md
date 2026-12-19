@@ -61,8 +61,19 @@ Docker kuruluysa ikisini birden başlatmak için: `Copy-Item .env.example .env` 
 ### Yapay zekâ (isteğe bağlı)
 Köprü kartlarını canlı üretmek için repo kökünde `.env` dosyası oluşturun (`.env.example`'dan kopyalayın) ve `LLM_API_KEY` alanını doldurun. `LLM_PROVIDER` için `anthropic` (varsayılan) ya da `openai` yazılabilir. Anahtar yoksa, yanıt 8 saniyeyi aşarsa ya da geçersizse uygulama kendiliğinden önceden hazırlanmış kartları kullanır; üst çubukta "Hazır kartlarla çalışıyor" yazar.
 
+### Giriş
+Uygulama bir giriş ekranıyla açılır. Gerçek hesap, e-posta ya da parola yoktur; her şey bellekte kalır.
+- **Özel birey girişi** (adım adım) ve **Öğrenci girişi** (tek ekran): sınıf kodu `KOPRU5` → listeden ad → resimli şifre.
+  Deniz'in resimli şifresi: **Güneş, Ağaç, Balık**. Diğer demo şifreleri `backend/data/giris.json` dosyasında.
+- **Öğretmen girişi** (sayfanın altındaki küçük bağlantı): PIN `.env`'deki `OGRETMEN_PIN`; yoksa `1234`.
+- Geliştirmede (ya da adrese `?demo=1` eklenince) "Demo: Deniz olarak gir" düğmesi görünür.
+- Giriş her sekmede ayrıdır: iki sekme ya da iki cihaz iki ayrı öğrenci olabilir.
+- `GIRIS_ZORUNLU=1` ile backend token'sız isteği reddeder; varsayılan demo modunda eski davranış sürer
+  (ayrıntı `backend/README.md`).
+
 ### Demo akışı (3 dakika)
-Her provadan önce sağ üstteki **Demoyu baştan al** düğmesine basın.
+Öğretmen olarak girin (PIN). Her provadan önce profil menüsündeki **Demoyu baştan al** düğmesine basın.
+İki öğrencinin ekranı yan yana yalnızca öğretmende görünür ("İzleme / demo görünümü").
 0. *(İsteğe bağlı, 30 sn)* **Hazırlık:** Deniz prova arkadaşıyla bir ısınma provası oynar. Her ekranda prova arkadaşının bir bilgisayar programı olduğu yazar; öğretmen kartında yalnızca sayılar görünür.
 1. **Keşfet → Hemen keşfet (Birlikte Oyna):** Deniz (solda, sade görünüm) ve Ada (sağda) tercihlerini görür, "Bugün ne yapacağımızı göster" ile planı açar, ikisi de "Hazırım, başlayalım" der.
 2. **Isınma oyunu:** İpuçlarını sırayla paylaşıp doğru istasyonu (Çınar İstasyonu) birlikte seçerler. Deniz başarı kartındaki **Hazırım** düğmesine basar (öneri ancak öğrenci hazır olduğunu söyleyince gelir).

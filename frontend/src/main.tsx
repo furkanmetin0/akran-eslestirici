@@ -5,6 +5,8 @@ import "@fontsource/lexend/500.css";
 import "@fontsource/lexend/600.css";
 import "@fontsource/nunito/800.css";
 import "@fontsource/nunito/900.css";
+import "@fontsource/atkinson-hyperlegible-next/400.css";
+import "@fontsource/atkinson-hyperlegible-next/700.css";
 import "./styles.css";
 import App from "./App";
 

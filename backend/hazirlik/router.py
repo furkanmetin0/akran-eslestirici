@@ -6,15 +6,18 @@ Kural dışı istekler 409 ve öğrenciye gösterilebilir bir Türkçe mesajla d
 
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
 import state
 from birlikte_oyna.ortak import HamleHatasi
+from kimlik.bagimliliklar import Kullanici, ogrenci_izni, yol_yetkisi
 
 from . import anlatma_provasi, ilerleme, kaliplar, prova_arkadasi, tur
 
-router = APIRouter(prefix="/api/prep", tags=["Hazırlık köşesi"])
+router = APIRouter(
+    prefix="/api/prep", tags=["Hazırlık köşesi"], dependencies=[Depends(yol_yetkisi)]
+)
 
 
 def _ogrenci(ogrenci_id):
@@ -66,13 +69,16 @@ def kalip_durumlari():
 
 
 @router.get("/warmup/{prova_id}", summary="Isınma provasının görünümü")
-def prova_gorunumu(prova_id: str):
-    return prova_arkadasi.gorunum(_409(prova_arkadasi.bul, prova_id))
+def prova_gorunumu(prova_id: str, *, k: Kullanici):
+    o = _409(prova_arkadasi.bul, prova_id)
+    ogrenci_izni(k, o["ogrenci"])
+    return prova_arkadasi.gorunum(o)
 
 
 @router.post("/warmup/{prova_id}", summary="Isınma provasında hamle")
-def prova_hamlesi(prova_id: str, body: ProvaHamlesi):
+def prova_hamlesi(prova_id: str, body: ProvaHamlesi, *, k: Kullanici):
     o = _409(prova_arkadasi.bul, prova_id)
+    ogrenci_izni(k, o["ogrenci"])
     return _409(prova_arkadasi.hamle, o, body.tur, body.deger)
 
 
