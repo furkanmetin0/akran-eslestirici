@@ -5,7 +5,7 @@ sağlanması (sistemin önerisi), öğretmenin onayı ve öğrencinin kendi "Haz
 
 | Aşama          | Öneri için koşullar                                         |
 |----------------|-------------------------------------------------------------|
-| 0 Keşif        | Keşif tamamlandı + öğrenci "Hazırım" dedi                   |
+| 0 Keşif        | Keşif tamamlandı + en az 1 ısınma provası + "Hazırım"       |
 | 1 Isınma       | Bu aşamada en az 3 oturum + en çok 1 mola + "Hazırım"       |
 | 2 Ders köprüsü | Bu aşamada en az 1 uzman istasyonu + "Hazırım"              |
 | 3 Sınıfa katılım | Son aşama, öneri yok                                      |
@@ -14,13 +14,19 @@ Sayılar öğrencinin tüm geçmişinden değil, içinde bulunduğu aşamanın b
 hesaplanır: aşama değişince sayaç sıfırlanır. Böylece Aşama 1'deki oturumlar Aşama 2'nin
 önerisini tetiklemez, önceki aşamaya dönen öğrenci de temiz bir sayfayla başlar.
 Aşama 2'deki "en az 1 uzman istasyonu", önerinin gösterebileceği bir veriye dayanması içindir.
+
+Aşama 0'daki ısınma provası Hazırlık köşesinde prova arkadaşıyla oynanır (hazirlik/).
+Bu sayı aşamaya göre sıfırlanmaz: provayı bir kez yapmış öğrenci Aşama 0'a dönerse koşul
+sağlanmış sayılır. Aşama 1'de Hazırlık köşesi açık kalır ama koşullara sayılmaz.
 """
 
 import state
+from hazirlik import ilerleme as hazirlik_ilerleme
 
 ISINMA_EN_AZ_OTURUM = 3
 ISINMA_EN_COK_MOLA = 1
 KOPRU_EN_AZ_OTURUM = 1
+HAZIRLIK_EN_AZ_ISINMA_PROVASI = 1
 
 
 def asama_oturumlari(ogrenci_id):
@@ -60,7 +66,15 @@ def kosullar(ogrenci_id):
     s = sayilar(ogrenci_id)
     if asama == 0:
         tamam = k.get("kesif_tamam")
-        liste.append(_kosul("Keşif ekranı tamamlandı", _evet(tamam), tamam))
+        prova = hazirlik_ilerleme.sayilar(ogrenci_id)["isinma"]
+        liste += [
+            _kosul("Keşif ekranı tamamlandı", _evet(tamam), tamam),
+            _kosul(
+                f"En az {HAZIRLIK_EN_AZ_ISINMA_PROVASI} ısınma provası",
+                prova,
+                prova >= HAZIRLIK_EN_AZ_ISINMA_PROVASI,
+            ),
+        ]
     elif asama == 1:
         liste += [
             _kosul(
@@ -100,7 +114,8 @@ def dayanak(ogrenci_id):
     kp = state.SINIF[ogrenci_id]["kademeli_program"]
     s = sayilar(ogrenci_id)
     if kp["asama"] == 0:
-        return 'Keşif ekranını tamamladı; öğrenci "hazırım" dedi'
+        prova = hazirlik_ilerleme.sayilar(ogrenci_id)["isinma"]
+        return f'Keşif ekranını tamamladı; {prova} ısınma provası; öğrenci "hazırım" dedi'
     if kp["asama"] == 1:
         return f'Bu aşamada {s["oturum"]} oturum, {s["mola"]} mola; öğrenci "hazırım" dedi'
     return f'Bu aşamada {s["oturum"]} uzman istasyonu; öğrenci "hazırım" dedi'

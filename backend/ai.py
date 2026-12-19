@@ -1,4 +1,4 @@
-"""Köprü kartı: LLM'den gelir, olmazsa yedek kart.
+"""Köprü kartı ve anlatma provası geri bildirimi: LLM'den gelir, olmazsa yedek.
 
 LLM ayarları ortam değişkenlerinden (ya da repo kökündeki .env dosyasından) okunur:
   LLM_PROVIDER  anthropic (varsayılan) | openai
@@ -6,6 +6,9 @@ LLM ayarları ortam değişkenlerinden (ya da repo kökündeki .env dosyasından
   LLM_MODEL     isteğe bağlı model adı
 
 Hata, geçersiz JSON, şemaya uymayan yanıt ya da 8 sn'yi aşan yanıt yedek karta düşer.
+
+Anlatma provasında öğrencinin yazdığı metin yalnızca istekte kullanılır: hiçbir yere
+yazılmaz, loglanmaz, durumda tutulmaz.
 """
 
 import json
@@ -17,7 +20,7 @@ from pathlib import Path
 from typing import Literal
 
 import httpx
-from pydantic import BaseModel, ValidationError, model_validator
+from pydantic import BaseModel, Field, ValidationError, model_validator
 
 import state
 
@@ -28,6 +31,8 @@ VARSAYILAN_MODEL = {"anthropic": "claude-haiku-5-5", "openai": "gpt-4o-mini"}
 
 # Kartta asla geçmemesi gereken ifadeler: tanı ve etiketleme dili.
 YASAK_IFADELER = ("otizm", "otistik", "engelli", "hastalık", "özel gereksinim", "tanılı")
+# Prova geri bildiriminde not ve yargı dili de olmaz (düzenli ifade, küçük harfle aranır).
+YARGI_IFADELERI = (r"\bpuan", r"\bnot\b", r"başarısız", r"\bkötü", r"yanlış anlatmışsın")
 
 
 def _env_yukle():
@@ -134,7 +139,7 @@ def _json_ayikla(metin):
     return json.loads(m.group(0))
 
 
-def _anthropic(anahtar, model, girdi, zaman_asimi):
+def _anthropic(anahtar, model, sistem, mesaj, zaman_asimi, max_tokens):
     r = httpx.post(
         "https://api.anthropic.com/v1/messages",
         headers={
@@ -144,9 +149,9 @@ def _anthropic(anahtar, model, girdi, zaman_asimi):
         },
         json={
             "model": model,
-            "max_tokens": 1200,
-            "system": SISTEM_PROMPTU,
-            "messages": [{"role": "user", "content": _kullanici_mesaji(girdi)}],
+            "max_tokens": max_tokens,
+            "system": sistem,
+            "messages": [{"role": "user", "content": mesaj}],
         },
         timeout=zaman_asimi,
     )
@@ -155,16 +160,17 @@ def _anthropic(anahtar, model, girdi, zaman_asimi):
     return _json_ayikla(metin)
 
 
-def _openai(anahtar, model, girdi, zaman_asimi):
+def _openai(anahtar, model, sistem, mesaj, zaman_asimi, max_tokens):
     r = httpx.post(
         "https://api.openai.com/v1/chat/completions",
         headers={"authorization": f"Bearer {anahtar}"},
         json={
             "model": model,
+            "max_tokens": max_tokens,
             "response_format": {"type": "json_object"},
             "messages": [
-                {"role": "system", "content": SISTEM_PROMPTU},
-                {"role": "user", "content": _kullanici_mesaji(girdi)},
+                {"role": "system", "content": sistem},
+                {"role": "user", "content": mesaj},
             ],
         },
         timeout=zaman_asimi,
@@ -176,12 +182,8 @@ def _openai(anahtar, model, girdi, zaman_asimi):
 SAGLAYICILAR = {"anthropic": _anthropic, "openai": _openai}
 
 
-def llm_kart(girdi: dict) -> dict:
-    """LLM'den KopruKarti şemasına uyan bir sözlük ister.
-
-    girdi: anlatan, ogrenen, adim, adim_adi, ilgi_alani, iletisim, sade_mod.
-    Anahtar yoksa NotImplementedError verir; çağıran taraf yedek karta düşer.
-    """
+def _llm_iste(sistem, mesaj, max_tokens):
+    """Seçili sağlayıcıdan JSON yanıt ister. Anahtar yoksa NotImplementedError verir."""
     anahtar = os.environ.get("LLM_API_KEY", "").strip()
     if not anahtar:
         raise NotImplementedError("LLM_API_KEY tanımlı değil")
@@ -189,7 +191,16 @@ def llm_kart(girdi: dict) -> dict:
     if saglayici not in SAGLAYICILAR:
         raise ValueError(f"Bilinmeyen LLM_PROVIDER: {saglayici}")
     model = os.environ.get("LLM_MODEL", "").strip() or VARSAYILAN_MODEL[saglayici]
-    return SAGLAYICILAR[saglayici](anahtar, model, girdi, ZAMAN_ASIMI_SN - 0.5)
+    return SAGLAYICILAR[saglayici](anahtar, model, sistem, mesaj, ZAMAN_ASIMI_SN - 0.5, max_tokens)
+
+
+def llm_kart(girdi: dict) -> dict:
+    """LLM'den KopruKarti şemasına uyan bir sözlük ister.
+
+    girdi: anlatan, ogrenen, adim, adim_adi, ilgi_alani, iletisim, sade_mod.
+    Anahtar yoksa NotImplementedError verir; çağıran taraf yedek karta düşer.
+    """
+    return _llm_iste(SISTEM_PROMPTU, _kullanici_mesaji(girdi), 1200)
 
 
 def _yedek(girdi):
@@ -207,3 +218,78 @@ def kopru_karti(girdi: dict):
         return KopruKarti.model_validate(ham).model_dump(), "llm"
     except (FutureTimeout, ValidationError, NotImplementedError, Exception):
         return _yedek(girdi), "yedek"
+
+
+# ---------- Anlatma provası (Hazırlık köşesi) ----------
+
+
+class ProvaGeriBildirimi(BaseModel):
+    geri_bildirim: str = Field(min_length=1, max_length=220)
+    arkadasin_sorusu: str = Field(min_length=1, max_length=120)
+    ipucu: str | None = Field(default=None, max_length=120)
+
+    @model_validator(mode="after")
+    def guvenli_ve_yargisiz(self):
+        metin = json.dumps(self.model_dump(), ensure_ascii=False).lower()
+        bulunan = [x for x in YASAK_IFADELER if x in metin]
+        bulunan += [x for x in YARGI_IFADELERI if re.search(x, metin)]
+        if bulunan:
+            raise ValueError(f"Geri bildirimde etiketleyici ya da yargılayıcı ifade var: {bulunan}")
+        return self
+
+
+PROVA_ISTEMI = """Sen 5. sınıftaki bir öğrencinin, bir arkadaşına anlatmadan önce yaptığı \
+kısa bir anlatma provasına geri bildirim veriyorsun. Öğrenci bir kesir adımını birkaç \
+cümleyle yazdı.
+
+Kurallar:
+- Türkçe, kısa ve somut cümleler kullan. Mecaz, deyim, ironi ve şaka kullanma.
+- Olumlu ol: öğrencinin neyi iyi anlattığını söyle. Öğrencinin kendi kelimelerinden en az \
+birini geri yansıt.
+- Emir verme, davet et ("... eklersen arkadaşın daha kolay anlar").
+- Not, puan, doğru ya da yanlış yargısı verme. Açıklamayı düzeltme; bunun yerine \
+arkadaşın sorabileceği tek bir soru yaz.
+- Anlatım çok kısaysa "ipucu" alanına bir örnek eklemeyi öneren tek cümle yaz; değilse null.
+- Hiçbir yerde tanı, engel ya da hastalık ifadesi kullanma; öğrenciyi etiketleme.
+- geri_bildirim en çok 220, arkadasin_sorusu en çok 120 karakter.
+
+Yalnızca şu JSON nesnesini döndür, başka hiçbir şey yazma:
+{"geri_bildirim": "...", "arkadasin_sorusu": "...", "ipucu": null}"""
+
+
+def _prova_mesaji(girdi):
+    return (
+        f"Konu: {state.KONU['ad']}\n"
+        f"Adım: {girdi.get('adim_adi', girdi.get('adim'))}\n"
+        f"Öğrencinin ilgi alanı: {ILGI_ALANI_ADI.get(girdi.get('ilgi_alani'), 'trenler')}\n"
+        f"Öğrencinin anlatımı:\n{girdi['metin']}"
+    )
+
+
+def llm_prova(girdi: dict) -> dict:
+    """LLM'den ProvaGeriBildirimi şemasına uyan bir sözlük ister."""
+    return _llm_iste(PROVA_ISTEMI, _prova_mesaji(girdi), 400)
+
+
+KISA_ANLATIM = 60  # bu karakterden kısa anlatımda yedek geri bildirime ipucu da eklenir
+
+
+def _yedek_prova(girdi):
+    uzunluk = len(girdi["metin"])
+    secenekler = state.YEDEK_PROVALAR["adimlar"][girdi["adim"]]
+    sira = 0 if uzunluk < KISA_ANLATIM else 1 if uzunluk < 150 else 2
+    k = dict(secenekler[sira])
+    k["ipucu"] = state.YEDEK_PROVALAR["kisa_ipucu"] if uzunluk < KISA_ANLATIM else None
+    return ProvaGeriBildirimi.model_validate(k).model_dump()
+
+
+def prova_geri_bildirimi(girdi: dict):
+    """Döner: (geri bildirim, kaynak). kaynak 'llm' ya da 'yedek'. 8 sn içinde olmazsa yedek.
+
+    girdi: adim, adim_adi, ilgi_alani, metin. Metin hiçbir yere yazılmaz.
+    """
+    try:
+        ham = _havuz.submit(llm_prova, girdi).result(timeout=ZAMAN_ASIMI_SN)
+        return ProvaGeriBildirimi.model_validate(ham).model_dump(), "llm"
+    except (FutureTimeout, ValidationError, NotImplementedError, Exception):
+        return _yedek_prova(girdi), "yedek"

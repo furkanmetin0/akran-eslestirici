@@ -4,12 +4,13 @@ import { skorYaz } from "../components/Visuals";
 import { avatarRengi } from "../sabitler";
 import type { OgrenciKarti as Kart } from "../types";
 import { usePolling } from "../usePolling";
+import { HazirlikOzeti } from "./HazirlikOzeti";
 import { IkiliGecmisi } from "./IkiliGecmisi";
 import { KademeliYonetimi } from "./KademeliYonetimi";
 
 /**
  * Öğrenci kartı: öğretmen panelinde öğrencinin adına tıklayınca açılır.
- * Bölümler: skorlar, katılım, kademeli köprü (yönetim), ikili geçmişi.
+ * Bölümler: skorlar, katılım, hazırlık köşesi, kademeli köprü (yönetim), ikili geçmişi.
  * Yalnızca gözlemlenebilir eğitim verisi; tanı, duygu ya da kişilik etiketi yok.
  */
 export function OgrenciKarti({
@@ -118,6 +119,8 @@ export function OgrenciKarti({
             Öğrenci {k.katilim.hazirim ? '"hazırım" dedi.' : 'henüz "hazırım" demedi.'}
           </p>
         </div>
+
+        <HazirlikOzeti h={k.hazirlik} />
       </div>
 
       <KademeliYonetimi kart={k} onGuncellendi={guncellendi} />

@@ -6,6 +6,7 @@
     "dogru": 1,
     "ipuclari_a": [{"id": "a1", "metin": "İstasyonun numarası çift sayıdır."}, {"id": "a2", "metin": "İstasyonun numarası 5'ten büyüktür."}],
     "ipuclari_b": [{"id": "b1", "metin": "İstasyon mavi hattın üzerindedir."}, {"id": "b2", "metin": "İstasyonun numarası 10'dan küçüktür."}],
+    "eleyenler": {"0": "a2", "2": "b1", "3": "a1"},
     "hazir_cumleler": ["Benim ipucum şu:", "Senin ipucun ne?", "Sanırım cevap bu.", "Bir daha bakalım."]
   },
   {
@@ -15,6 +16,7 @@
     "dogru": 2,
     "ipuclari_a": [{"id": "a1", "metin": "Peronun tabelası yeşildir."}, {"id": "a2", "metin": "Peron numarası 2'den büyüktür."}],
     "ipuclari_b": [{"id": "b1", "metin": "Trende 6 vagon vardır."}, {"id": "b2", "metin": "Peron numarası 6'dan küçüktür."}],
+    "eleyenler": {"0": "a1", "1": "b1", "3": "a1"},
     "hazir_cumleler": ["Benim ipucum şu:", "Senin ipucun ne?", "Sanırım cevap bu.", "Bir daha bakalım."]
   },
   {
@@ -24,6 +26,7 @@
     "dogru": 2,
     "ipuclari_a": [{"id": "a1", "metin": "Gezegen mavidir."}, {"id": "a2", "metin": "Gezegenin numarası 8'den küçüktür."}],
     "ipuclari_b": [{"id": "b1", "metin": "Gezegenin uydu sayısı 3'ten fazladır."}, {"id": "b2", "metin": "Gezegenin numarası çift sayıdır."}],
+    "eleyenler": {"0": "b1", "1": "a1", "3": "a2"},
     "hazir_cumleler": ["Benim ipucum şu:", "Senin ipucun ne?", "Sanırım cevap bu.", "Bir daha bakalım."]
   },
   {
@@ -33,6 +36,7 @@
     "dogru": 2,
     "ipuclari_a": [{"id": "a1", "metin": "Uydunun yüzeyi buzludur."}, {"id": "a2", "metin": "Uyduda en az bir krater vardır."}],
     "ipuclari_b": [{"id": "b1", "metin": "Krater sayısı 3'ten fazladır."}, {"id": "b2", "metin": "Krater sayısı çift sayıdır."}],
+    "eleyenler": {"0": "b1", "1": "a1", "3": "a1"},
     "hazir_cumleler": ["Benim ipucum şu:", "Senin ipucun ne?", "Sanırım cevap bu.", "Bir daha bakalım."]
   },
   {
@@ -42,6 +46,7 @@
     "dogru": 2,
     "ipuclari_a": [{"id": "a1", "metin": "Bahçede elma ağacı vardır."}, {"id": "a2", "metin": "Bahçenin numarası tek sayıdır."}],
     "ipuclari_b": [{"id": "b1", "metin": "Bahçede 4 kulübe vardır."}, {"id": "b2", "metin": "Bahçenin numarası 4'ten küçüktür."}],
+    "eleyenler": {"0": "b1", "1": "a1", "3": "a2"},
     "hazir_cumleler": ["Benim ipucum şu:", "Senin ipucun ne?", "Sanırım cevap bu.", "Bir daha bakalım."]
   },
   {
@@ -51,6 +56,7 @@
     "dogru": 2,
     "ipuclari_a": [{"id": "a1", "metin": "Göl kuzeydedir."}, {"id": "a2", "metin": "Gölde 10'dan az nilüfer vardır."}],
     "ipuclari_b": [{"id": "b1", "metin": "Gölde tam 6 nilüfer vardır."}, {"id": "b2", "metin": "Nilüfer sayısı çift sayıdır."}],
+    "eleyenler": {"0": "b1", "1": "a1", "3": "a1"},
     "hazir_cumleler": ["Benim ipucum şu:", "Senin ipucun ne?", "Sanırım cevap bu.", "Bir daha bakalım."]
   },
   {
@@ -60,6 +66,7 @@
     "dogru": 2,
     "ipuclari_a": [{"id": "a1", "metin": "Kule taştan yapılmıştır."}, {"id": "a2", "metin": "Kulenin 4'ten fazla katı vardır."}],
     "ipuclari_b": [{"id": "b1", "metin": "Kat sayısı çift sayıdır."}, {"id": "b2", "metin": "Kule numarası 5'ten küçüktür."}],
+    "eleyenler": {"0": "b1", "1": "a1", "3": "a2"},
     "hazir_cumleler": ["Benim ipucum şu:", "Senin ipucun ne?", "Sanırım cevap bu.", "Bir daha bakalım."]
   },
   {
@@ -69,6 +76,7 @@
     "dogru": 3,
     "ipuclari_a": [{"id": "a1", "metin": "Nehrin kıyısı kumludur."}, {"id": "a2", "metin": "Nehir 11 bloktan daha dardır."}],
     "ipuclari_b": [{"id": "b1", "metin": "Nehir tam 8 blok genişliğindedir."}, {"id": "b2", "metin": "Nehrin numarası 1'den büyüktür."}],
+    "eleyenler": {"0": "a2", "1": "a1", "2": "b1"},
     "hazir_cumleler": ["Benim ipucum şu:", "Senin ipucun ne?", "Sanırım cevap bu.", "Bir daha bakalım."]
   }
 ]

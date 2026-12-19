@@ -159,6 +159,7 @@ export function OgrenciEkrani({
             ben={ogrenciId}
             es={es}
             hazirNotu={oturumId ? `${adlar[es]} hazır, seni bekliyor.` : undefined}
+            hazirlikOner={asama !== null && asama <= 1}
             onBasla={basla}
             onGeri={() => setEvre("tercih")}
             bekliyor={bekliyor}
