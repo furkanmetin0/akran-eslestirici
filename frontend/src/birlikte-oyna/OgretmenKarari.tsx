@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
 import { api } from "../api";
+import { YeniArkadasSecimi } from "../ogretmen/YeniArkadasSecimi";
 import { usePolling } from "../usePolling";
 
 /**
@@ -12,11 +13,14 @@ export function OgretmenKarari({ ogrenciId, onDegisti }: { ogrenciId: string; on
   const [gerekce, setGerekce] = useState("");
   const [bekliyor, setBekliyor] = useState(false);
   const [hata, setHata] = useState<string | null>(null);
+  const [secim, setSecim] = useState<string | null | undefined>(undefined);
   const ozet = sorgu.veri;
 
   if (!ozet || ozet.durum === "gerekmiyor") return null;
   const oneri = ozet.bekleyen[0];
   const son = ozet.son_karar;
+  const adaylar = oneri?.yeni_arkadas_adaylari;
+  const yeniArkadas = secim === undefined ? (adaylar?.[0]?.id ?? null) : secim;
 
   const islem = async (fn: () => Promise<unknown>) => {
     setBekliyor(true);
@@ -44,6 +48,7 @@ export function OgretmenKarari({ ogrenciId, onDegisti }: { ogrenciId: string; on
         <div className="karar-karti__oneri">
           <p className="karar-karti__metin">{oneri.metin}</p>
           <p className="karar-karti__dayanak">Dayandığı veri: {oneri.dayanak}</p>
+          {adaylar && <YeniArkadasSecimi adaylar={adaylar} secili={yeniArkadas} onSec={setSecim} grup={oneri.id} />}
           <label className="karar-karti__gerekce">
             Not (isteğe bağlı)
             <input
@@ -59,9 +64,11 @@ export function OgretmenKarari({ ogrenciId, onDegisti }: { ogrenciId: string; on
               type="button"
               className="dugme dugme--ana"
               disabled={bekliyor}
-              onClick={() => islem(() => api.kararVer(oneri.id, "uygula", gerekce))}
+              onClick={() =>
+                islem(() => api.kararVer(oneri.id, "uygula", gerekce, adaylar ? (yeniArkadas ?? undefined) : undefined))
+              }
             >
-              Uygula
+              {adaylar ? "Onayla" : "Uygula"}
             </button>
             <button
               type="button"
@@ -79,7 +86,9 @@ export function OgretmenKarari({ ogrenciId, onDegisti }: { ogrenciId: string; on
         <div className="karar-karti__sonuc">
           <p>
             {son.karar === "uygula" && son.etki
-              ? `Aşama ${son.etki.eski_asama} → Aşama ${son.etki.yeni_asama}`
+              ? `Aşama ${son.etki.eski_asama} → Aşama ${son.etki.yeni_asama}${
+                  son.etki.yeni_arkadas_ad ? ` · İlk yeni arkadaş: ${son.etki.yeni_arkadas_ad}` : ""
+                }`
               : "Öğrenci bu aşamada devam ediyor."}
             {son.gerekce && <span className="karar-karti__not"> Not: {son.gerekce}</span>}
           </p>

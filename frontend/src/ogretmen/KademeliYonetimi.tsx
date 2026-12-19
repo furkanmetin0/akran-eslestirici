@@ -4,7 +4,7 @@ import type { OgrenciKarti } from "../types";
 
 const SAAT = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 const GUN = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long" });
-const KAYNAK: Record<string, string> = { ogretmen: "Öğretmen", oneri: "Öneri onaylandı", geri_alma: "Geri alındı" };
+const KAYNAK: Record<string, string> = { ogretmen: "Öğretmen", oneri: "Öneri onaylandı", geri_alma: "Geri alındı", ogrenci: "Öğrenci döndü" };
 const EN_FAZLA = 3;
 
 /**

@@ -1,5 +1,6 @@
 import { type ReactElement, useCallback, useEffect, useRef, useState } from "react";
 import { api } from "./api";
+import { Avatar } from "./components/Avatar";
 import { Background } from "./components/Background";
 import {
   ArkadasIkon,
@@ -25,7 +26,7 @@ import { FriendsPage } from "./pages/FriendsPage";
 import { HomePage } from "./pages/HomePage";
 import { ProfilePage } from "./pages/ProfilePage";
 import { TeacherPage } from "./pages/TeacherPage";
-import { avatarRengi, BEN, type Sayfa, SAYFALAR } from "./sabitler";
+import { BEN, type Sayfa, SAYFALAR } from "./sabitler";
 import { sesAyarla } from "./ses";
 import type { Sinif } from "./types";
 import { usePolling } from "./usePolling";
@@ -191,7 +192,7 @@ export default function App() {
       </button>
       <button type="button" className="ayar" aria-pressed={sade} onClick={() => setSade((x) => !x)}>
         <GozIkon />
-        Görünümü sadeleştir
+        Sade mod
       </button>
     </>
   );
@@ -265,8 +266,8 @@ export default function App() {
               aria-haspopup="true"
               onClick={() => setProfilAcik((x) => !x)}
             >
-              <span className="avatar avatar--kucuk" style={{ background: avatarRengi(BEN) }}>
-                {ben?.ad.slice(0, 1) ?? "?"}
+              <span className="avatar avatar--kucuk avatar--cizimli">
+                <Avatar id={BEN} ad={ben?.ad ?? "?"} boyut={40} />
                 <span className={`durum-noktasi durum-noktasi--${baglanti}`} />
               </span>
               <AsagiIkon />
@@ -339,7 +340,7 @@ export default function App() {
           </p>
         )}
 
-        {sayfa === "kesfet" && <HomePage sinif={sinif} git={git} setSade={setSade} setHareketsiz={setHareketsiz} />}
+        {sayfa === "kesfet" && <HomePage sinif={sinif} git={git} sade={sade} setSade={setSade} setHareketsiz={setHareketsiz} />}
         {sinif ? (
           <>
             {sayfa === "oyna" && <BirlikteOynaSayfasi sinif={sinif} sifirlamaSayaci={sifirlamaSayaci} />}

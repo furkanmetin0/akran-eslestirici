@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import { SinifKoprusu, skorSinifi, skorYaz } from "../components/Visuals";
 import { OgrenciKarti } from "../ogretmen/OgrenciKarti";
-import type { Sinif } from "../types";
+import { YeniArkadasSecimi } from "../ogretmen/YeniArkadasSecimi";
+import type { Oneri, Sinif } from "../types";
 import { usePolling } from "../usePolling";
 
 /** Öğretmen paneli: ısı haritası, kural tabanlı öneriler, sınıf köprüsü, öğrenciler ve eşleşmeler.
@@ -12,6 +13,9 @@ export function TeacherPage({ sinif }: { sinif: Sinif }) {
   const eslesme = usePolling(useCallback(() => api.eslestir(), []), 4000);
   const [islemde, setIslemde] = useState<string | null>(null);
   const [geriBildirim, setGeriBildirim] = useState<string | null>(null);
+  // Aşama 2 → 3 önerisinde seçilen ilk yeni arkadaş (öneri id -> öğrenci id | null). Varsayılan: önerilen aday.
+  const [secimler, setSecimler] = useState<Record<string, string | null>>({});
+  const secim = (o: Oneri) => (o.id in secimler ? secimler[o.id] : (o.yeni_arkadas_adaylari?.[0]?.id ?? null));
   // Öğrenciler tablosunda adına tıklanan öğrencinin kartı açılır.
   const [seciliOgrenci, setSeciliOgrenci] = useState<string | null>(null);
   const kartRef = useRef<HTMLDivElement>(null);
@@ -22,10 +26,10 @@ export function TeacherPage({ sinif }: { sinif: Sinif }) {
   const adlar = Object.fromEntries(sinif.ogrenciler.map((o) => [o.id, o.ad]));
   const veri = ozet.veri;
 
-  const karar = async (id: string, k: "uygula" | "yok_say") => {
+  const karar = async (id: string, k: "uygula" | "yok_say", yeniArkadas?: string | null) => {
     setIslemde(id);
     try {
-      await api.oneriKarari(id, k);
+      await api.oneriKarari(id, k, yeniArkadas ?? undefined);
       setGeriBildirim(k === "uygula" ? "Öneri uygulandı." : "Öneri yok sayıldı.");
       await ozet.yenile();
       await eslesme.yenile();
@@ -105,6 +109,14 @@ export function TeacherPage({ sinif }: { sinif: Sinif }) {
               <li key={o.id} className={`oneri oneri--${o.tur}`}>
                 <p className="oneri__metin">{o.metin}</p>
                 <p className="oneri__dayanak">Dayandığı veri: {o.dayanak}</p>
+                {o.yeni_arkadas_adaylari && o.ogrenci && (
+                  <YeniArkadasSecimi
+                    adaylar={o.yeni_arkadas_adaylari}
+                    secili={secim(o)}
+                    onSec={(id) => setSecimler((s) => ({ ...s, [o.id]: id }))}
+                    grup={o.id}
+                  />
+                )}
                 {o.ogrenci && (
                   <button type="button" className="metin-dugmesi" onClick={() => setSeciliOgrenci(o.ogrenci)}>
                     {adlar[o.ogrenci]} adlı öğrencinin kartını aç
@@ -115,9 +127,9 @@ export function TeacherPage({ sinif }: { sinif: Sinif }) {
                     type="button"
                     className="dugme dugme--ana dugme--kucuk"
                     disabled={islemde === o.id}
-                    onClick={() => karar(o.id, "uygula")}
+                    onClick={() => karar(o.id, "uygula", o.yeni_arkadas_adaylari ? secim(o) : undefined)}
                   >
-                    Uygula
+                    {o.yeni_arkadas_adaylari ? "Onayla" : "Uygula"}
                   </button>
                   <button
                     type="button"
@@ -125,7 +137,7 @@ export function TeacherPage({ sinif }: { sinif: Sinif }) {
                     disabled={islemde === o.id}
                     onClick={() => karar(o.id, "yok_say")}
                   >
-                    Yok say
+                    {o.yeni_arkadas_adaylari ? "Şimdilik bekle" : "Yok say"}
                   </button>
                 </div>
               </li>

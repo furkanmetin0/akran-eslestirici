@@ -7,6 +7,7 @@ belirsizlik azalır, sürpriz olmaz.
 Tercihler tanı ya da etiket değildir; her öğrenci istediği an değiştirebilir.
 """
 
+import engine
 import state
 
 from . import eslesme
@@ -229,6 +230,24 @@ def bugun_plani(ogrenci_id, es_id=None):
         "guvence": 'İstediğin an "Mola ver" düğmesine basabilirsin. Açıklama yapman gerekmez.',
         "akran_hazirlik": AKRAN_HAZIRLIK,
         "rol_daveti": rol_daveti,
+        "yeni_arkadas": _yeni_arkadas(ben, state.SINIF[es_id]),
+    }
+
+
+ES_ILETISIM = {
+    "yazili": "Yazarak konuşmayı seçmiş.",
+    "hazir_cumle": "Hazır cümlelerle konuşmayı seçmiş.",
+    "sozlu": "Sesli konuşmayı seçmiş.",
+}
+
+
+def _yeni_arkadas(ben, es):
+    """Sınıfa açılan öğrencinin ilk yeni arkadaşıysa kısa tanıtım (yalnızca iletişim tercihi)."""
+    if not engine.ilk_yeni_arkadas(ben, es):
+        return None
+    return {
+        "metin": f"{es['ad']} sınıfından, yeni bir arkadaş.",
+        "tanit": ES_ILETISIM.get(es["tercih_profili"].get("iletisim"), ""),
     }
 
 

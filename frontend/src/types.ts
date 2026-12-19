@@ -15,7 +15,12 @@ export interface Ogrenci {
   ad: string;
   skorlar: Record<string, number>;
   tercih_profili: TercihProfili;
-  kademeli_program: { aktif: boolean; asama: number; tanidik_akranlar: string[] };
+  kademeli_program: {
+    aktif: boolean;
+    asama: number;
+    tanidik_akranlar: string[];
+    ilk_yeni_arkadas?: string | null;
+  };
   katilim: {
     tamamlanan_oturum: number;
     mola: number;
@@ -125,6 +130,27 @@ export interface Oneri {
   tur: "asama_gecisi" | "anlatici_adayi" | "sinif_geneli" | "sik_mola";
   metin: string;
   dayanak: string;
+  /** Yalnızca Aşama 2 → 3 önerisinde: öğretmenin seçebileceği ilk yeni arkadaşlar. */
+  yeni_arkadas_adaylari?: YeniArkadasAdayi[];
+}
+
+export interface YeniArkadasAdayi {
+  id: string;
+  ad: string;
+  skor: number;
+  iki_yonlu: boolean;
+  neden: string;
+}
+
+/** Öğrencinin panelindeki "Sınıfa açılma" kartı (GET /api/play/class-opening/{id}). */
+export interface SinifaAcilma {
+  ogrenci: string;
+  durum: "programda_degil" | "yolda" | "onay_bekliyor" | "acildi";
+  asama: number | null;
+  adimlar: { ad: string; deger: number; hedef: number; tamam: boolean }[];
+  siradaki?: string;
+  aciklama?: string;
+  ilk_yeni_arkadas?: { id: string; ad: string } | null;
 }
 
 export interface OgretmenOzeti {
@@ -206,6 +232,7 @@ export type BugunPlani =
       guvence: string;
       akran_hazirlik: { baslik: string; maddeler: string[] };
       rol_daveti: RolDaveti | null;
+      yeni_arkadas: { metin: string; tanit: string } | null;
     };
 
 export interface KararKaydi {
@@ -213,7 +240,13 @@ export interface KararKaydi {
   oneri: Oneri;
   karar: "uygula" | "yok_say";
   gerekce: string | null;
-  etki: { ogrenci: string; eski_asama: number; yeni_asama: number } | null;
+  etki: {
+    ogrenci: string;
+    eski_asama: number;
+    yeni_asama: number;
+    yeni_arkadas?: string;
+    yeni_arkadas_ad?: string;
+  } | null;
   zaman: string;
   geri_alindi: boolean;
 }

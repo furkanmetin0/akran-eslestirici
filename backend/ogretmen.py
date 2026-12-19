@@ -22,13 +22,19 @@ def _asama_gecisi(o):
     kp = o["kademeli_program"]
     if not kp.get("aktif") or kp["asama"] >= 3 or not gecis.hazir_mi(o["id"]):
         return None
-    return {
+    oneri = {
         "id": f"asama-{o['id']}-{kp['asama']}",
         "ogrenci": o["id"],
         "tur": "asama_gecisi",
         "metin": f"{o['ad']} {ASAMA_METNI[kp['asama']]}",
         "dayanak": gecis.dayanak(o["id"]),
     }
+    if kp["asama"] == 2:
+        # Sınıfa açılma: öğretmen isterse ilk yeni arkadaşı da seçer.
+        from ogretmen_paneli import sinifa_acilma
+
+        oneri["yeni_arkadas_adaylari"] = sinifa_acilma.yeni_arkadas_adaylari(o["id"])
+    return oneri
 
 
 def _sik_mola(o):
@@ -145,8 +151,8 @@ def ozet():
     }
 
 
-def karar_ver(oneri_id, karar, gerekce=None):
+def karar_ver(oneri_id, karar, gerekce=None, yeni_arkadas=None):
     """Geriye uyum: karar mantığı birlikte_oyna/ogretmen_karari.py dosyasında."""
     from birlikte_oyna import ogretmen_karari
 
-    return ogretmen_karari.karar_ver(oneri_id, karar, gerekce)
+    return ogretmen_karari.karar_ver(oneri_id, karar, gerekce, yeni_arkadas)
