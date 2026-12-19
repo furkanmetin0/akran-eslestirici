@@ -88,3 +88,152 @@ def test_icerik_denetimi_hatali_icerigi_yakalar(monkeypatch):
 def test_birlikte_oyna_gorunumunde_eleyenler_gizli():
     o = c.post("/api/sessions", json={"ogrenci_a": "P7", "ogrenci_b": "P1"}).json()
     assert "eleyenler" not in o["oyun"] and "dogru" not in o["oyun"]
+
+
+# ---------- A2: prova arkadaşı ----------
+
+
+def _prova(ogrenci="P7"):
+    return c.post(f"/api/prep/{ogrenci}/warmup").json()
+
+
+def _hamle(pid, tur, deger=None):
+    return c.post(f"/api/prep/warmup/{pid}", json={"tur": tur, "deger": deger})
+
+
+def _dogru_metin(pid):
+    o = state.PROVA_OTURUMLARI[pid]
+    return o["oyun"]["secenekler"][o["oyun"]["dogru"]]
+
+
+def test_prova_temadan_ters_siradaki_oyunu_acar_ve_cevabi_gizler():
+    p = _prova()
+    assert p["oyun"]["id"] == "tren-2"  # akranla ilk oyun tren-1; prova onunla çakışmaz
+    assert p["sira"] == "ogrenci" and p["paylasilan"] == []
+    assert [i["id"] for i in p["benim_ipuclarim"]] == ["a1", "a2"]
+    duz = str(p)
+    for gizli in ("dogru", "eleyenler", "ipuclari_b", "prova_ipuclari", "b1"):
+        assert gizli not in duz
+    assert "bilgisayar programıdır" in p["prova_aciklamasi"]
+    assert c.get(f"/api/prep/warmup/{p['id']}").json() == p
+    # Akran oturumu yine ilk oyunu açar.
+    o = c.post("/api/sessions", json={"ogrenci_a": "P7", "ogrenci_b": "P1"}).json()
+    assert o["oyun"]["id"] == "tren-1"
+
+
+def test_prova_arkadasi_sirayla_ipucu_paylasir_sonra_sen_sec_der():
+    pid = _prova()["id"]
+    r = _hamle(pid, "ipucu_paylas", "a1").json()
+    assert r["prova_hamlesi"]["kim"] == "prova" and r["prova_hamlesi"]["tur"] == "ipucu"
+    assert r["prova_hamlesi"]["metin"].startswith("Benim ipucum şu:")
+    assert r["bekle_ms"] == 1200 and r["oturum"]["sira"] == "ogrenci"
+    assert len(r["oturum"]["paylasilan"]) == 2 and r["oturum"]["prova_kalan_ipucu"] == 1
+    r = _hamle(pid, "ipucu_paylas", "a2").json()
+    assert r["oturum"]["prova_kalan_ipucu"] == 0
+    r = _hamle(pid, "hazir_cumle", "Senin ipucun ne?").json()
+    assert "Sen seç" in r["prova_hamlesi"]["metin"]
+    dogru = _dogru_metin(pid)
+    assert all(dogru not in p["metin"] for p in r["oturum"]["paylasilan"])
+    assert _hamle(pid, "ipucu_paylas", "a1").status_code == 409  # zaten paylaşıldı
+
+
+def test_prova_serbest_metni_reddeder_emojiyi_kabul_eder():
+    pid = _prova()["id"]
+    r = _hamle(pid, "hazir_cumle", "Benim adım Deniz, okulum ...")
+    assert r.status_code == 409 and "hazır cümlelerden" in r.json()["detail"]
+    assert _hamle(pid, "hazir_cumle", "👍 Anladım").status_code == 200
+    assert "Benim adım Deniz" not in str(state.PROVA_OTURUMLARI)
+
+
+def test_yanlis_cevap_bitirmez_ve_eleyen_ipucunu_vurgular():
+    pid = _prova()["id"]  # tren-2: doğru 2; 1. seçeneği b1 (prova arkadaşında) eler
+    r = _hamle(pid, "cevap", 1).json()
+    assert not r["oturum"]["bitti"] and r["vurgu"] == "b1"
+    assert r["prova_hamlesi"]["metin"] == "Benim ipucum şu: Trende 6 vagon vardır."
+    assert "paylaşayım" in r["mesaj"]
+    r = _hamle(pid, "cevap", 0).json()  # 0. seçeneği a1 (öğrencinin kendi ipucu) eler
+    assert r["vurgu"] == "a1" and r["prova_hamlesi"] is None and "yeniden okuyalım" in r["mesaj"]
+    assert "deneme" not in r["oturum"]  # doğru/yanlış sayacı yok
+    assert state.HAZIRLIK["P7"]["isinma"] == 2
+
+
+def test_dogru_cevap_bitirir_ve_sayilir():
+    pid = _prova()["id"]
+    once = state.HAZIRLIK["P7"]["son"]
+    r = _hamle(pid, "cevap", 2).json()
+    assert r["oturum"]["bitti"] and r["oturum"]["basarili"] and "Birlikte bulduk" in r["mesaj"]
+    assert state.HAZIRLIK["P7"]["isinma"] == 3 and state.HAZIRLIK["P7"]["son"] > once
+    assert _dogru_metin(pid) not in r["mesaj"]
+    assert _hamle(pid, "cevap", 2).status_code == 409
+    assert _prova()["oyun"]["id"] == "tren-1"  # ikinci prova başka oyun
+
+
+def test_mola_devam_ve_bugunluk_bitir():
+    pid = _prova()["id"]
+    r = _hamle(pid, "mola").json()
+    assert r["oturum"]["mola"] and r["prova_hamlesi"]["metin"] == "Tamam, bekliyorum."
+    assert _hamle(pid, "ipucu_paylas", "a1").status_code == 409
+    assert _hamle(pid, "cevap", 2).status_code == 409
+    assert not _hamle(pid, "devam").json()["oturum"]["mola"]
+    r = _hamle(pid, "ayril").json()
+    assert r["oturum"]["bitti"] and r["oturum"]["ayrildi"] and not r["oturum"]["basarili"]
+    assert state.HAZIRLIK["P7"]["isinma"] == 2  # bitirilen prova sayılmaz
+
+
+def test_prova_yeni_ogrencide_kayit_acar():
+    pid = _prova("P4")["id"]
+    _hamle(pid, "cevap", state.PROVA_OTURUMLARI[pid]["oyun"]["dogru"])
+    assert state.HAZIRLIK["P4"]["isinma"] == 1 and state.HAZIRLIK["P4"]["kalip"] == 0
+    assert c.post("/api/prep/P99/warmup").status_code == 404
+    assert c.get("/api/prep/warmup/h99").status_code == 409
+
+
+# ---------- A2: sohbet kalıpları, tur, panel özeti ----------
+
+
+def test_sohbet_kaliplari_ise_yarari_secimden_once_gizler():
+    d = c.get("/api/prep/phrases").json()
+    assert len(d) == 8 and isinstance(d[0]["secenekler"][0], str)
+    assert "ise_yarar" not in str(d) and "aciklama" not in str(d)
+
+
+def test_sohbet_kalibi_secimi_ve_sayaci():
+    t1 = c.post("/api/prep/P7/phrases/start").json()["tur"]
+    r = c.post("/api/prep/P7/phrases", json={"tur": t1, "durum": "anlamadin", "secim": 2}).json()
+    assert r["secilen"]["ise_yarar"] is False and r["secilen"]["aciklama"]
+    assert [x["no"] for x in r["ise_yarayanlar"]] == [0, 1]
+    c.post("/api/prep/P7/phrases", json={"tur": t1, "durum": "hizli", "secim": 0})
+    assert state.HAZIRLIK["P7"]["kalip"] == 2  # aynı turda bir kez
+    t2 = c.post("/api/prep/P7/phrases/start").json()["tur"]
+    c.post("/api/prep/P7/phrases", json={"tur": t2, "durum": "hizli", "secim": 0})
+    assert state.HAZIRLIK["P7"]["kalip"] == 3
+    hatali = [
+        {"tur": "k99", "durum": "hizli", "secim": 0},
+        {"tur": t2, "durum": "yok", "secim": 0},
+        {"tur": t2, "durum": "hizli", "secim": 7},
+    ]
+    for govde in hatali:
+        assert c.post("/api/prep/P7/phrases", json=govde).status_code == 409
+    assert c.post("/api/prep/P1/phrases", json={**hatali[1], "durum": "hizli"}).status_code == 409
+
+
+def test_uygulama_turu_ve_panel_ozeti():
+    adimlar = c.get("/api/prep/tour").json()
+    assert [a["hedef"] for a in adimlar][-1] == "bitir"
+    oz = c.get("/api/prep/P4").json()
+    assert [i["durum"] for i in oz["istasyonlar"]] == ["denenmedi"] * 4
+    assert oz["siradaki"]["id"] == "tur" and not oz["oneriliyor"]
+    assert "bilgisayar programıdır" in oz["prova_aciklamasi"]
+    oz = c.post("/api/prep/P4/tour/complete").json()
+    assert oz["istasyonlar"][0]["durum"] == "denendi" and oz["siradaki"]["id"] == "isinma"
+    oz = c.get("/api/prep/P7").json()
+    assert oz["oneriliyor"] and oz["siradaki"] is None  # Deniz Aşama 1'de, hepsini denemiş
+    assert "isinma" not in oz and "kalip" not in oz  # öğrenciye sayı değil durum gösterilir
+
+
+def test_hazirlik_asama_0_ve_1_de_onerilir():
+    c.post("/api/teacher/students/P7/stage", json={"yon": "geri"})
+    assert c.get("/api/prep/P7").json()["oneriliyor"]
+    c.post("/api/teacher/students/P7/stage", json={"yon": "ileri"})
+    c.post("/api/teacher/students/P7/stage", json={"yon": "ileri"})
+    assert not c.get("/api/prep/P7").json()["oneriliyor"]  # Aşama 2

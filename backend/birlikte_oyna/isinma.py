@@ -27,11 +27,17 @@ def oyunlar(tema=None):
     ]
 
 
-def oyun_sec(tema, a_id, b_id):
-    """İkilinin bu temadaki henüz oynamadığı ilk oyunu seçer; hepsi oynandıysa baştan başlar."""
+def oyun_sec(tema, a_id, b_id, ters=False):
+    """İkilinin bu temadaki henüz oynamadığı ilk oyunu seçer; hepsi oynandıysa baştan başlar.
+
+    ters=True: oyunlar sondan başa dolaşılır. Hazırlık köşesindeki prova bunu kullanır;
+    böylece prova, öğrencinin akranıyla oynayacağı ilk oyunla aynı olmaz.
+    """
     anahtar = ikili_anahtari(a_id, b_id)
     oynanan = state.OYNANAN_OYUNLAR.setdefault(anahtar, [])
     temadakiler = [g for g in state.ISINMA_OYUNLARI if g["tema"] == tema] or state.ISINMA_OYUNLARI
+    if ters:
+        temadakiler = list(reversed(temadakiler))
     oyun = next((g for g in temadakiler if g["id"] not in oynanan), temadakiler[0])
     oynanan.append(oyun["id"])
     return copy.deepcopy(oyun)
