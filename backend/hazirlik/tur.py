@@ -16,4 +16,3 @@ def adimlar():
 
 def tamamla(ogrenci_id):
     ilerleme.tur_tamamla(ogrenci_id)
-    return ilerleme.ozet(ogrenci_id)

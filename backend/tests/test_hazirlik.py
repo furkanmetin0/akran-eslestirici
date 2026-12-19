@@ -237,3 +237,144 @@ def test_hazirlik_asama_0_ve_1_de_onerilir():
     c.post("/api/teacher/students/P7/stage", json={"yon": "ileri"})
     c.post("/api/teacher/students/P7/stage", json={"yon": "ileri"})
     assert not c.get("/api/prep/P7").json()["oneriliyor"]  # Aşama 2
+
+
+# ---------- A3: anlatma provası ----------
+
+ANLATIM = "Paydalar aynıysa payı büyük olan kesir daha büyüktür. Zürafa7319 örneği."
+
+
+class _Yanit:
+    def __init__(self, govde):
+        self.govde = govde
+
+    def raise_for_status(self):
+        pass
+
+    def json(self):
+        return {"content": [{"type": "text", "text": self.govde}]}
+
+
+def _llm_ac(monkeypatch, govde=None, hata=None):
+    """Sahte Anthropic yanıtı; çağrı sayısını döner."""
+    monkeypatch.setenv("LLM_API_KEY", "test")
+    monkeypatch.setenv("LLM_PROVIDER", "anthropic")
+    cagri = {"n": 0}
+
+    def sahte_post(url, **kw):
+        cagri["n"] += 1
+        if hata:
+            raise hata
+        return _Yanit(govde)
+
+    monkeypatch.setattr(ai.httpx, "post", sahte_post)
+    return cagri
+
+
+def _json(d):
+    import json
+
+    return json.dumps(d, ensure_ascii=False)
+
+
+def _anlat(metin=ANLATIM, adim="M3"):
+    return c.post("/api/prep/P7/explain", json={"adim": adim, "metin": metin})
+
+
+def test_anahtar_yoksa_hazir_geri_bildirim(monkeypatch):
+    monkeypatch.delenv("LLM_API_KEY", raising=False)
+    r = _anlat().json()
+    assert r["tamam"] and r["kaynak"] == "yedek"
+    assert r["geri_bildirim"] and r["arkadasin_sorusu"] and r["kapanis"]
+    assert state.HAZIRLIK["P7"]["anlatma"] == 2
+
+
+def test_llm_yaniti_ve_json_blogu_ayristirilir(monkeypatch):
+    govde = (
+        '```json\n{"geri_bildirim": "Paydaları karşılaştırmayı net anlattın.", '
+        '"arkadasin_sorusu": "Paydalar farklıysa ne yaparız?", "ipucu": null}\n```'
+    )
+    cagri = _llm_ac(monkeypatch, govde)
+    r = _anlat().json()
+    assert r["kaynak"] == "llm" and r["geri_bildirim"].startswith("Paydaları") and cagri["n"] == 1
+    assert r["ipucu"] is None
+
+
+def test_zaman_asiminda_sekiz_saniyeden_once_yedek(monkeypatch):
+    import time
+
+    _llm_ac(monkeypatch, hata=ai.httpx.TimeoutException("zaman aşımı"))
+    bas = time.monotonic()
+    r = _anlat().json()
+    assert r["kaynak"] == "yedek" and time.monotonic() - bas < ai.ZAMAN_ASIMI_SN
+
+    # Yanıt hiç gelmezse de havuzun zaman aşımı yedeğe düşürür.
+    monkeypatch.setattr(ai, "ZAMAN_ASIMI_SN", 0.2)
+    monkeypatch.setattr(ai, "llm_prova", lambda g: time.sleep(1) or {})
+    bas = time.monotonic()
+    assert _anlat().json()["kaynak"] == "yedek" and time.monotonic() - bas < 1
+
+
+@pytest.mark.parametrize(
+    "geri",
+    [
+        "Bu anlatım için sana 8 puan veriyorum.",
+        "Bu not hakkında konuşalım.",
+        "Anlatımın kötü değil.",
+        "Arkadaşın otizmli olabilir, yavaş anlat.",
+    ],
+)
+def test_yargilayici_ya_da_etiketleyici_yanit_yedege_duser(monkeypatch, geri):
+    _llm_ac(monkeypatch, _json({"geri_bildirim": geri, "arkadasin_sorusu": "Neden?"}))
+    assert _anlat().json()["kaynak"] == "yedek"
+
+
+def test_uzun_yanit_semaya_uymaz(monkeypatch):
+    uzun = "a" * 221
+    _llm_ac(monkeypatch, _json({"geri_bildirim": uzun, "arkadasin_sorusu": "Neden?"}))
+    assert _anlat().json()["kaynak"] == "yedek"
+
+
+def test_kisa_metinde_yapay_zeka_cagrilmaz(monkeypatch):
+    cagri = _llm_ac(monkeypatch, "{}")
+    r = _anlat("Kısa.").json()
+    assert not r["tamam"] and r["mesaj"] == "Bir cümle daha yazar mısın?"
+    assert cagri["n"] == 0 and state.HAZIRLIK["P7"]["anlatma"] == 1
+    assert _anlat("a" * 401).status_code == 409
+    assert _anlat(adim="M9").status_code == 409
+
+
+def test_kisa_anlatimda_yedek_ipucu_ekler(monkeypatch):
+    monkeypatch.delenv("LLM_API_KEY", raising=False)
+    assert _anlat("Paydaya bak.").json()["ipucu"]
+    assert _anlat(ANLATIM * 3).json()["ipucu"] is None
+
+
+def test_ogrencinin_metni_hicbir_yerde_saklanmaz(monkeypatch):
+    import json
+
+    monkeypatch.delenv("LLM_API_KEY", raising=False)
+    _anlat()
+    for ad in dir(state):
+        deger = getattr(state, ad)
+        if isinstance(deger, dict | list | set | tuple):
+            assert "Zürafa7319" not in json.dumps(deger, ensure_ascii=False, default=str), ad
+
+
+def test_anlatma_adimlari_guclu_once():
+    adimlar = c.get("/api/prep/P7").json()["anlatma_adimlari"]
+    assert [(a["id"], a["guclu"]) for a in adimlar] == [
+        ("M3", True),
+        ("M1", True),
+        ("M2", False),
+        ("M4", False),
+    ]
+    assert "skor" not in str(adimlar)
+    assert {a["id"] for a in adimlar} == {"M1", "M2", "M3", "M4"}
+
+
+def test_yargi_listesi_icerik_denetimiyle_ayni():
+    assert icerik_kontrol.YARGI == ai.YARGI_IFADELERI
+    for adim in ("M1", "M2", "M3", "M4"):
+        for k in state.YEDEK_PROVALAR["adimlar"][adim]:
+            ai.ProvaGeriBildirimi.model_validate(k)

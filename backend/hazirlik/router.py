@@ -12,7 +12,7 @@ from pydantic import BaseModel
 import state
 from birlikte_oyna.ortak import HamleHatasi
 
-from . import ilerleme, kaliplar, prova_arkadasi, tur
+from . import anlatma_provasi, ilerleme, kaliplar, prova_arkadasi, tur
 
 router = APIRouter(prefix="/api/prep", tags=["Hazırlık köşesi"])
 
@@ -32,6 +32,18 @@ def _409(fn, *args):
 class ProvaHamlesi(BaseModel):
     tur: Literal["ipucu_paylas", "hazir_cumle", "cevap", "mola", "devam", "ayril"]
     deger: str | int | None = None
+
+
+class Anlatim(BaseModel):
+    adim: str
+    metin: str  # yalnızca bu istekte kullanılır; saklanmaz, loglanmaz
+
+
+def _ozet(ogrenci_id):
+    return {
+        **ilerleme.ozet(ogrenci_id),
+        "anlatma_adimlari": anlatma_provasi.adimlar(ogrenci_id),
+    }
 
 
 class KalipSecimi(BaseModel):
@@ -70,13 +82,14 @@ def prova_hamlesi(prova_id: str, body: ProvaHamlesi):
 @router.get("/{ogrenci_id}", summary="Panel özeti: dört istasyon ve sıradaki önerim")
 def ozet(ogrenci_id: str):
     _ogrenci(ogrenci_id)
-    return ilerleme.ozet(ogrenci_id)
+    return _ozet(ogrenci_id)
 
 
 @router.post("/{ogrenci_id}/tour/complete", summary="Uygulama turunu tamamlandı say")
 def tur_tamam(ogrenci_id: str):
     _ogrenci(ogrenci_id)
-    return tur.tamamla(ogrenci_id)
+    tur.tamamla(ogrenci_id)
+    return _ozet(ogrenci_id)
 
 
 @router.post("/{ogrenci_id}/warmup", summary="Prova arkadaşıyla ısınma provası aç")
@@ -95,3 +108,9 @@ def kalip_baslat(ogrenci_id: str):
 def kalip_sec(ogrenci_id: str, body: KalipSecimi):
     _ogrenci(ogrenci_id)
     return _409(kaliplar.sec, ogrenci_id, body.tur, body.durum, body.secim)
+
+
+@router.post("/{ogrenci_id}/explain", summary="Anlatma provası: kısa geri bildirim ve bir soru")
+def anlat(ogrenci_id: str, body: Anlatim):
+    _ogrenci(ogrenci_id)
+    return _409(anlatma_provasi.anlat, ogrenci_id, body.adim, body.metin)
