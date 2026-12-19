@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { api, type HamleTuru } from "../api";
 import type { Cift, TercihProfili } from "../types";
+import { basariSesi, siraSesi } from "../ses";
 import { usePolling } from "../usePolling";
 import { ExpertStation } from "./ExpertStation";
 import { PreferenceCard } from "./PreferenceCard";
@@ -43,6 +44,19 @@ export function StudentPanel({
     oturumId ?? "",
   );
   const oturum = oturumSorgu.veri;
+
+  // Sesler: oturum bitince bir kez başarı sesi, sıra bu öğrenciye geçince kısa bir ton.
+  const onceki = useRef<{ bitti: boolean; sira: string } | null>(null);
+  useEffect(() => {
+    if (!oturum) {
+      onceki.current = null;
+      return;
+    }
+    const o = onceki.current;
+    if (o && !o.bitti && oturum.bitti) basariSesi();
+    else if (o && !oturum.bitti && o.sira !== ogrenciId && oturum.sira === ogrenciId) siraSesi();
+    onceki.current = { bitti: oturum.bitti, sira: oturum.sira };
+  }, [oturum, ogrenciId]);
 
   useEffect(() => {
     if (!uyari) return;

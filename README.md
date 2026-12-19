@@ -63,10 +63,10 @@ Köprü kartlarını canlı üretmek için repo kökünde `.env` dosyası oluşt
 
 ### Demo akışı (3 dakika)
 Her provadan önce sağ üstteki **Demoyu baştan al** düğmesine basın.
-1. **Öğrenci ekranları:** Deniz (solda, sade görünüm) ve Ada (sağda) tercihlerini görür, "Bugün ne yapacağımızı göster" ile planı açar, ikisi de "Hazırım, başlayalım" der.
+1. **Keşfet → Hemen keşfet (Birlikte Oyna):** Deniz (solda, sade görünüm) ve Ada (sağda) tercihlerini görür, "Bugün ne yapacağımızı göster" ile planı açar, ikisi de "Hazırım, başlayalım" der.
 2. **Isınma oyunu:** İpuçlarını sırayla paylaşıp doğru istasyonu (Çınar İstasyonu) birlikte seçerler.
-3. **Öğretmen paneli:** "Deniz Aşama 2'ye geçmeye hazır olabilir" önerisinde **Uygula**.
-4. **Öğrenci ekranları → Sonraki oturumu hazırla:** Uzman istasyonu. Deniz açıklamasını yazar; ikisi birlikte ortak görevi çözer; Ada soruyu cevaplar (doğrusu 2/5).
+3. **Öğretmen paneli** (sağ üstteki profil menüsünden; telefonda ☰ menüsünden): "Deniz Aşama 2'ye geçmeye hazır olabilir" önerisinde **Uygula**.
+4. **Birlikte Oyna → Sonraki oturumu hazırla:** Uzman istasyonu. Deniz açıklamasını yazar; ikisi birlikte ortak görevi çözer; Ada soruyu cevaplar (doğrusu 2/5).
 5. **Sınıf köprüsü** tamamlanır.
 
 ## Testler ve kontroller
@@ -94,7 +94,7 @@ CI aynı kontrolleri her PR'da `backend`, `icerik` ve `frontend` işleri olarak 
 | `backend/app/` | İlk iskelet (BKT, eski eşleştirme); yeni API kullanmıyor, yol haritası için duruyor | Kişi 1 |
 | `ai/simulator/` | Sentetik öğrenci simülatörü (testler ve demo modu için) | Kişi 1 |
 | `icerik/` | Adım grafiği, soru bankası, onaylı köprü kartları | Kişi 2 |
-| `frontend/` | Öğrenci ekranları (demo modu), öğretmen paneli, kısa teşhis (React + Vite + TypeScript) | Kişi 3 |
+| `frontend/` | Keşfet ana sayfası, Birlikte Oyna (demo modu), Etkinlikler, Arkadaşlarım, Profil, öğretmen paneli, kısa teşhis; masaüstü ve mobil düzen (React + Vite + TypeScript) | Kişi 3 |
 | `docs/` | Pilot protokolü, analiz planı, rıza formu | Kişi 2 |
 
 LLM prompt'u şimdilik `backend/ai.py` içinde (`SISTEM_PROMPTU`); Kişi 2 buradan düzenler.

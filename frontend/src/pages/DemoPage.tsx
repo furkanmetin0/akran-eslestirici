@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "../api";
 import { StudentPanel } from "../components/StudentPanel";
+import { Isiltilar } from "../components/Illustrations";
 import { SinifKoprusu } from "../components/Visuals";
+import { tamlayan } from "../ekler";
 import type { Cift, Sinif } from "../types";
 import { usePolling } from "../usePolling";
 
@@ -14,6 +16,8 @@ export function DemoPage({ sinif, sifirlamaSayaci }: { sinif: Sinif; sifirlamaSa
   const [tur, setTur] = useState(0);
   const [cift, setCift] = useState<Cift | null>(null);
   const [oturumId, setOturumId] = useState<string | null>(null);
+  // Telefonda iki ekran yan yana sığmaz: hangisinin görüneceğini öğrenci seçer.
+  const [mobilEkran, setMobilEkran] = useState<"sol" | "sag">("sol");
 
   const adlar = useMemo(() => Object.fromEntries(sinif.ogrenciler.map((o) => [o.id, o.ad])), [sinif]);
   const adimAdlari = useMemo(() => Object.fromEntries(sinif.adimlar.map((a) => [a.id, a.ad])), [sinif]);
@@ -62,6 +66,14 @@ export function DemoPage({ sinif, sifirlamaSayaci }: { sinif: Sinif; sifirlamaSa
 
   return (
     <div className="demo">
+      <header className="sayfa__baslik">
+        <h1>
+          <Isiltilar />
+          Birlikte Oyna
+        </h1>
+        <p>İki öğrencinin ekranı yan yana. Sınıfta her öğrenci kendi tabletinde tek ekranı görür.</p>
+      </header>
+
       <div className="demo__serit">
         <ol className="demo-adimlari" aria-label="Demo akışı">
           {DEMO_ADIMLARI.map((a, i) => (
@@ -102,7 +114,25 @@ export function DemoPage({ sinif, sifirlamaSayaci }: { sinif: Sinif; sifirlamaSa
         </div>
       </div>
 
-      <div className="demo__paneller">
+      <div className="ekran-secici" role="tablist" aria-label="Görünen ekran">
+        {(["sol", "sag"] as const).map((taraf) => {
+          const id = taraf === "sol" ? DEMO_OGRENCI : sag;
+          return (
+            <button
+              key={taraf}
+              type="button"
+              role="tab"
+              aria-selected={mobilEkran === taraf}
+              className="ekran-secici__oge"
+              onClick={() => setMobilEkran(taraf)}
+            >
+              {adlar[id] ? `${tamlayan(adlar[id])} ekranı` : "Ekran"}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className={`demo__paneller demo__paneller--${mobilEkran}`}>
         <StudentPanel
           key={`${DEMO_OGRENCI}-${tur}`}
           ogrenciId={DEMO_OGRENCI}
