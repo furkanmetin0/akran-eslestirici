@@ -16,6 +16,7 @@ import {
   YapbozResmi,
   Yuz,
 } from "../components/Illustrations";
+import { ProvaTasi } from "../hazirlik/ProvaArkadasiRozeti";
 import type { Sinif } from "../types";
 import { usePolling } from "../usePolling";
 
@@ -59,6 +60,7 @@ export function HomePage({
     },
     { ad: "Kesirleri Tanı", alt: "Kısa testle başlangıcını bul", renk: "lila", ikon: <KesirIkonu />, hedef: "teshis" },
     { ad: "Birlikte Anlat", alt: "Sırayla anlatın, köprüye taş koyun", renk: "seftali", ikon: <KitapIkonu />, hedef: "oyna" },
+    { ad: "Önce Dene", alt: "Prova arkadaşıyla alıştırma yap", renk: "mavi", ikon: <ProvaTasi boyut={64} />, hedef: "hazirlik" },
   ];
 
   const birlikte: { ad: string; alt: string; resim: ReactElement; hedef: Sayfa }[] = [

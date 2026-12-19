@@ -18,10 +18,11 @@ uvicorn main:app --reload       # http://127.0.0.1:8000/docs
 | `data/sinif.json` | Demo sınıfı: Deniz (P7, kademeli, aşama 1, tanıdık akranlar P1 ve P3) ve 6 arkadaşı |
 | `data/isinma_oyunlari.json` | Yarım harita oyunları: her dünyada (trenler, uzay, hayvanlar, blok dünyası) 2 oyun. Kişi 2 günceller |
 | `data/ortak_gorevler.json` | Uzman istasyonu ortak görevleri: 4 adım × 4 dünya = 16 soru. Hazır kart kullanılınca görev öğrencinin dünyasından gelir |
+| `data/hazirlik_turu.json`, `data/sohbet_kaliplari.json`, `data/yedek_provalar.json` | Hazırlık köşesi içeriği: uygulama turu, sohbet kalıpları, anlatma provası yedekleri |
 | `data/yedek_kartlar.json` | LLM yanıt vermezse kullanılan köprü kartları (Deniz–Ada M3 + her adım için bir genel kart) |
 | `engine.py` | Skor, açık/güçlü, tanıdık akran kuralı, anlatıcı bonusu, sınıf eşleştirmesi |
 | `oturum.py` | Geriye uyum; oturum mantığı `birlikte_oyna/` paketinde |
-| `ai.py` | Köprü kartı: `llm_kart` (Kişi 2 bağlar), 8 sn zaman aşımı, Pydantic şeması, yedek kart |
+| `ai.py` | Köprü kartı (`llm_kart`) ve anlatma provası (`prova_geri_bildirimi`): 8 sn zaman aşımı, Pydantic şeması, yasak ve yargı kelimeleri, yedek |
 | `ogretmen.py` | Isı haritası, kural tabanlı öneriler (kararlar `birlikte_oyna/ogretmen_karari.py` dosyasında) |
 | `state.py`, `models.py`, `main.py` | Bellekteki durum, giriş modelleri, API uçları |
 
@@ -39,6 +40,34 @@ Kademeli köprüyle ilgili diğer kurallar:
 - **Bugünlük bitir**: `POST /api/sessions/{id}` için `tur: "ayril"`. Erken ayrılma sayılır, ceza yoktur.
 - **Rol daveti**: `PUT /api/play/role/{id}` ile `{"dinlemek": true}`. İki yönlü eşleşmede anlatıcı bu tur önce dinler.
 - **Teşekkür kartı** (`birlikte_oyna/tesekkur.py`): `POST /api/play/sessions/{id}/thanks` ile `{"ogrenci","secenek"}`.
+
+## Hazırlık köşesi paketi (`hazirlik/`)
+Akranla eşleşmeden önce isteğe bağlı alıştırma alanı. Herkese açık; Aşama 0–1'de önerilir. Not, puan,
+sıralama yok; her istasyon atlanabilir. Öğrencinin yazdığı metin saklanmaz ve loglanmaz; yalnızca
+sayılar (`tur_tamam`, `isinma`, `kalip`, `anlatma`) ve son tarih tutulur. Aşama 0'dan 1'e geçiş
+önerisi en az 1 ısınma provası ister (`ogretmen_paneli/gecis.py`).
+
+| Dosya | Ne yapar |
+|---|---|
+| `ilerleme.py` | Sayılar, dört istasyon, "sıradaki önerim", prova arkadaşı açıklaması |
+| `tur.py` | Uygulama turu (`data/hazirlik_turu.json`) |
+| `prova_arkadasi.py` | Yarım harita'yı kurallı prova arkadaşıyla oynatır; yapay zekâ yok. Oyun temadan ters sırayla seçilir; yanlış cevap `eleyenler` haritasındaki ipucunu vurgular |
+| `kaliplar.py` | Sohbet kalıpları (`data/sohbet_kaliplari.json`); "işe yarar" bilgisi seçimden sonra açılır |
+| `anlatma_provasi.py` | Anlatma provası: yapay zekâdan kısa geri bildirim ve bir soru; 8 sn, yasak/yargı kelimesi ya da hata → `data/yedek_provalar.json` |
+| `router.py` | `/api/prep` uçları |
+
+| Uç | Ne yapar |
+|---|---|
+| `GET /api/prep/{id}` | Panel özeti: istasyonlar (`denendi`/`denenmedi`), sıradaki önerim, `oneriliyor`, anlatma adımları |
+| `GET /api/prep/tour` | Uygulama turunun adımları |
+| `POST /api/prep/{id}/tour/complete` | Turu tamamlandı say |
+| `POST /api/prep/{id}/warmup` | Prova arkadaşıyla ısınma provası aç |
+| `GET /api/prep/warmup/{prova}` | Prova görünümü (doğru cevap ve prova arkadaşının paylaşmadığı ipuçları gizli) |
+| `POST /api/prep/warmup/{prova}` | Hamle `{"tur","deger"}`: `ipucu_paylas`, `hazir_cumle` (yalnızca listeden ya da emoji), `cevap`, `mola`, `devam`, `ayril` |
+| `GET /api/prep/phrases` | Sohbet kalıbı durumları |
+| `POST /api/prep/{id}/phrases/start` | İstasyonu aç, tur kimliği al (sayaç turda bir kez artar) |
+| `POST /api/prep/{id}/phrases` | `{"tur","durum","secim"}` → açıklama ve işe yarayan seçenekler |
+| `POST /api/prep/{id}/explain` | `{"adim":"M3","metin":"..."}` (10–400 karakter; kısa metinde yapay zekâ çağrılmaz) → `geri_bildirim`, `arkadasin_sorusu`, `ipucu`, `kaynak` |
 
 ## Birlikte Oyna paketi (`birlikte_oyna/`)
 Arayüzdeki Birlikte Oyna sekmesinin beş adımı; her adımın kendi dosyası var.

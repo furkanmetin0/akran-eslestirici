@@ -1,0 +1,25 @@
+{
+  "kisa_ipucu": "Bir örnek eklersen arkadaşın daha kolay anlar.",
+  "adimlar": {
+    "M1": [
+      {"geri_bildirim": "Kendi cümlelerinle yazdın. Bütünün kaç eş parçaya bölündüğünü söylemek arkadaşına çok yardım eder.", "arkadasin_sorusu": "Boyalı parçaların sayısı paya mı yazılır, paydaya mı?"},
+      {"geri_bildirim": "Açıklaman kısa ve anlaşılır. Bir şekil çizerek gösterirsen arkadaşın daha kolay görür.", "arkadasin_sorusu": "Parçalar eş değilse kesri nasıl okuruz?"},
+      {"geri_bildirim": "Adım adım anlattın. Önce bütüne, sonra boyalı parçalara bakmak iyi bir sıra.", "arkadasin_sorusu": "4 eş parçadan 3'ü boyalıysa kesir ne olur?"}
+    ],
+    "M2": [
+      {"geri_bildirim": "Kendi cümlelerinle yazdın. Pay ve paydayı aynı sayıyla çarpmayı anlatmak arkadaşına yardım eder.", "arkadasin_sorusu": "1/2 ile 2/4 neden aynı büyüklükte?"},
+      {"geri_bildirim": "Açıklaman anlaşılır. Bir örnek kesir yazarsan arkadaşın daha kolay takip eder.", "arkadasin_sorusu": "Payı ve paydayı farklı sayılarla çarparsam ne olur?"},
+      {"geri_bildirim": "Adım adım anlattın. Bir şekil üzerinde göstermek de işe yarar.", "arkadasin_sorusu": "3/6'ya denk bir kesir söyler misin?"}
+    ],
+    "M3": [
+      {"geri_bildirim": "Kendi cümlelerinle yazdın. Paydalar aynıysa paylara bakmayı söylemek arkadaşına yardım eder.", "arkadasin_sorusu": "Payları aynı olan iki kesri nasıl karşılaştırırız?"},
+      {"geri_bildirim": "Açıklaman anlaşılır. İki kesri yan yana çizersen arkadaşın farkı görür.", "arkadasin_sorusu": "1/3 mü büyüktür, 1/5 mi?"},
+      {"geri_bildirim": "Adım adım anlattın. Önce paydalara bakmak iyi bir başlangıç.", "arkadasin_sorusu": "Paydalar farklıysa ne yaparız?"}
+    ],
+    "M4": [
+      {"geri_bildirim": "Kendi cümlelerinle yazdın. Günlük hayattan bir örnek vermek arkadaşına yardım eder.", "arkadasin_sorusu": "8 dilimlik bir pizzanın yarısı kaç dilimdir?"},
+      {"geri_bildirim": "Açıklaman anlaşılır. Bir tarif ya da para örneği eklersen daha somut olur.", "arkadasin_sorusu": "Yarım bardak su mu çoktur, çeyrek bardak su mu?"},
+      {"geri_bildirim": "Adım adım anlattın. Örneğini bir çizimle göstermek de işe yarar.", "arkadasin_sorusu": "Bir saatin çeyreği kaç dakikadır?"}
+    ]
+  }
+}

@@ -11,6 +11,7 @@ export function BugunPlani({
   ben,
   es,
   hazirNotu,
+  hazirlikOner,
   onBasla,
   onGeri,
   bekliyor,
@@ -18,6 +19,8 @@ export function BugunPlani({
   ben: string;
   es: string;
   hazirNotu?: string;
+  /** Kademeli programda Aşama 0-1: Hazırlık köşesine isteğe bağlı bağlantı gösterilir. */
+  hazirlikOner?: boolean;
   onBasla: () => void;
   onGeri: () => void;
   bekliyor: boolean;
@@ -89,6 +92,11 @@ export function BugunPlani({
         </ul>
       </details>
       <p className="guvence">{plan.guvence}</p>
+      {hazirlikOner && (
+        <p className="hazirlik-baglantisi">
+          İstersen önce <a href="#hazirlik">Hazırlık köşesinde</a> prova arkadaşıyla deneyebilirsin.
+        </p>
+      )}
       <div className="dugme-sirasi">
         <button type="button" className="dugme dugme--ana" onClick={onBasla} disabled={bekliyor}>
           {bekliyor ? "Hazırlanıyor" : "Hazırım, başlayalım"}

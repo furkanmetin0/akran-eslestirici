@@ -412,8 +412,105 @@ export interface OgrenciKarti {
     onay: { aile: boolean; ogrenci: boolean; zaman: string } | null;
     akran_onayi: { akranlar: string[]; zaman: string } | null;
   };
+  /** Hazırlık köşesi: yalnızca sayılar ve tarih; öğrencinin yazdığı metin yok. */
+  hazirlik: HazirlikSayilari;
   ikili_gecmisi: IkiliKaydi[];
   es_ozeti: { es: string; es_ad: string; oturum: number; basarili: number }[];
   oneriler: Oneri[];
   sinif_arkadaslari: { id: string; ad: string }[];
 }
+
+// ---------- Hazırlık köşesi ----------
+
+export type HazirlikIstasyonId = "tur" | "isinma" | "kaliplar" | "anlatma";
+
+export interface HazirlikIstasyonu {
+  id: HazirlikIstasyonId;
+  ad: string;
+  aciklama: string;
+  sure_dk: number;
+  durum: "denendi" | "denenmedi";
+}
+
+export interface HazirlikOzeti {
+  ogrenci: string;
+  ad: string;
+  prova_aciklamasi: string;
+  istasyonlar: HazirlikIstasyonu[];
+  siradaki: HazirlikIstasyonu | null;
+  oneriliyor: boolean;
+  anlatma_adimlari: { id: string; ad: string; guclu: boolean }[];
+}
+
+export interface HazirlikSayilari {
+  tur_tamam: boolean;
+  isinma: number;
+  kalip: number;
+  anlatma: number;
+  son: string | null;
+}
+
+export interface TurAdimi {
+  id: string;
+  baslik: string;
+  metin: string;
+  hedef: "ileri" | "sira" | "hazir_cumle" | "emoji" | "mola" | "devam" | "bitir";
+}
+
+export interface ProvaMesaji {
+  kim: "ogrenci" | "prova";
+  tur: "ipucu" | "cumle";
+  metin: string;
+  ipucu?: string;
+}
+
+export interface ProvaOturumu {
+  id: string;
+  ogrenci: string;
+  oyun: { id: string; ad: string; hedef: string; secenekler: string[] };
+  hazir_cumleler: string[];
+  emoji_cumleleri: string[];
+  benim_ipuclarim: { id: string; metin: string }[];
+  paylasilan: ProvaMesaji[];
+  prova_kalan_ipucu: number;
+  sira: "ogrenci" | "prova";
+  mola: boolean;
+  bitti: boolean;
+  basarili: boolean;
+  ayrildi: boolean;
+  prova_aciklamasi: string;
+}
+
+export interface ProvaYaniti {
+  oturum: ProvaOturumu;
+  prova_hamlesi: ProvaMesaji | null;
+  bekle_ms: number;
+  mesaj: string | null;
+  vurgu: string | null;
+}
+
+export type ProvaHamleTuru = "ipucu_paylas" | "hazir_cumle" | "cevap" | "mola" | "devam" | "ayril";
+
+export interface KalipDurumu {
+  id: string;
+  durum: string;
+  soru: string;
+  secenekler: string[];
+}
+
+export interface KalipSonucu {
+  durum: string;
+  secilen: { no: number; metin: string; ise_yarar: boolean; aciklama: string };
+  ise_yarayanlar: { no: number; metin: string }[];
+}
+
+export type AnlatmaSonucu =
+  | { tamam: false; mesaj: string }
+  | {
+      tamam: true;
+      geri_bildirim: string;
+      arkadasin_sorusu: string;
+      ipucu: string | null;
+      kaynak: "llm" | "yedek";
+      kapanis: string;
+    };

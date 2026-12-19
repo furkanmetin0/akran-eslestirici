@@ -3681,3 +3681,445 @@ button.demo-adimlari__adim--aktif:hover {
 .kademeli-yonetimi__kosullar {
   margin: 10px 0;
 }
+
+/* ---------- Hazırlık köşesi ---------- */
+/* Ana renk --gok (bilgi ve deneme). Prova arkadaşı balonu kesikli kenarlıdır: gerçek bir
+   arkadaşla karışmasın. Yeni renk yok; yalnızca mevcut değişkenler. */
+
+.hazirlik-sayfasi {
+  max-width: 1080px;
+  margin: 0 auto;
+  display: grid;
+  gap: 18px;
+}
+
+.hazirlik-sayfasi .dugme,
+.hazirlik-sayfasi .secim,
+.hazirlik-sayfasi .sira-gostergesi,
+.hazirlik-baglantisi .dugme {
+  min-height: 44px;
+}
+
+.hazirlik-sayfasi__baslik h1 {
+  font-family: var(--baslik);
+  margin: 0 0 10px;
+}
+
+.hazirlik-sayfasi__baslik h1:focus {
+  outline: none;
+}
+
+.hazirlik-sayfasi__baslik h1:focus-visible {
+  outline: 3px solid var(--murekkep);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+
+.prova-aciklamasi {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 12px 16px;
+  background: var(--krem);
+  border: 2px dashed var(--gok);
+  border-radius: 18px;
+  font-weight: 700;
+}
+
+.prova-tasi {
+  flex: none;
+}
+
+.prova-rozeti {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+}
+
+.prova-rozeti__alt {
+  font-weight: 400;
+  color: var(--murekkep-2);
+}
+
+.hazirlik-sayfasi__giris {
+  margin: 0;
+}
+
+.hazirlik-seridi {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.hazirlik-seridi__durak {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: var(--cizgi);
+  border-radius: 999px;
+  background: var(--kagit);
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.hazirlik-seridi__no {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--kenar-koyu);
+}
+
+.hazirlik-seridi__durak--denendi .hazirlik-seridi__no {
+  background: var(--petrol);
+  border-color: var(--petrol);
+  color: #fff;
+}
+
+.siradaki-oneri {
+  padding: 16px 20px;
+  border-radius: 22px;
+  background: var(--gok-acik);
+}
+
+.siradaki-oneri h2 {
+  font-family: var(--baslik);
+  font-size: 1.2rem;
+  margin: 0 0 6px;
+}
+
+.siradaki-oneri p {
+  margin: 0 0 10px;
+}
+
+.istasyon-kartlari {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.istasyon-karti {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px;
+  border-radius: 22px;
+  background: var(--kagit);
+  border: var(--cizgi);
+  box-shadow: var(--golge-kucuk);
+}
+
+.istasyon-karti h3 {
+  font-family: var(--baslik);
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.istasyon-karti p {
+  margin: 0;
+}
+
+.istasyon-karti .dugme {
+  margin-top: auto;
+  align-self: flex-start;
+}
+
+.istasyon-karti__ikon {
+  font-size: 1.8rem;
+}
+
+.istasyon-karti__alt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: var(--murekkep-2);
+}
+
+.istasyon-karti--denendi {
+  border: 2px solid var(--petrol);
+}
+
+.istasyon-karti__isaret {
+  color: var(--petrol-koyu);
+  font-weight: 700;
+}
+
+.hazirlik-sayfasi__gezinme {
+  margin: 0;
+}
+
+/* Uygulama turu: deneme ekranı ve vurgulanan hedef düğme. */
+.tur-yonergesi {
+  padding: 12px 16px;
+  border-radius: 18px;
+  background: var(--gok-acik);
+  margin-bottom: 14px;
+}
+
+.tur-yonergesi h4,
+.tur-yonergesi p {
+  margin: 0 0 6px;
+}
+
+.deneme-ekrani {
+  border: 2px dashed var(--kenar-koyu);
+  border-radius: 18px;
+  padding: 14px;
+  display: grid;
+  gap: 12px;
+}
+
+.deneme-ekrani__etiket {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--murekkep-2);
+}
+
+.deneme-ekrani__ust {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.deneme-ekrani .sira-gostergesi {
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tur-hedef {
+  outline: 4px solid var(--hardal);
+  outline-offset: 3px;
+  animation: tur-nabiz 1.6s ease-in-out infinite;
+}
+
+@keyframes tur-nabiz {
+  50% {
+    outline-color: var(--hardal-acik);
+  }
+}
+
+/* Isınma provası */
+.prova__ust {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.prova__ust h3 {
+  margin: 0;
+}
+
+.balon--prova {
+  background: var(--krem);
+  border: 2px dashed var(--gok);
+}
+
+.yaziyor {
+  color: var(--murekkep-2);
+  font-style: italic;
+}
+
+.vurgu {
+  outline: 3px solid var(--hardal);
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+
+.vurgu__etiket {
+  color: var(--murekkep);
+}
+
+/* Sohbet kalıpları */
+.kaliplar__soru {
+  font-weight: 700;
+}
+
+.kaliplar__secenekler {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.kalip-secenegi {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+}
+
+.kalip-secenegi[aria-pressed="true"] {
+  border-color: var(--murekkep);
+  border-width: 3px;
+}
+
+.kalip-secenegi:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.kalip-secenegi--ise-yarar {
+  background: var(--petrol-acik);
+}
+
+.kalip-secenegi__isaret {
+  font-weight: 700;
+  color: var(--petrol-koyu);
+}
+
+.kaliplar__aciklama {
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--gok-acik);
+  margin-bottom: 12px;
+}
+
+.kaliplar__aciklama p {
+  margin: 0 0 4px;
+}
+
+/* Anlatma provası */
+.anlatma__adimlar {
+  border: 0;
+  padding: 0;
+  margin: 0 0 12px;
+}
+
+.anlatma__adimlar legend {
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.anlatma__guclu {
+  font-weight: 400;
+}
+
+.anlatma__alan {
+  display: grid;
+  gap: 6px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.anlatma__alan textarea {
+  font: inherit;
+  font-weight: 400;
+  padding: 10px 12px;
+  border: 2px solid var(--kenar);
+  border-radius: 14px;
+  resize: vertical;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.anlatma__sonuc {
+  display: grid;
+  gap: 10px;
+}
+
+.anlatma__sonuc p {
+  margin: 0;
+}
+
+.anlatma__kaynak {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--murekkep-2);
+}
+
+.anlatma__geri {
+  font-size: 1.05rem;
+}
+
+.anlatma__soru {
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--krem);
+  border: 2px dashed var(--gok);
+}
+
+.anlatma__soru h4 {
+  margin: 0 0 4px;
+}
+
+.hazirlik-baglantisi {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.hazirlik-baglantisi a {
+  font-weight: 700;
+}
+
+/* Ana sayfa: beşinci kart ("Önce Dene") */
+.etkinlik-kartlari {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+@media (max-width: 1080px) {
+  .etkinlik-kartlari {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .etkinlik-karti:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .istasyon-kartlari {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .alt-menu {
+    grid-template-columns: repeat(5, 1fr);
+  }
+
+  .hazirlik-seridi {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .istasyon-kartlari {
+    grid-template-columns: 1fr;
+  }
+
+  .prova-aciklamasi {
+    font-size: 0.95rem;
+  }
+}
+
+.sade .istasyon-karti,
+.sade .prova-aciklamasi {
+  box-shadow: none;
+}
+
+.sade .tur-hedef,
+.hareketsiz .tur-hedef {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tur-hedef {
+    animation: none;
+  }
+}
