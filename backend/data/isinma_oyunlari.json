@@ -1,0 +1,20 @@
+[
+  {
+    "id": "tren-1", "tema": "trenler", "ad": "Yarım harita: Buluşma istasyonu",
+    "hedef": "İki tren aynı istasyonda buluşacak. Hangi istasyon?",
+    "secenekler": ["Elma İstasyonu (4, kırmızı hat)", "Çınar İstasyonu (6, mavi hat)", "Liman İstasyonu (8, kırmızı hat)", "Dere İstasyonu (7, mavi hat)"],
+    "dogru": 1,
+    "ipuclari_a": [{"id": "a1", "metin": "İstasyonun numarası çift sayıdır."}, {"id": "a2", "metin": "İstasyonun numarası 5'ten büyüktür."}],
+    "ipuclari_b": [{"id": "b1", "metin": "İstasyon mavi hattın üzerindedir."}, {"id": "b2", "metin": "İstasyonun numarası 10'dan küçüktür."}],
+    "hazir_cumleler": ["Benim ipucum şu:", "Senin ipucun ne?", "Sanırım cevap bu.", "Bir daha bakalım."]
+  },
+  {
+    "id": "uzay-1", "tema": "uzay", "ad": "Yarım harita: İniş noktası",
+    "hedef": "Uzay aracı hangi gezegene inecek?",
+    "secenekler": ["Gezegen 3 (mavi, 2 uydu)", "Gezegen 5 (kırmızı, 4 uydu)", "Gezegen 6 (mavi, 4 uydu)", "Gezegen 9 (mavi, 1 uydu)"],
+    "dogru": 2,
+    "ipuclari_a": [{"id": "a1", "metin": "Gezegen mavidir."}, {"id": "a2", "metin": "Gezegenin numarası 8'den küçüktür."}],
+    "ipuclari_b": [{"id": "b1", "metin": "Gezegenin uydu sayısı 3'ten fazladır."}, {"id": "b2", "metin": "Gezegenin numarası çift sayıdır."}],
+    "hazir_cumleler": ["Benim ipucum şu:", "Senin ipucun ne?", "Sanırım cevap bu.", "Bir daha bakalım."]
+  }
+]

@@ -1,0 +1,20 @@
+{
+  "id": "kesirler",
+  "ad": "5. sınıf Kesirler",
+  "adimlar": [
+    {"id": "M1", "ad": "Modelden kesri okuma"},
+    {"id": "M2", "ad": "Denk kesirleri bulma"},
+    {"id": "M3", "ad": "Kesirleri karşılaştırma"},
+    {"id": "M4", "ad": "Kesirleri günlük hayatta kullanma"}
+  ],
+  "sorular": [
+    {"id": "q1", "adim": "M1", "soru": "Bir pasta 8 eşit parçaya bölünmüş. 3 parçası boyalı. Boyalı kısım hangi kesirdir?", "model": {"tip": "daire", "parca": 8, "boyali": 3}, "secenekler": ["3/8", "5/8", "8/3"], "dogru": 0},
+    {"id": "q2", "adim": "M1", "soru": "Bir şerit 5 eşit parçaya bölünmüş. 4 parçası boyalı. Boyalı kısım hangi kesirdir?", "model": {"tip": "serit", "parca": 5, "boyali": 4}, "secenekler": ["1/5", "4/5", "5/4"], "dogru": 1},
+    {"id": "q3", "adim": "M2", "soru": "1/2 = ?/4. Soru işaretinin yerine hangi sayı gelir?", "secenekler": ["1", "4", "2"], "dogru": 2},
+    {"id": "q4", "adim": "M2", "soru": "Hangisi 2/3 kesrine denktir?", "secenekler": ["4/6", "3/4", "2/6"], "dogru": 0},
+    {"id": "q5", "adim": "M3", "soru": "Hangisi daha büyüktür?", "secenekler": ["3/7", "3/5", "İkisi eşit"], "dogru": 1},
+    {"id": "q6", "adim": "M3", "soru": "Hangisi daha büyüktür?", "secenekler": ["2/4", "İkisi eşit", "3/4"], "dogru": 2},
+    {"id": "q7", "adim": "M4", "soru": "Ali 20 lira harçlığının 1/4'ünü harcadı. Kaç lira harcadı?", "secenekler": ["5 lira", "4 lira", "15 lira"], "dogru": 0},
+    {"id": "q8", "adim": "M4", "soru": "Ece pizzanın 2/8'ini, Can 1/4'ünü yedi. Kim daha çok yedi?", "secenekler": ["Ece", "İkisi eşit yedi", "Can"], "dogru": 1}
+  ]
+}
