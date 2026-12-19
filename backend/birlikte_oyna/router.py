@@ -10,7 +10,7 @@ from pydantic import BaseModel
 import state
 from models import KararIn, TercihProfili
 
-from . import akis, isinma, ogretmen_karari, sinif_koprusu, tercihler
+from . import akis, demo_kisayolu, isinma, ogretmen_karari, rehber, sinif_koprusu, tercihler
 from .ortak import HamleHatasi
 
 router = APIRouter(prefix="/api/play", tags=["Birlikte Oyna"])
@@ -33,6 +33,29 @@ class HazirimGirdi(BaseModel):
 def akis_durumu(ogrenci_id: str):
     _ogrenci(ogrenci_id)
     return akis.akis(ogrenci_id)
+
+
+@router.get("/steps/{adim_id}", summary="Adım rehberi: amaç, roller, kurallar ve canlı veri")
+def adim_rehberi(adim_id: str, ogrenci: str = "P7"):
+    _ogrenci(ogrenci)
+    try:
+        return rehber.adim(adim_id, ogrenci)
+    except KeyError as e:
+        raise HTTPException(404, f"Bilinmeyen adım: {adim_id}") from e
+
+
+class AtlaGirdi(BaseModel):
+    ogrenci: str = "P7"
+
+
+@router.post("/demo/jump/{adim_id}", summary="Sunum kısayolu: demoyu bu adıma getir")
+def demo_atla(adim_id: str, body: AtlaGirdi | None = None):
+    body = body or AtlaGirdi()
+    _ogrenci(body.ogrenci)
+    try:
+        return demo_kisayolu.git(adim_id, body.ogrenci)
+    except HamleHatasi as e:
+        raise HTTPException(409, str(e)) from e
 
 
 # ---------- 1. Tercihler ----------

@@ -91,9 +91,15 @@ def ozet(ogrenci_id):
     elif son:
         durum = "ertelendi"
         mesaj = "Öğretmenin şimdilik bu aşamada devam etmeyi seçti. Isınma oyunlarına devam."
+    elif kp.get("aktif") and kp["asama"] < 3:
+        durum = "gerekmiyor"
+        mesaj = (
+            "Henüz karar zamanı değil. Isınma oyunları tamamlanıp koşullar sağlanınca "
+            "öğretmene aşama geçişi önerisi gelir."
+        )
     else:
         durum = "gerekmiyor"
-        mesaj = "Şu an öğretmen kararı gerekmiyor."
+        mesaj = "Bu öğrenci kademeli programda değil; öğretmen kararı gerekmiyor."
     return {
         "ogrenci": ogrenci_id,
         "durum": durum,

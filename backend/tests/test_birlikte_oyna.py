@@ -223,3 +223,46 @@ def test_ilk_taslar_sinif_verisiyle_tutarli():
     for t in state.KOPRU["taslar"]:
         assert state.SINIF[t["anlatan"]]["skorlar"][t["adim"]] >= 0.75, t
         assert state.SINIF[t["ogrenen"]]["skorlar"][t["adim"]] < 0.5, t
+
+
+# ---------- Adım rehberi ve demo kısayolu ----------
+
+
+def test_her_adimin_rehberi_var():
+    for i, adim in enumerate(
+        ["tercihler", "isinma", "ogretmen_karari", "uzman_istasyonu", "sinif_koprusu"]
+    ):
+        r = c.get(f"/api/play/steps/{adim}", params={"ogrenci": "P7"}).json()
+        assert r["no"] == i + 1 and r["amac"] and len(r["kurallar"]) >= 3 and len(r["roller"]) == 3
+        assert r["canli"] is not None
+    assert c.get("/api/play/steps/yok").status_code == 404
+
+
+def test_rehber_canli_veri():
+    t = c.get("/api/play/steps/tercihler").json()["canli"]
+    assert [o["ad"] for o in t["ogrenciler"]] == ["Deniz", "Ada"] and t["plan"]["var"]
+    k = c.get("/api/play/steps/ogretmen_karari").json()["canli"]
+    assert {x["ad"]: x["tamam"] for x in k["kosullar"]}["Tamamlanan oturum (en az 3)"] is False
+    u = c.get("/api/play/steps/uzman_istasyonu").json()["canli"]
+    assert u["odak"]["anlatan"] == "Deniz" and u["odak"]["adim"] == "M3"
+
+
+@pytest.mark.parametrize(
+    ("hedef", "aktif"),
+    [
+        ("tercihler", "tercihler"),
+        ("isinma", "isinma"),
+        ("ogretmen_karari", "ogretmen_karari"),
+        ("uzman_istasyonu", "uzman_istasyonu"),
+        ("sinif_koprusu", "sinif_koprusu"),
+    ],
+)
+def test_demo_kisayolu_hedef_adima_gider(hedef, aktif):
+    r = c.post(f"/api/play/demo/jump/{hedef}").json()
+    akis = c.get("/api/play/flow/P7").json()
+    assert akis["aktif"] == aktif
+    if hedef == "sinif_koprusu":
+        assert all(a["durum"] == "tamam" for a in akis["adimlar"])
+        assert c.get("/api/play/bridge").json()["tamamlandi"]
+    if hedef in ("isinma", "uzman_istasyonu"):
+        assert not state.OTURUMLAR[r["oturum"]]["bitti"]

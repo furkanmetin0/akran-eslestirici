@@ -2368,6 +2368,386 @@ thead th {
   background: #fff;
 }
 
+
+/* ---------- Adım şeridi düğmeleri ve adım rehberi ---------- */
+
+button.demo-adimlari__adim {
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  min-height: 40px;
+}
+
+button.demo-adimlari__adim:hover {
+  background: #eef4ff;
+}
+
+button.demo-adimlari__adim--aktif:hover {
+  background: #fbd25e;
+}
+
+.demo-adimlari__adim--secili {
+  box-shadow: inset 0 0 0 2px var(--murekkep);
+}
+
+.adim-seridi__ipucu {
+  color: var(--murekkep-2);
+  font-size: 0.88rem;
+}
+
+.adim-rehberi {
+  background: #fff;
+  border-radius: 26px;
+  padding: 20px 24px;
+  margin-bottom: 22px;
+  box-shadow: var(--golge);
+  border-top: 6px solid var(--hardal);
+}
+
+.adim-rehberi__ust {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.adim-rehberi__no {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: var(--hardal);
+  font-family: var(--baslik);
+  font-weight: 800;
+  font-size: 1.7rem;
+  padding-top: 3px;
+}
+
+.adim-rehberi__baslik {
+  flex: 1;
+}
+
+.adim-rehberi__baslik h2 {
+  margin: 0;
+  font-size: 1.55rem;
+}
+
+.adim-rehberi__baslik p {
+  margin: 2px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  align-items: center;
+}
+
+.adim-rehberi__sure {
+  font-size: 0.9rem;
+  color: var(--murekkep-2);
+}
+
+.durum-rozeti {
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #eef2fa;
+}
+
+.durum-rozeti--tamam {
+  background: var(--petrol-acik);
+  color: #1d6b47;
+}
+
+.durum-rozeti--aktif {
+  background: var(--hardal);
+}
+
+.durum-rozeti--atlandi {
+  color: var(--murekkep-2);
+}
+
+.adim-rehberi__amac {
+  font-size: 1.08rem;
+  margin: 14px 0 16px;
+  max-width: 78ch;
+}
+
+.adim-rehberi h3 {
+  font-size: 1.1rem;
+  margin-bottom: 8px;
+}
+
+.adim-rehberi__izgara,
+.canli-izgara {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.rol-listesi,
+.kural-listesi {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.rol-listesi li {
+  display: grid;
+  gap: 1px;
+  background: #f5f8fe;
+  border-radius: 12px;
+  padding: 8px 12px;
+}
+
+.rol-listesi span {
+  font-size: 0.92rem;
+}
+
+.kural-listesi li {
+  position: relative;
+  padding-left: 26px;
+  font-size: 0.95rem;
+}
+
+.kural-listesi li::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 0.45em;
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  background: var(--gok);
+  transform: rotate(45deg) scale(0.75);
+}
+
+.adim-rehberi__canli {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 2px dashed #e2e9f7;
+}
+
+.adim-rehberi__durum-metni {
+  color: var(--murekkep-2);
+}
+
+.canli-kart {
+  background: #f5f8fe;
+  border-radius: 16px;
+  padding: 12px 16px;
+}
+
+.canli-kart--vurgu {
+  background: var(--hardal-acik);
+  margin-top: 16px;
+}
+
+.canli-kart h4 {
+  margin-bottom: 6px;
+}
+
+.canli-kart__buyuk {
+  font-family: var(--baslik);
+  font-weight: 800;
+  font-size: 1.15rem;
+  margin-bottom: 8px;
+}
+
+.tanim-listesi {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 12px;
+  margin: 0 0 8px;
+  font-size: 0.93rem;
+}
+
+.tanim-listesi dt {
+  color: var(--murekkep-2);
+}
+
+.tanim-listesi dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.kucuk-liste {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 0.92rem;
+}
+
+.kucuk-liste li {
+  margin-bottom: 3px;
+}
+
+.geri-alindi {
+  color: var(--murekkep-2);
+  text-decoration: line-through;
+}
+
+.ilerleme {
+  height: 10px;
+  border-radius: 999px;
+  background: #dfe7f6;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+.ilerleme--kalin {
+  height: 16px;
+}
+
+.ilerleme__dolu {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--hardal), #f2a81d);
+  transition: width 0.4s ease;
+}
+
+.kosul-listesi {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 8px;
+  display: grid;
+  gap: 6px;
+}
+
+.kosul {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.93rem;
+}
+
+.kosul__isaret {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #dfe7f6;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.kosul--tamam .kosul__isaret {
+  background: var(--petrol);
+  color: #fff;
+}
+
+.kosul__ad {
+  flex: 1;
+}
+
+.kosul__deger {
+  font-weight: 700;
+}
+
+.anlatim-yonu {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 6px 0 10px;
+}
+
+.anlatim-yonu > div {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  background: #fff;
+  border-radius: 14px;
+  padding: 8px 14px;
+}
+
+.anlatim-yonu strong {
+  font-size: 1.1rem;
+}
+
+.anlatim-yonu span {
+  font-size: 0.88rem;
+}
+
+.anlatim-yonu__ok {
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+
+.cubuk-listesi {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.cubuk-listesi li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 24px;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9rem;
+}
+
+.cubuk-listesi__cubuk {
+  height: 12px;
+  background: #dfe7f6;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.cubuk-listesi__cubuk span {
+  display: block;
+  height: 100%;
+  background: var(--gok);
+  border-radius: inherit;
+}
+
+.cubuk-listesi__sayi {
+  font-weight: 800;
+  text-align: right;
+}
+
+.adim-rehberi__not {
+  margin: 16px 0 0;
+  background: var(--lila-acik);
+  border-radius: 14px;
+  padding: 10px 14px;
+  font-size: 0.95rem;
+}
+
+.adim-rehberi__alt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 14px;
+}
+
+.adim-rehberi__alt .kucuk-not {
+  margin: 0;
+}
+
+.sade .adim-rehberi {
+  box-shadow: none;
+  border: 2px solid #cfd7e6;
+}
+
+@media (max-width: 900px) {
+  .adim-rehberi {
+    padding: 16px;
+  }
+
+  .adim-rehberi__izgara,
+  .canli-izgara {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Sade görünüm yeni bölümler: gradyan, gölge ve süs yok; renkler düz ve sakin. */
 .sade .etkinlik-karti,
 .sade .resimli-kart,

@@ -238,3 +238,75 @@ export interface OturumOzeti {
   sure_saniye: number;
   mesaj: string;
 }
+
+// ---------- Adım rehberi (/api/play/steps/{adim}) ----------
+
+export interface TercihlerCanli {
+  ogrenciler: {
+    id: string;
+    ad: string;
+    tercih: { sade_mod: boolean; iletisim: string; ilgi_alani: string };
+    etkiler: string[];
+  }[];
+  plan: BugunPlani | null;
+}
+
+export interface IsinmaCanli {
+  tema: string;
+  oyunlar: { id: string; tema: IlgiAlani; ad: string; hedef: string }[];
+  tum_dunyalar: Record<string, number>;
+  oturum: {
+    oyun: string;
+    bitti: boolean;
+    paylasilan_ipucu: number;
+    toplam_ipucu: number;
+    deneme: number;
+    sira: string;
+  } | null;
+}
+
+export interface OgretmenKarariCanli {
+  kosullar: { ad: string; deger: string; tamam: boolean }[];
+  ozet: Omit<KararOzeti, "gecmis">;
+  gecmis: KararKaydi[];
+}
+
+export interface UzmanCanli {
+  odak: {
+    adim: string;
+    adim_adi: string;
+    anlatan: string;
+    anlatan_skor: number;
+    ogrenen: string;
+    ogrenen_skor: number;
+    iki_yonlu: boolean;
+  } | null;
+  oturum: {
+    bitti: boolean;
+    kart_kaynagi: "llm" | "yedek" | null;
+    asamalar: { ad: string; tamam: boolean }[];
+    skor_degisimi?: { ogrenci: string; adim: string; eski: number; yeni: number };
+  } | null;
+}
+
+interface RehberOrtak {
+  no: number;
+  ad: string;
+  sure: string;
+  amac: string;
+  roller: { kim: string; ne: string }[];
+  kurallar: string[];
+  ogretmene_not: string;
+  durum: AdimDurumu;
+  durum_aciklamasi: string;
+  es: string | null;
+}
+
+export type AdimRehberi = RehberOrtak &
+  (
+    | { id: "tercihler"; canli: TercihlerCanli }
+    | { id: "isinma"; canli: IsinmaCanli }
+    | { id: "ogretmen_karari"; canli: OgretmenKarariCanli }
+    | { id: "uzman_istasyonu"; canli: UzmanCanli }
+    | { id: "sinif_koprusu"; canli: KopruDurumu }
+  );

@@ -15,7 +15,6 @@ export function OgrenciEkrani({
   ogrenciId,
   cift,
   oturumId,
-  tur,
   adlar,
   adimAdlari,
   onBasla,
@@ -23,17 +22,15 @@ export function OgrenciEkrani({
   ogrenciId: string;
   cift: Cift | null;
   oturumId: string | null;
-  tur: number;
   adlar: Record<string, string>;
   adimAdlari: Record<string, string>;
   onBasla: () => Promise<void>;
 }) {
-  const [evre, setEvre] = useState<Evre>("tercih");
+  // Demo kısayoluyla açık bir oturuma gelindiyse ekran doğrudan oturumla açılır.
+  const [evre, setEvre] = useState<Evre>(oturumId ? "oturum" : "tercih");
   const [bekliyor, setBekliyor] = useState(false);
   const [uyari, setUyari] = useState<string | null>(null);
 
-  // Yeni tur başlayınca (ör. öğretmen aşama geçişini onayladı) ekran tercihlere döner.
-  useEffect(() => setEvre("tercih"), [tur]);
 
   const ogrenciSorgu = usePolling(useCallback(() => api.ogrenci(ogrenciId), [ogrenciId]), 2000, ogrenciId);
   const ogrenci = ogrenciSorgu.veri;
