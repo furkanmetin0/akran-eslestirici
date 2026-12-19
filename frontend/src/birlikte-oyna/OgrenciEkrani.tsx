@@ -6,6 +6,8 @@ import { usePolling } from "../usePolling";
 import { UzmanIstasyonu } from "./UzmanIstasyonu";
 import { TercihlerAdimi } from "./TercihlerAdimi";
 import { BugunPlani } from "./BugunPlani";
+import { HazirimDugmesi, sonrakiAsamaMetni } from "./HazirimDugmesi";
+import { KesifEkrani } from "./KesifEkrani";
 import { IsinmaOyunu } from "./IsinmaOyunu";
 
 type Evre = "tercih" | "plan" | "oturum";
@@ -106,6 +108,18 @@ export function OgrenciEkrani({
   const molada = oturum?.mola === ogrenciId;
   const esMolada = oturum?.mola && oturum.mola !== ogrenciId;
   const asama = ogrenci.kademeli_program.aktif ? ogrenci.kademeli_program.asama : null;
+  const iletisim = ogrenci.tercih_profili.iletisim;
+  const ayrildi = !!oturum?.ayrilan;
+  // Kademeli programda (aşama 0-2) öğrenci bir sonraki aşamaya hazır olduğunu kendisi söyler.
+  const hazirimDugmesi =
+    asama !== null && asama < 3 ? (
+      <HazirimDugmesi
+        ogrenciId={ogrenciId}
+        hazirim={!!ogrenci.katilim.hazirim}
+        sonrakiAsama={sonrakiAsamaMetni(asama)}
+        onDegisti={ogrenciSorgu.yenile}
+      />
+    ) : null;
 
   return (
     <article className={`ogrenci-paneli${sade ? " ogrenci-paneli--sade" : ""}`} aria-label={`${ogrenci.ad} ekranı`}>
@@ -119,9 +133,9 @@ export function OgrenciEkrani({
             {asama !== null ? `Kademeli köprü, aşama ${asama}` : "Sınıf oturumu"}
           </p>
         </div>
-        {evre === "oturum" && oturum && !oturum.bitti && (
-          <button type="button" className="dugme dugme--mola" onClick={() => hamle(molada ? "devam" : "mola")}>
-            {molada ? "Devam et" : "Mola ver"}
+        {evre === "oturum" && oturum && !oturum.bitti && !molada && (
+          <button type="button" className="dugme dugme--mola" onClick={() => hamle("mola")}>
+            Mola ver
           </button>
         )}
       </header>
@@ -132,9 +146,14 @@ export function OgrenciEkrani({
         </p>
       )}
 
-      {evre === "tercih" && <TercihlerAdimi ogrenci={ogrenci} onDegistir={tercihDegistir} onDevam={() => setEvre("plan")} />}
+      {evre === "tercih" && (
+        <TercihlerAdimi ogrenci={ogrenci} onDegistir={tercihDegistir} onDevam={() => setEvre("plan")} ek={hazirimDugmesi} />
+      )}
+
+      {evre === "plan" && asama === 0 && <KesifEkrani ogrenciId={ogrenciId} onDegisti={ogrenciSorgu.yenile} />}
 
       {evre === "plan" &&
+        asama !== 0 &&
         (cift && es ? (
           <BugunPlani
             ben={ogrenciId}
@@ -160,6 +179,26 @@ export function OgrenciEkrani({
         <section className="mola-karti" aria-live="polite">
           <h3>Mola</h3>
           <p>İstediğin kadar dinlen. Hazır olduğunda "Devam et" düğmesine bas; kaldığın yerden devam edersiniz.</p>
+          <p>Bugünlük yeterli geldiyse oturumu bitirebilirsin. Açıklama yapman gerekmez, bir sonraki sefere kaldığın yerden başlarsın.</p>
+          <div className="dugme-sirasi">
+            <button type="button" className="dugme dugme--ana" onClick={() => hamle("devam")}>
+              Devam et
+            </button>
+            <button type="button" className="dugme dugme--sessiz" onClick={() => hamle("ayril")}>
+              Bugünlük bitir
+            </button>
+          </div>
+        </section>
+      )}
+
+      {evre === "oturum" && oturum && ayrildi && (
+        <section className="mola-karti" aria-live="polite">
+          <h3>Bugünlük bu kadar</h3>
+          <p>
+            {oturum.ayrilan === ogrenciId
+              ? "Oturumu bugünlük bitirdin. Teşekkürler; istediğin zaman yeniden başlayabilirsin."
+              : "Arkadaşın bugünlük oturumu bitirdi. Birlikte çalıştığın için teşekkürler."}
+          </p>
         </section>
       )}
 
@@ -169,18 +208,26 @@ export function OgrenciEkrani({
         </p>
       )}
 
-      {evre === "oturum" && oturum && !molada && oturum.tip === "isinma" && (
-        <IsinmaOyunu oturum={oturum} ben={ogrenciId} adlar={adlar} onHamle={hamle} />
+      {evre === "oturum" && oturum && !molada && !ayrildi && oturum.tip === "isinma" && (
+        <IsinmaOyunu
+          oturum={oturum}
+          ben={ogrenciId}
+          adlar={adlar}
+          iletisim={iletisim}
+          onHamle={hamle}
+          basariEki={hazirimDugmesi}
+        />
       )}
 
-      {evre === "oturum" && oturum && !molada && oturum.tip === "uzman_istasyonu" && (
+      {evre === "oturum" && oturum && !molada && !ayrildi && oturum.tip === "uzman_istasyonu" && (
         <UzmanIstasyonu
           oturum={oturum}
           ben={ogrenciId}
           adlar={adlar}
           adimAdlari={adimAdlari}
-          yazili={ogrenci.tercih_profili.iletisim === "yazili"}
+          iletisim={iletisim}
           onHamle={hamle}
+          onYenile={oturumSorgu.yenile}
         />
       )}
     </article>

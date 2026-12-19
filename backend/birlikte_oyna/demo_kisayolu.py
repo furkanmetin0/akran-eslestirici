@@ -7,10 +7,9 @@ de (köprü taşı, karar kaydı, skor değişimi) tutarlı olur.
 Yalnızca sunum ve prova içindir; sınıfta kullanılmaz.
 """
 
-import engine
 import state
 
-from . import ogretmen_karari
+from . import eslesme, ogretmen_karari, tercihler
 from . import oturum as oturum_modulu
 from .ortak import HamleHatasi
 
@@ -23,11 +22,10 @@ HEDEFLER = ("tercihler", "isinma", "ogretmen_karari", "uzman_istasyonu", "sinif_
 
 
 def _es(ogrenci_id):
-    ciftler = engine.tum_ciftler(list(state.SINIF.values()), state.ADIM_ADLARI, ogrenci_id)
-    if not ciftler:
+    es = eslesme.en_iyi_es(ogrenci_id)
+    if not es:
         raise HamleHatasi("Bu öğrenci için eşleşme yok")
-    c = ciftler[0]
-    return c["ogrenci_b"] if c["ogrenci_a"] == ogrenci_id else c["ogrenci_a"]
+    return es
 
 
 def _isinmayi_oyna(a, b):
@@ -38,6 +36,7 @@ def _isinmayi_oyna(a, b):
     oturum_modulu.hamle(o, ilk, "ipucu_paylas", o["ipuclari"][ilk][0]["id"])
     oturum_modulu.hamle(o, ikinci, "ipucu_paylas", o["ipuclari"][ikinci][0]["id"])
     oturum_modulu.hamle(o, ilk, "anlama_kontrolu", o["oyun"]["dogru"])
+    tercihler.hazirim_ayarla(a, True)  # öğrenci başarı kartındaki "Hazırım" düğmesine basar
     return o
 
 

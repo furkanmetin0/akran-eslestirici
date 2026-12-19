@@ -7,9 +7,9 @@ belirsizlik azalır, sürpriz olmaz.
 Tercihler tanı ya da etiket değildir; her öğrenci istediği an değiştirebilir.
 """
 
-import engine
 import state
 
+from . import eslesme
 from .ortak import HamleHatasi
 
 ALAN_ADLARI = {
@@ -37,8 +37,22 @@ TEMA_ADLARI = {
 ILETISIM_ETKISI = {
     "yazili": "Açıklamanı yazarak yaparsın; konuşman gerekmez.",
     "hazir_cumle": "Hazır cümle düğmeleriyle konuşursun; istersen kendin de yazabilirsin.",
-    "emoji": "Kısa cevapları emojiyle verebilirsin; açıklama kısmında yazı kutusu yine açık olur.",
-    "sozlu": "Arkadaşınla konuşarak anlatırsın; ekranda yazılı destek yine durur.",
+    "emoji": (
+        "Kısa cevaplar için emoji düğmeleri çıkar (👍 Anladım gibi); "
+        "açıklama için yazı kutusu yine açık."
+    ),
+    "sozlu": 'Arkadaşına konuşarak anlatırsın; anlatınca "Sözlü anlattım" düğmesine basarsın.',
+}
+
+# Oturumdan önce herkese aynı kart (yalnızca bir öğrenciye değil): akranlar hazırlıksız kalmasın.
+AKRAN_HAZIRLIK = {
+    "baslik": "İyi anlatıcı, iyi dinleyici",
+    "maddeler": [
+        "Kısa ve net cümleler kur.",
+        "Sıranı bekle; ekranda sıranın kimde olduğu yazar.",
+        'Mecaz ve şaka yerine açık söyle: "Pay üstteki sayıdır."',
+        "Arkadaşın mola verirse bekle; dönünce kaldığınız yerden devam edersiniz.",
+    ],
 }
 
 
@@ -107,7 +121,7 @@ def hazirim_ayarla(ogrenci_id, hazirim):
 
 def _cift(ogrenci_id, es_id=None):
     """Öğrencinin en iyi çifti; es_id verilirse o arkadaşla olan çift."""
-    ciftler = engine.tum_ciftler(list(state.SINIF.values()), state.ADIM_ADLARI, ogrenci_id)
+    ciftler = eslesme.ciftler(ogrenci_id)
     if es_id:
         ciftler = [c for c in ciftler if es_id in (c["ogrenci_a"], c["ogrenci_b"])]
     return ciftler[0] if ciftler else None
@@ -120,6 +134,17 @@ def bugun_plani(ogrenci_id, es_id=None):
     Eşleşme yoksa plan boş döner ve öğretmene yönlendirir.
     """
     ben = state.SINIF[ogrenci_id]
+    kp = ben["kademeli_program"]
+    if kp.get("aktif") and kp["asama"] == 0:
+        return {
+            "ogrenci": ogrenci_id,
+            "var": False,
+            "kesif": True,
+            "mesaj": (
+                "Bugün önce yol haritanı ve oturumun nasıl geçtiğini tanıyacaksın. "
+                "Arkadaşınla oyun sonra."
+            ),
+        }
     cift = _cift(ogrenci_id, es_id)
     if not cift:
         return {
@@ -136,6 +161,7 @@ def bugun_plani(ogrenci_id, es_id=None):
     yazili = ben["tercih_profili"]["iletisim"] == "yazili"
     odak = cift["odak"]
     tip = cift["oturum_tipi"]
+    rol_daveti = None
 
     if tip == "isinma":
         baslik = "Isınma oyunu"
@@ -153,6 +179,31 @@ def bugun_plani(ogrenci_id, es_id=None):
         sure = 5
         adim_adi = state.ADIM_ADLARI[odak["adim"]]
         anlatan_ben = odak["anlatan"] == ogrenci_id
+        # Anlatıcılık bir davettir: iki yönlü eşleşmede öğrenci "önce dinlemek istiyorum" diyebilir.
+        if ogrenci_id in state.DINLEMEK_ISTEYEN:
+            rol_daveti = {
+                "durum": "dinleyecek",
+                "metin": (
+                    f"Bu tur önce dinleyeceksin; {es_ad} anlatacak. "
+                    "İstersen anlatıcı olmaya dönebilirsin."
+                ),
+            }
+        elif anlatan_ben and cift["karsilikli"]:
+            rol_daveti = {
+                "durum": "davet",
+                "metin": (
+                    "Anlatıcı olman bir davet. İstersen bu tur önce dinleyebilirsin; "
+                    f"o zaman {es_ad} anlatır."
+                ),
+            }
+        elif anlatan_ben:
+            rol_daveti = {
+                "durum": "hazirlik",
+                "metin": (
+                    "Hazırlanmak için zamanın var. "
+                    "Ekrandaki kart sırayla ne söyleyeceğini gösterir."
+                ),
+            }
         adimlar = [
             f"{es_ad} ile birlikte çalışacaksın.",
             f'Sen "{adim_adi}" adımını anlatacaksın{", yazarak" if yazili else ""}.'
@@ -176,4 +227,15 @@ def bugun_plani(ogrenci_id, es_id=None):
         "odak": odak,
         "neden": cift["neden"],
         "guvence": 'İstediğin an "Mola ver" düğmesine basabilirsin. Açıklama yapman gerekmez.',
+        "akran_hazirlik": AKRAN_HAZIRLIK,
+        "rol_daveti": rol_daveti,
     }
+
+
+def dinleme_tercihi(ogrenci_id, dinlemek):
+    """ "Önce dinlemek istiyorum" ya da geri al. Oturum açılmadan önce geçerlidir."""
+    if dinlemek:
+        state.DINLEMEK_ISTEYEN.add(ogrenci_id)
+    else:
+        state.DINLEMEK_ISTEYEN.discard(ogrenci_id)
+    return {"ogrenci": ogrenci_id, "dinlemek": ogrenci_id in state.DINLEMEK_ISTEYEN}

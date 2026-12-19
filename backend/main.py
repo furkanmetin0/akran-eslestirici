@@ -8,9 +8,10 @@ import engine
 import ogretmen
 import oturum
 import state
-from birlikte_oyna import tercihler
+from birlikte_oyna import eslesme, tercihler
 from birlikte_oyna.router import router as birlikte_oyna_router
 from models import DiagnoseIn, HamleIn, HazirimIn, KararIn, KartIn, MatchIn, OturumIn, TercihProfili
+from ogretmen_paneli.router import router as ogretmen_paneli_router
 
 app = FastAPI(title="KöprüAçık Backend")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
@@ -97,14 +98,13 @@ def diagnose(body: DiagnoseIn):
 def match(body: MatchIn | None = None):
     """ogrenci_id yoksa sınıfı bire bir eşleştirir; varsa o öğrencinin olası çiftlerini sıralar."""
     body = body or MatchIn()
-    ogrenciler = list(state.SINIF.values())
     if body.ogrenci_id:
         _ogrenci(body.ogrenci_id)
         return {
-            "ciftler": engine.tum_ciftler(ogrenciler, state.ADIM_ADLARI, body.ogrenci_id),
+            "ciftler": eslesme.ciftler(body.ogrenci_id),
             "eslesmeyen": [],
         }
-    return engine.sinif_eslestir(ogrenciler, state.ADIM_ADLARI)
+    return eslesme.sinif()
 
 
 @api.put("/students/{ogrenci_id}/ready")
@@ -163,7 +163,7 @@ def kopru_karti(body: KartIn):
     """
     A, B = _ogrenci(body.ogrenci_a), _ogrenci(body.ogrenci_b)
     _, a_og, b_og = engine.cift_skoru(A, B)
-    odak = engine._odak(A, B, a_og, b_og)
+    odak = eslesme.odak(A["id"], B["id"])
     if not odak:
         raise HTTPException(409, "Bu ikili için öğretilecek adım yok")
     anl = state.SINIF[odak["anlatan"]]
@@ -206,3 +206,4 @@ def reset():
 
 app.include_router(api)
 app.include_router(birlikte_oyna_router)
+app.include_router(ogretmen_paneli_router)

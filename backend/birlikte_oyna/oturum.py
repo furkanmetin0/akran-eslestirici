@@ -14,7 +14,7 @@ import copy
 import engine
 import state
 
-from . import isinma, sinif_koprusu, uzman_istasyonu
+from . import eslesme, isinma, sinif_koprusu, tesekkur, uzman_istasyonu
 from .ortak import HamleHatasi
 
 # Sıra kuralı dışında kalan hamleler: cevaplar ikisinden biri tarafından verilebilir.
@@ -23,6 +23,7 @@ SIRADAN_BAGIMSIZ = ("anlama_kontrolu", "ortak_gorev")
 MODULLER = {"isinma": isinma, "uzman_istasyonu": uzman_istasyonu}
 
 ES_MOLA_KARTI = "Arkadaşın kısa bir mola verdi. Hazır olunca devam edeceksiniz."
+ES_AYRILMA_KARTI = "Arkadaşın bugünlük oturumu bitirdi. Birlikte çalıştığın için teşekkürler."
 
 
 def olustur(a_id, b_id, tip=None):
@@ -30,8 +31,7 @@ def olustur(a_id, b_id, tip=None):
     A, B = state.SINIF[a_id], state.SINIF[b_id]
     if not engine.izinli(A, B):
         raise HamleHatasi("Kademeli programdaki öğrenci yalnızca tanıdık akranıyla eşleşebilir")
-    _, a_og, b_og = engine.cift_skoru(A, B)
-    odak = engine._odak(A, B, a_og, b_og)
+    odak = eslesme.odak(a_id, b_id)
     tip = tip or engine._oturum_tipi(A, B)
 
     # Kademeli öğrenci varsa ilk sıra ve tema onundur: öngörülebilirlik.
@@ -60,6 +60,8 @@ def olustur(a_id, b_id, tip=None):
         "kart_kaynagi": None,
         "baslangic": state.simdi(),
         "bitis": None,
+        "ayrilan": None,
+        "tesekkurler": [],
     }
     if tip == "isinma":
         isinma.kur(o, tema)
@@ -75,6 +77,8 @@ def gorunum(o):
     isinma.gizle(g)
     uzman_istasyonu.gizle(g, o["ipucu_acildi"])
     g["sinif_koprusu"] = sinif_koprusu.kisa()
+    if o["tip"] == "uzman_istasyonu":
+        g["tesekkur_secenekleri"] = tesekkur.SECENEKLER
     return g
 
 
@@ -87,12 +91,49 @@ def ogrenci_gorunumu(o, ogrenci=None):
     return g
 
 
+def _gecmise_yaz(o, basarili):
+    """Biten oturumu geçmişe ekler: öğrenci kartı, dönüşüm ve öneri kuralları bunu okur."""
+    state.GECMIS.append(
+        {
+            "id": o["id"],
+            "ogrenciler": list(o["ogrenciler"]),
+            "tip": o["tip"],
+            "adim": o["odak"]["adim"] if o.get("odak") and o["tip"] == "uzman_istasyonu" else None,
+            "anlatan": o["odak"]["anlatan"]
+            if o.get("odak") and o["tip"] == "uzman_istasyonu"
+            else None,
+            "basarili": basarili,
+            "molalar": {
+                i: sum(1 for m in o["molalar"] if m["ogrenci"] == i)
+                for i in o["ogrenciler"]
+                if any(m["ogrenci"] == i for m in o["molalar"])
+            },
+            "ayrilan": o["ayrilan"],
+            "tarih": o["bitis"],
+            "not": o["oyun"]["ad"] if o.get("oyun") else None,
+        }
+    )
+
+
 def _bitir(o):
     o["bitti"] = True
     o["bitis"] = state.simdi()
     for i in o["ogrenciler"]:
         state.SINIF[i]["katilim"]["tamamlanan_oturum"] += 1
     MODULLER[o["tip"]].bitir(o)
+    _gecmise_yaz(o, basarili=True)
+    state.DINLEMEK_ISTEYEN.difference_update(o["ogrenciler"])  # rol tercihi yalnızca o tur içindi
+
+
+def _ayril(o, ogrenci):
+    """Öngörülebilir çıkış: öğrenci açıklama yapmadan oturumu bugünlük bitirir. Ceza yoktur."""
+    o["bitti"] = True
+    o["bitis"] = state.simdi()
+    o["mola"] = None
+    o["ayrilan"] = ogrenci
+    state.SINIF[ogrenci]["katilim"]["erken_ayrilma"] += 1
+    _gecmise_yaz(o, basarili=False)
+    state.DINLEMEK_ISTEYEN.difference_update(o["ogrenciler"])
 
 
 def hamle(o, ogrenci, tur, deger=None):
@@ -108,6 +149,11 @@ def hamle(o, ogrenci, tur, deger=None):
     if tur == "devam":
         o["mola"] = None
         return {}
+    if tur == "ayril":
+        if o["bitti"]:
+            raise HamleHatasi("Oturum zaten bitti")
+        _ayril(o, ogrenci)
+        return {"es_karti": ES_AYRILMA_KARTI}
 
     if o["bitti"]:
         raise HamleHatasi("Oturum bitti")

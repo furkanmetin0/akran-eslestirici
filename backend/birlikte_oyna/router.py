@@ -10,8 +10,19 @@ from pydantic import BaseModel
 import state
 from models import KararIn, TercihProfili
 
-from . import akis, demo_kisayolu, isinma, ogretmen_karari, rehber, sinif_koprusu, tercihler
+from . import (
+    akis,
+    demo_kisayolu,
+    isinma,
+    kesif,
+    ogretmen_karari,
+    rehber,
+    sinif_koprusu,
+    tercihler,
+    tesekkur,
+)
 from .ortak import HamleHatasi
+from .oturum import ogrenci_gorunumu
 
 router = APIRouter(prefix="/api/play", tags=["Birlikte Oyna"])
 
@@ -89,6 +100,45 @@ def bugun_plani(ogrenci_id: str, es: str | None = None):
         return tercihler.bugun_plani(ogrenci_id, es)
     except HamleHatasi as e:
         raise HTTPException(409, str(e)) from e
+
+
+class DinlemeGirdi(BaseModel):
+    dinlemek: bool = True
+
+
+@router.put("/role/{ogrenci_id}", summary='Anlatıcı daveti: "önce dinlemek istiyorum"')
+def rol_tercihi(ogrenci_id: str, body: DinlemeGirdi):
+    _ogrenci(ogrenci_id)
+    return tercihler.dinleme_tercihi(ogrenci_id, body.dinlemek)
+
+
+@router.get("/discovery/{ogrenci_id}", summary="Aşama 0 Keşif: dört karelik hikaye")
+def kesif_hikayesi(ogrenci_id: str):
+    _ogrenci(ogrenci_id)
+    return kesif.hikaye(ogrenci_id)
+
+
+@router.post("/discovery/{ogrenci_id}/complete", summary="Keşfi tamamladım")
+def kesif_tamam(ogrenci_id: str):
+    _ogrenci(ogrenci_id)
+    return kesif.tamamla(ogrenci_id)
+
+
+class TesekkurGirdi(BaseModel):
+    ogrenci: str
+    secenek: str
+
+
+@router.post("/sessions/{oturum_id}/thanks", summary="Teşekkür kartı gönder")
+def tesekkur_gonder(oturum_id: str, body: TesekkurGirdi):
+    if oturum_id not in state.OTURUMLAR:
+        raise HTTPException(404, f"Oturum bulunamadı: {oturum_id}")
+    o = state.OTURUMLAR[oturum_id]
+    try:
+        tesekkur.gonder(o, body.ogrenci, body.secenek)
+    except HamleHatasi as e:
+        raise HTTPException(409, str(e)) from e
+    return ogrenci_gorunumu(o, body.ogrenci)
 
 
 # ---------- 2. Isınma oyunu ----------

@@ -12,6 +12,7 @@ Bu modül:
 
 import ogretmen
 import state
+from ogretmen_paneli import kademeli
 
 from .ortak import HamleHatasi
 
@@ -39,12 +40,16 @@ def karar_ver(oneri_id, karar, gerekce=None):
         return None
 
     etki = None
-    if karar == "uygula" and oneri["tur"] == "asama_gecisi":
+    if karar == "uygula" and oneri["tur"] in ("asama_gecisi", "sik_mola"):
         o = state.SINIF[oneri["ogrenci"]]
         kp = o["kademeli_program"]
-        etki = {"ogrenci": o["id"], "eski_asama": kp["asama"], "yeni_asama": kp["asama"] + 1}
-        kp["asama"] += 1
-        o["katilim"]["hazirim"] = False  # yeni aşamada öğrenci yeniden "hazırım" der
+        yon = 1 if oneri["tur"] == "asama_gecisi" else -1
+        if kp.get("aktif") and 0 <= kp["asama"] + yon <= 3:
+            etki = {"ogrenci": o["id"], "eski_asama": kp["asama"], "yeni_asama": kp["asama"] + yon}
+            # Yeni aşamada öğrenci kendi "hazırım"ını yeniden verir (asama_degistir sıfırlar).
+            kademeli.asama_degistir(
+                o["id"], etki["yeni_asama"], "oneri", gerekce or oneri["dayanak"]
+            )
 
     state.KARARLAR[oneri_id] = karar
     kayit = {
@@ -66,9 +71,16 @@ def geri_al():
     if not kayit:
         raise HamleHatasi("Geri alınacak karar yok")
     if kayit["etki"]:
-        o = state.SINIF[kayit["etki"]["ogrenci"]]
-        o["kademeli_program"]["asama"] = kayit["etki"]["eski_asama"]
-        o["katilim"]["hazirim"] = True
+        e = kayit["etki"]
+        kademeli.asama_degistir(
+            e["ogrenci"], e["eski_asama"], "geri_alma", "Öğretmen kararı geri aldı"
+        )
+        if kayit["oneri"]["tur"] == "asama_gecisi":
+            # Öneri tekrar görünsün: öğrencinin "hazırım"ı ve tamamladığı keşif geri gelir.
+            k = state.SINIF[e["ogrenci"]]["katilim"]
+            k["hazirim"] = True
+            if e["eski_asama"] == 0:
+                k["kesif_tamam"] = True
     state.KARARLAR.pop(kayit["oneri"]["id"], None)
     kayit["geri_alindi"] = True
     return kayit

@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import type { HamleTuru } from "../api";
-import type { Oturum } from "../types";
+import type { Iletisim, Oturum } from "../types";
+import { EmojiDugmeleri } from "./EmojiDugmeleri";
 import { bulunma } from "../ekler";
 
 /** Aşama 1 ısınma oyunu: Yarım harita. İki öğrencide ipuçlarının yarısı var; paylaşınca hedef bulunur. */
@@ -8,12 +9,17 @@ export function IsinmaOyunu({
   oturum,
   ben,
   adlar,
+  iletisim,
   onHamle,
+  basariEki,
 }: {
   oturum: Oturum;
   ben: string;
   adlar: Record<string, string>;
+  iletisim: Iletisim;
   onHamle: (tur: HamleTuru, deger?: string | number) => void;
+  /** Başarı kartının altına eklenecek içerik (kademeli öğrencide "Hazırım" düğmesi). */
+  basariEki?: ReactNode;
 }) {
   const oyun = oturum.oyun!;
   const siraBende = oturum.sira === ben;
@@ -37,6 +43,7 @@ export function IsinmaOyunu({
           </ul>
         )}
         <p>Yol haritanda yeni bir istasyon açıldı.</p>
+        {basariEki}
       </section>
     );
   }
@@ -49,6 +56,8 @@ export function IsinmaOyunu({
       <p className={`sira-gostergesi${siraBende ? " sira-gostergesi--bende" : ""}`} aria-live="polite">
         {siraBende ? "Sıra sende" : `Sıra ${bulunma(esAd)}. Onun ipucunu bekle.`}
       </p>
+
+      <IpucuIlerlemesi paylasilan={oturum.paylasilan.filter((p) => p.tur === "ipucu").length} toplam={(oturum.benim_ipuclarim?.length ?? 2) * 2} />
 
       <div className="oyun__ipuclari">
         <h4>Senin ipuçların</h4>
@@ -82,6 +91,8 @@ export function IsinmaOyunu({
         ))}
       </div>
 
+      {iletisim === "emoji" && <EmojiDugmeleri pasif={!siraBende} onGonder={(m) => onHamle("hazir_cumle", m)} />}
+
       <div className="hazir-cumleler" aria-label="Hazır cümleler">
         {oyun.hazir_cumleler.map((c) => (
           <button key={c} type="button" className="secim" disabled={!siraBende} onClick={() => onHamle("hazir_cumle", c)}>
@@ -114,6 +125,20 @@ export function IsinmaOyunu({
         )}
       </fieldset>
     </section>
+  );
+}
+
+/** Sakin ilerleme çubuğu: kaç ipucu paylaşıldı, ne kadar kaldı. Süre baskısı yok. */
+function IpucuIlerlemesi({ paylasilan, toplam }: { paylasilan: number; toplam: number }) {
+  return (
+    <div className="ipucu-ilerlemesi">
+      <span className="ipucu-ilerlemesi__yazi">
+        {paylasilan} / {toplam} ipucu paylaşıldı
+      </span>
+      <span className="ilerleme" aria-hidden="true">
+        <span className="ilerleme__dolu" style={{ width: `${Math.min(100, (paylasilan / toplam) * 100)}%` }} />
+      </span>
+    </div>
   );
 }
 

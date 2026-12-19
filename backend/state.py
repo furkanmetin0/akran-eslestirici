@@ -27,14 +27,22 @@ KOPRU_HEDEF = 8
 
 # Demo: sınıfın diğer ikilileri bu hafta 7 taş koydu; Deniz ile Ada'nın taşı köprüyü tamamlar.
 # Her taşta anlatan o adımda güçlü (>= 0,75), öğrenen açıklı (< 0,5): sinif.json ile tutarlı.
+# (anlatan, öğrenen, adım, kaç gün önce, mola sayısı)
 _ILK_TASLAR = [
-    ("P2", "P3", "M1", 6),
-    ("P5", "P6", "M3", 6),
-    ("P1", "P4", "M2", 5),
-    ("P3", "P2", "M2", 4),
-    ("P6", "P5", "M1", 3),
-    ("P4", "P6", "M4", 2),
-    ("P3", "P2", "M4", 1),
+    ("P2", "P3", "M1", 6, 1),
+    ("P5", "P6", "M3", 6, 0),
+    ("P1", "P4", "M2", 5, 1),
+    ("P3", "P2", "M2", 4, 0),
+    ("P6", "P5", "M1", 3, 0),
+    ("P4", "P6", "M4", 2, 0),
+    ("P3", "P2", "M4", 1, 0),
+]
+_GECMIS_ILK = load_json("gecmis_oturumlar.json")
+
+# Deniz'in kademeli programa alınışı ve Aşama 1'e geçişi (demo geçmişi).
+_ILK_ASAMA_GECMISI = [
+    ("P7", None, 0, 12, "ogretmen", "Kademeli programa alındı"),
+    ("P7", 0, 1, 8, "oneri", "Keşif ekranını tamamladı; öğrenci hazırım dedi"),
 ]
 
 SINIF: dict = {}
@@ -44,25 +52,62 @@ KARARLAR: dict = {}  # öneri id -> "uygula" | "yok_say" (karar verilmiş öneri
 KARAR_GECMISI: list = []  # öğretmenin her kararı, sırayla
 TERCIH_GECMISI: list = []  # öğrencilerin tercih değişiklikleri
 OYNANAN_OYUNLAR: dict = {}  # "P1-P7" -> o ikilinin oynadığı ısınma oyunlarının id'leri
+GECMIS: list = []  # biten her oturum (demo geçmişi + bu çalıştırmadakiler), tarih sırasıyla
+ASAMA_GECMISI: list = []  # kademeli programdaki her aşama değişikliği
+DINLEMEK_ISTEYEN: set = (
+    set()
+)  # anlatıcı davetini bu tur için "önce dinlemek istiyorum" diye geri çevirenler
 
 
 def simdi():
     return datetime.now().isoformat(timespec="seconds")
 
 
-def _ilk_kopru():
+def _gun_once(gun):
     bugun = datetime.now().replace(hour=10, minute=0, second=0, microsecond=0)
+    return (bugun - timedelta(days=gun)).isoformat(timespec="seconds")
+
+
+def _ilk_kopru():
     taslar = [
-        {
-            "no": i + 1,
-            "anlatan": anl,
-            "ogrenen": ogr,
-            "adim": adim,
-            "tarih": (bugun - timedelta(days=gun)).isoformat(timespec="seconds"),
-        }
-        for i, (anl, ogr, adim, gun) in enumerate(_ILK_TASLAR)
+        {"no": i + 1, "anlatan": anl, "ogrenen": ogr, "adim": adim, "tarih": _gun_once(gun)}
+        for i, (anl, ogr, adim, gun, _) in enumerate(_ILK_TASLAR)
     ]
     return {"tas": len(taslar), "hedef": KOPRU_HEDEF, "taslar": taslar}
+
+
+def _ilk_gecmis():
+    """Köprü taşlarını getiren uzman istasyonları + gecmis_oturumlar.json, tarih sırasıyla."""
+    kayitlar = [
+        {
+            "ogrenciler": [anl, ogr],
+            "tip": "uzman_istasyonu",
+            "adim": adim,
+            "anlatan": anl,
+            "basarili": True,
+            "molalar": {ogr: mola} if mola else {},  # öğrenci id -> o oturumda verdiği mola
+            "ayrilan": None,
+            "tarih": _gun_once(gun),
+            "not": None,
+        }
+        for anl, ogr, adim, gun, mola in _ILK_TASLAR
+    ]
+    for g in _GECMIS_ILK:
+        k = {
+            x: g[x] for x in ("ogrenciler", "tip", "adim", "basarili", "molalar", "ayrilan", "not")
+        }
+        k["anlatan"] = g["ogrenciler"][0] if g["tip"] == "uzman_istasyonu" else None
+        k["tarih"] = _gun_once(g["gun_once"])
+        kayitlar.append(k)
+    kayitlar.sort(key=lambda k: k["tarih"])
+    for i, k in enumerate(kayitlar):
+        k["id"] = f"g{i + 1}"
+    return kayitlar
+
+
+def gecmis_ciftleri():
+    """Biten oturumların ikilileri, eskiden yeniye: eşleştirmedeki dönüşüm bunu kullanır."""
+    return [tuple(k["ogrenciler"]) for k in GECMIS]
 
 
 def reset():
@@ -75,6 +120,14 @@ def reset():
     KARAR_GECMISI.clear()
     TERCIH_GECMISI.clear()
     OYNANAN_OYUNLAR.clear()
+    GECMIS.clear()
+    GECMIS.extend(_ilk_gecmis())
+    ASAMA_GECMISI.clear()
+    ASAMA_GECMISI.extend(
+        {"ogrenci": o, "eski": e, "yeni": y, "zaman": _gun_once(g), "kaynak": k, "gerekce": n}
+        for o, e, y, g, k, n in _ILK_ASAMA_GECMISI
+    )
+    DINLEMEK_ISTEYEN.clear()
 
 
 reset()

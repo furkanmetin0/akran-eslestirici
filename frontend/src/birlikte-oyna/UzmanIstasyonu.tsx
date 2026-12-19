@@ -1,6 +1,8 @@
 import { useState } from "react";
 import type { HamleTuru } from "../api";
-import type { Oturum } from "../types";
+import type { Iletisim, Oturum } from "../types";
+import { EmojiDugmeleri } from "./EmojiDugmeleri";
+import { TesekkurKarti } from "./TesekkurKarti";
 import { skorYaz } from "../components/Visuals";
 import { bulunma, tamlayan } from "../ekler";
 import { sureYaz } from "./IsinmaOyunu";
@@ -11,16 +13,20 @@ export function UzmanIstasyonu({
   ben,
   adlar,
   adimAdlari,
-  yazili,
+  iletisim,
   onHamle,
+  onYenile,
 }: {
   oturum: Oturum;
   ben: string;
   adlar: Record<string, string>;
   adimAdlari: Record<string, string>;
-  yazili: boolean;
+  iletisim: Iletisim;
   onHamle: (tur: HamleTuru, deger?: string | number) => void;
+  onYenile: () => void;
 }) {
+  const yazili = iletisim === "yazili";
+  const sozlu = iletisim === "sozlu";
   const kart = oturum.kart!;
   const odak = oturum.odak!;
   const anlatanBen = odak.anlatan === ben;
@@ -48,6 +54,7 @@ export function UzmanIstasyonu({
             {adlar[d.ogrenci]}, {adimAd}: {skorYaz(d.eski)} → {skorYaz(d.yeni)}
           </p>
         )}
+        <TesekkurKarti oturum={oturum} ben={ben} esAd={anlatanBen ? ogrenenAd : anlatanAd} onGonderildi={onYenile} />
         {oturum.ozet && (
           <ul className="ozet-listesi">
             <li>
@@ -107,8 +114,24 @@ export function UzmanIstasyonu({
             if (taslak.trim()) onHamle("aciklama", taslak.trim());
           }}
         >
+          {sozlu && (
+            <div className="sozlu-anlatim">
+              <p>
+                Kartı izleyerek {ogrenenAd} adlı arkadaşına konuşarak anlat. Bitirince aşağıdaki düğmeye bas; istersen
+                kısa bir not da yazabilirsin.
+              </p>
+              <button
+                type="button"
+                className="dugme dugme--ana"
+                disabled={!siraBende}
+                onClick={() => onHamle("aciklama", "(Sözlü olarak anlattı.)" + (taslak.trim() ? ` Not: ${taslak.trim()}` : ""))}
+              >
+                Sözlü anlattım
+              </button>
+            </div>
+          )}
           <label htmlFor={`aciklama-${ben}`}>
-            {yazili ? "Açıklamanı kendi cümlelerinle yaz" : "Söylediğini kısaca buraya da yaz"}
+            {yazili ? "Açıklamanı kendi cümlelerinle yaz" : sozlu ? "Kısa not (isteğe bağlı)" : "Söylediğini kısaca buraya da yaz"}
           </label>
           <textarea
             id={`aciklama-${ben}`}
@@ -117,9 +140,11 @@ export function UzmanIstasyonu({
             onChange={(e) => setTaslak(e.target.value)}
             placeholder="Örneğin: Payları aynıysa, paydası küçük olan kesir daha büyüktür."
           />
-          <button type="submit" className="dugme dugme--ana" disabled={!taslak.trim() || !siraBende}>
-            Açıklamayı gönder
-          </button>
+          {!sozlu && (
+            <button type="submit" className="dugme dugme--ana" disabled={!taslak.trim() || !siraBende}>
+              Açıklamayı gönder
+            </button>
+          )}
         </form>
       )}
 
@@ -139,6 +164,10 @@ export function UzmanIstasyonu({
             </p>
           ))}
         </div>
+      )}
+
+      {oturum.aciklama && iletisim === "emoji" && (
+        <EmojiDugmeleri pasif={!siraBende} onGonder={(m) => onHamle("hazir_cumle", m)} />
       )}
 
       {oturum.aciklama && (

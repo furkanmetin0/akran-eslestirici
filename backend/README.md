@@ -25,6 +25,21 @@ uvicorn main:app --reload       # http://127.0.0.1:8000/docs
 | `ogretmen.py` | Isı haritası, kural tabanlı öneriler (kararlar `birlikte_oyna/ogretmen_karari.py` dosyasında) |
 | `state.py`, `models.py`, `main.py` | Bellekteki durum, giriş modelleri, API uçları |
 
+## Öğretmen paneli paketi (`ogretmen_paneli/`)
+| Dosya | Ne yapar |
+|---|---|
+| `ogrenci_karti.py` | Öğrenci kartı: adım skorları ve değişimi, katılım (mola, erken ayrılma, anlatıcılık), aşama çizelgesi ve geçmişi, tanıdık akran grubu, ikili geçmişi |
+| `kademeli.py` | Kademeli programa alma ve çıkarma, tanıdık akran grubu (1-3 kişi), aşamayı ileri ya da geri alma; her değişiklik gerekçesiyle kayda geçer |
+| `router.py` | `GET /api/teacher/students/{id}`, `PUT .../program`, `PUT .../familiar`, `POST .../stage` |
+
+Kademeli köprüyle ilgili diğer kurallar:
+- **Dönüşüm** (`engine.py`): Aşama 1'de sıra, en uzun süredir birlikte çalışılmayan tanıdık akrandadır. Aşama 2'de son eşe 0,25 ceza verilir. Geçmiş `data/gecmis_oturumlar.json` ve köprü taşlarından gelir.
+- **Öneri kuralları** (`ogretmen.py`): Aşama 0'dan 1'e geçiş (keşif tamam ve "hazırım") ile sık mola kuralı (son 3 oturumda mola + erken ayrılma > 2 ise uygulanınca önceki aşamaya döner).
+- **Aşama 0 Keşif** (`birlikte_oyna/kesif.py`): eşleşme yok, dört karelik hikaye; `GET /api/play/discovery/{id}`, `POST .../complete`.
+- **Bugünlük bitir**: `POST /api/sessions/{id}` için `tur: "ayril"`. Erken ayrılma sayılır, ceza yoktur.
+- **Rol daveti**: `PUT /api/play/role/{id}` ile `{"dinlemek": true}`. İki yönlü eşleşmede anlatıcı bu tur önce dinler.
+- **Teşekkür kartı** (`birlikte_oyna/tesekkur.py`): `POST /api/play/sessions/{id}/thanks` ile `{"ogrenci","secenek"}`.
+
 ## Birlikte Oyna paketi (`birlikte_oyna/`)
 Arayüzdeki Birlikte Oyna sekmesinin beş adımı; her adımın kendi dosyası var.
 

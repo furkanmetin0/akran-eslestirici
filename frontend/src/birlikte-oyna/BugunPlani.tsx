@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import { api } from "../api";
 import { usePolling } from "../usePolling";
 
@@ -24,6 +24,18 @@ export function BugunPlani({
 }) {
   const sorgu = usePolling(useCallback(() => api.plan(ben, es), [ben, es]), 5000, `${ben}-${es}`);
   const plan = sorgu.veri;
+  const [rolBekliyor, setRolBekliyor] = useState(false);
+
+  // Anlatıcılık bir davettir: iki yönlü eşleşmede öğrenci bu tur önce dinlemeyi seçebilir.
+  const rolDegistir = async (dinlemek: boolean) => {
+    setRolBekliyor(true);
+    try {
+      await api.rolTercihi(ben, dinlemek);
+      await sorgu.yenile();
+    } finally {
+      setRolBekliyor(false);
+    }
+  };
 
   if (!plan) {
     return <p className="adim-karti">{sorgu.hata ? `Plan alınamadı: ${sorgu.hata}` : "Plan hazırlanıyor"}</p>;
@@ -53,6 +65,29 @@ export function BugunPlani({
           <li key={a}>{a}</li>
         ))}
       </ol>
+      {plan.rol_daveti && (
+        <div className={`rol-daveti rol-daveti--${plan.rol_daveti.durum}`}>
+          <p>{plan.rol_daveti.metin}</p>
+          {plan.rol_daveti.durum === "davet" && (
+            <button type="button" className="dugme dugme--kucuk dugme--sessiz" disabled={rolBekliyor} onClick={() => rolDegistir(true)}>
+              Bu tur önce dinlemek istiyorum
+            </button>
+          )}
+          {plan.rol_daveti.durum === "dinleyecek" && (
+            <button type="button" className="dugme dugme--kucuk dugme--sessiz" disabled={rolBekliyor} onClick={() => rolDegistir(false)}>
+              Anlatıcı olmak istiyorum
+            </button>
+          )}
+        </div>
+      )}
+      <details className="akran-hazirlik">
+        <summary>{plan.akran_hazirlik.baslik}: oturumdan önce herkes için</summary>
+        <ul>
+          {plan.akran_hazirlik.maddeler.map((m) => (
+            <li key={m}>{m}</li>
+          ))}
+        </ul>
+      </details>
       <p className="guvence">{plan.guvence}</p>
       <div className="dugme-sirasi">
         <button type="button" className="dugme dugme--ana" onClick={onBasla} disabled={bekliyor}>
