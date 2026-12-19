@@ -6,6 +6,7 @@ GAP = 0.5  # skor < 0.5   -> açık
 STRENGTH = 0.75  # skor >= 0.75 -> güçlü
 KARSILIKLI_BONUS = 0.5  # iki yönlü çift: ikisi de hem öğrenir hem öğretir
 ANLATICI_BONUS = 0.3  # kademeli öğrencinin öğreten olduğu çifti öne al
+DONUSUM_CEZASI = 0.25  # kademeli öğrencinin son eşi: eşit güçteki adaylar arasında dönüşüm
 
 
 def gaps(skorlar):
@@ -28,9 +29,20 @@ def diagnose(sorular, cevaplar):
 
 
 def kademeli(o):
-    """Aşama 1-2'deki kademeli programdaki öğrenci mi?"""
+    """Aşama 0-2'deki kademeli programdaki öğrenci mi?"""
     kp = o.get("kademeli_program") or {}
     return bool(kp.get("aktif")) and kp.get("asama", 3) <= 2
+
+
+def kesifte(o):
+    """Aşama 0 (Keşif): öğrenci henüz akranla eşleşmez, akışı ve ekranı tanır."""
+    kp = o.get("kademeli_program") or {}
+    return bool(kp.get("aktif")) and kp.get("asama", 3) == 0
+
+
+def isinmada(o):
+    kp = o.get("kademeli_program") or {}
+    return bool(kp.get("aktif")) and kp.get("asama", 3) == 1
 
 
 def izinli(A, B):
@@ -55,10 +67,12 @@ def cift_skoru(A, B):
     return round(skor, 2), a_ogrenir, b_ogrenir
 
 
-def _odak(A, B, a_ogrenir, b_ogrenir):
+def _odak(A, B, a_ogrenir, b_ogrenir, dinlemek_isteyen=frozenset()):
     """Uzman istasyonunda işlenecek adım.
 
     Kademeli öğrenci öğretebiliyorsa onun güçlü adımı seçilir.
+    Anlatıcılık bir davettir: "önce dinlemek istiyorum" diyen öğrenci, başka yön
+    varsa (iki yönlü eşleşme) bu tur öğrenen olur.
     """
     adaylar = [
         {
@@ -80,6 +94,8 @@ def _odak(A, B, a_ogrenir, b_ogrenir):
     ]
     if not adaylar:
         return None
+    dinleyen = [d for d in adaylar if d["anlatan"] not in dinlemek_isteyen]
+    adaylar = dinleyen or adaylar
     kademeli_ids = {o["id"] for o in (A, B) if kademeli(o)}
     adaylar.sort(key=lambda d: (d["anlatan"] in kademeli_ids, d["fark"]), reverse=True)
     d = adaylar[0]
@@ -121,17 +137,64 @@ def _oturum_tipi(A, B):
     return "uzman_istasyonu"
 
 
-def tum_ciftler(ogrenciler, adim_adlari, ogrenci_id=None):
-    """İzinli ve skoru > 0 olan bütün çiftler, en iyiden kötüye."""
+def _son_eslesme(x, y, gecmis):
+    """x ile y'nin geçmişte en son birlikte çalıştığı sıra (hiç çalışmadılarsa -1)."""
+    for i in range(len(gecmis) - 1, -1, -1):
+        if set(gecmis[i]) == {x, y}:
+            return i
+    return -1
+
+
+def _son_es(x, gecmis):
+    for a, b in reversed(gecmis):
+        if x in (a, b):
+            return b if a == x else a
+    return None
+
+
+def _donusum(A, B, skor, gecmis):
+    """Tanıdık akran grubunda dönüşüm (hep aynı yardımsever akran kullanılmasın).
+
+    Aşama 1 (ısınma, akademik yük yok): sıra en uzun süredir birlikte çalışılmayan
+    tanıdık akrandadır; skor yalnızca bu sırayı yansıtır.
+    Aşama 2: tamamlayıcılık skoru korunur, kademeli öğrencinin son eşine küçük ceza.
+    Döner: (skor, not | None)
+    """
+    if not gecmis:
+        return skor, None
+    for K, P in ((A, B), (B, A)):
+        if isinmada(K):
+            son = _son_eslesme(K["id"], P["id"], gecmis)
+            uzaklik = len(gecmis) - son if son >= 0 else len(gecmis) + 1
+            return round(1 + uzaklik / (len(gecmis) + 1), 2), (
+                f"Tanıdık akran grubunda dönüşüm: bu kez {P['ad']}."
+            )
+        if kademeli(K) and _son_es(K["id"], gecmis) == P["id"]:
+            return round(skor - DONUSUM_CEZASI, 2), None
+    return skor, None
+
+
+def tum_ciftler(
+    ogrenciler, adim_adlari, ogrenci_id=None, gecmis=None, dinlemek_isteyen=frozenset()
+):
+    """İzinli bütün çiftler, en iyiden kötüye.
+
+    gecmis: biten oturumların ikilileri (eskiden yeniye); verilirse dönüşüm uygulanır.
+    dinlemek_isteyen: anlatıcı davetini bu tur geri çeviren öğrenciler.
+    Aşama 0'daki (Keşif) öğrenci eşleşmez.
+    """
     sonuc = []
     for A, B in combinations(ogrenciler, 2):
         if ogrenci_id and ogrenci_id not in (A["id"], B["id"]):
             continue
-        if not izinli(A, B):
+        if kesifte(A) or kesifte(B) or not izinli(A, B):
             continue
         skor, a_og, b_og = cift_skoru(A, B)
-        if skor <= 0:
+        isinma = _oturum_tipi(A, B) == "isinma"
+        if skor <= 0 and not isinma:
             continue
+        skor, donusum_notu = _donusum(A, B, skor, gecmis or [])
+        neden = _neden(A, B, a_og, b_og, adim_adlari)
         sonuc.append(
             {
                 "ogrenci_a": A["id"],
@@ -142,21 +205,21 @@ def tum_ciftler(ogrenciler, adim_adlari, ogrenci_id=None):
                 "karsilikli": bool(a_og and b_og),
                 "kademeli": kademeli(A) or kademeli(B),
                 "oturum_tipi": _oturum_tipi(A, B),
-                "odak": _odak(A, B, a_og, b_og),
-                "neden": _neden(A, B, a_og, b_og, adim_adlari),
+                "odak": _odak(A, B, a_og, b_og, dinlemek_isteyen),
+                "neden": f"{donusum_notu} {neden}" if donusum_notu else neden,
                 "kontrol_eden": None,
             }
         )
     return sorted(sonuc, key=lambda m: m["skor"], reverse=True)
 
 
-def sinif_eslestir(ogrenciler, adim_adlari):
+def sinif_eslestir(ogrenciler, adim_adlari, gecmis=None, dinlemek_isteyen=frozenset()):
     """Sınıfı bire bir eşleştirir (açgözlü). Kademeli öğrenciler önce eşleşir.
     Tek kalan öğrenci, kademeli olmayan en uygun ikiliye üçüncü kişi
     ('kontrol_eden') olarak eklenir.
     """
     by_id = {o["id"]: o for o in ogrenciler}
-    ciftler = tum_ciftler(ogrenciler, adim_adlari)
+    ciftler = tum_ciftler(ogrenciler, adim_adlari, gecmis=gecmis, dinlemek_isteyen=dinlemek_isteyen)
     ciftler.sort(key=lambda m: (m["kademeli"], m["skor"]), reverse=True)
     kullanildi, secilen = set(), []
     for m in ciftler:
@@ -165,6 +228,7 @@ def sinif_eslestir(ogrenciler, adim_adlari):
         secilen.append(m)
         kullanildi |= {m["ogrenci_a"], m["ogrenci_b"]}
     kalan = [o for o in ogrenciler if o["id"] not in kullanildi and not kademeli(o)]
+    # Keşif aşamasındaki öğrenci bilerek eşleşmez; "eşleşmeyen" listesinde görünür.
     for o in kalan:
         uygun = [m for m in secilen if not m["kademeli"] and m["kontrol_eden"] is None]
         if not uygun:

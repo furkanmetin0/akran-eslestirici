@@ -1,6 +1,6 @@
 from fastapi.testclient import TestClient
 
-from app.main import app
+from app.eski_iskelet import app
 from app.services.eslestirme import Yontem, eslestir, tamamlayicilik
 
 # A zincirde güçlü, çarpımda zayıf; B tam tersi; C her şeyde zayıf

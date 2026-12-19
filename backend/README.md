@@ -16,13 +16,56 @@ uvicorn main:app --reload       # http://127.0.0.1:8000/docs
 |---|---|
 | `data/konu.json` | 5. sınıf Kesirler: M1–M4, 8 soru. Kişi 2 günceller |
 | `data/sinif.json` | Demo sınıfı: Deniz (P7, kademeli, aşama 1, tanıdık akranlar P1 ve P3) ve 6 arkadaşı |
-| `data/isinma_oyunlari.json` | Yarım harita oyunları (tren, uzay). Kişi 2 günceller |
+| `data/isinma_oyunlari.json` | Yarım harita oyunları: her dünyada (trenler, uzay, hayvanlar, blok dünyası) 2 oyun. Kişi 2 günceller |
+| `data/ortak_gorevler.json` | Uzman istasyonu ortak görevleri: 4 adım × 4 dünya = 16 soru. Hazır kart kullanılınca görev öğrencinin dünyasından gelir |
 | `data/yedek_kartlar.json` | LLM yanıt vermezse kullanılan köprü kartları (Deniz–Ada M3 + her adım için bir genel kart) |
 | `engine.py` | Skor, açık/güçlü, tanıdık akran kuralı, anlatıcı bonusu, sınıf eşleştirmesi |
-| `oturum.py` | Ortak oturumlar: sıra, ipucu, açıklama, anlama kontrolü, mola, köprü taşı |
+| `oturum.py` | Geriye uyum; oturum mantığı `birlikte_oyna/` paketinde |
 | `ai.py` | Köprü kartı: `llm_kart` (Kişi 2 bağlar), 8 sn zaman aşımı, Pydantic şeması, yedek kart |
-| `ogretmen.py` | Isı haritası, sınıf köprüsü, kural tabanlı öneriler, Uygula / Yok say |
+| `ogretmen.py` | Isı haritası, kural tabanlı öneriler (kararlar `birlikte_oyna/ogretmen_karari.py` dosyasında) |
 | `state.py`, `models.py`, `main.py` | Bellekteki durum, giriş modelleri, API uçları |
+
+## Öğretmen paneli paketi (`ogretmen_paneli/`)
+| Dosya | Ne yapar |
+|---|---|
+| `ogrenci_karti.py` | Öğrenci kartı: adım skorları ve değişimi, katılım (mola, erken ayrılma, anlatıcılık), aşama çizelgesi ve geçmişi, tanıdık akran grubu, ikili geçmişi |
+| `kademeli.py` | Kademeli programa alma ve çıkarma, tanıdık akran grubu (1-3 kişi), aşamayı ileri ya da geri alma; her değişiklik gerekçesiyle kayda geçer |
+| `router.py` | `GET /api/teacher/students/{id}`, `PUT .../program`, `PUT .../familiar`, `POST .../stage` |
+
+Kademeli köprüyle ilgili diğer kurallar:
+- **Dönüşüm** (`engine.py`): Aşama 1'de sıra, en uzun süredir birlikte çalışılmayan tanıdık akrandadır. Aşama 2'de son eşe 0,25 ceza verilir. Geçmiş `data/gecmis_oturumlar.json` ve köprü taşlarından gelir.
+- **Öneri kuralları** (`ogretmen.py`): Aşama 0'dan 1'e geçiş (keşif tamam ve "hazırım") ile sık mola kuralı (son 3 oturumda mola + erken ayrılma > 2 ise uygulanınca önceki aşamaya döner).
+- **Aşama 0 Keşif** (`birlikte_oyna/kesif.py`): eşleşme yok, dört karelik hikaye; `GET /api/play/discovery/{id}`, `POST .../complete`.
+- **Bugünlük bitir**: `POST /api/sessions/{id}` için `tur: "ayril"`. Erken ayrılma sayılır, ceza yoktur.
+- **Rol daveti**: `PUT /api/play/role/{id}` ile `{"dinlemek": true}`. İki yönlü eşleşmede anlatıcı bu tur önce dinler.
+- **Teşekkür kartı** (`birlikte_oyna/tesekkur.py`): `POST /api/play/sessions/{id}/thanks` ile `{"ogrenci","secenek"}`.
+
+## Birlikte Oyna paketi (`birlikte_oyna/`)
+Arayüzdeki Birlikte Oyna sekmesinin beş adımı; her adımın kendi dosyası var.
+
+| Adım | Dosya | Ne yapar |
+|---|---|---|
+| 1 Tercihler | `tercihler.py` | Tercihleri kaydeder ve değişiklik geçmişini tutar; her seçimin oturumda neyi değiştirdiğini açıklar; "Bugün ne olacak?" planını hazırlar |
+| 2 Isınma oyunu | `isinma.py` | Öğrencinin dünyasından oyun seçer (aynı ikili aynı oyunu tekrar oynamaz); ipucu, hazır cümle, cevap kuralları; bitiş özeti (deneme, paylaşılan ipucu, süre) |
+| 3 Öğretmen kararı | `ogretmen_karari.py` | Öneriyi uygular ya da bekletir; her kararı not ve zamanla kaydeder; son kararı geri alır |
+| 4 Uzman istasyonu | `uzman_istasyonu.py` | Diyalog kartı (LLM ya da hazır kart, temaya uygun ortak görev); açıklama en az bir tam cümle; ortak görev ve anlama kontrolü; skor artışı ve bitiş özeti |
+| 5 Sınıf köprüsü | `sinif_koprusu.py` | Taşı kim, hangi adımda, ne zaman koydu; doluluğa göre sınıf mesajı; sıralama yok |
+| Rehber ve sunum | `rehber.py`, `demo_kisayolu.py` | Şeritteki 1-5 düğmelerinin içeriği; sunumda istenen adıma geçiş |
+| Yardımcı | `oturum.py`, `akis.py`, `router.py`, `ortak.py` | Oturumu açar ve hamleyi doğru adıma yönlendirir; öğrencinin hangi adımda olduğunu hesaplar; `/api/play` uçları |
+
+| Uç | Ne yapar |
+|---|---|
+| `GET /api/play/flow/{id}` | Beş adımın durumu (`tamam`, `aktif`, `sirada`, `atlandi`) ve aktif adım |
+| `GET/PUT /api/play/preferences/{id}` | Tercihler, etkileri, son 5 değişiklik |
+| `PUT /api/play/ready/{id}` | "Hazırım" bildirimi |
+| `GET /api/play/plan/{id}?es=P1` | "Bugün ne olacak?" kartı (es verilirse o arkadaşla) |
+| `GET /api/play/warmup/games?tema=uzay` | Isınma oyunları (cevapsız) |
+| `GET /api/play/decisions?ogrenci=P7` | Bekleyen öneri, son karar, geçmiş |
+| `POST /api/play/decisions/{id}` | `{"karar":"uygula","gerekce":"..."}` |
+| `POST /api/play/decisions/undo` | Son kararı geri al |
+| `GET /api/play/bridge` | Köprü: taşlar (adlarla), mesaj, kalan taş |
+| `GET /api/play/steps/{adim}?ogrenci=P7` | Adım rehberi (şeritteki 1-5 düğmeleri): amaç, kim ne yapar, kurallar, öğretmene not, canlı veri |
+| `POST /api/play/demo/jump/{adim}` | Sunum kısayolu: demoyu baştan kurar, önceki adımları gerçek hamlelerle tamamlar |
 
 ## Uçlar
 | Uç | Ne yapar |
@@ -38,7 +81,7 @@ uvicorn main:app --reload       # http://127.0.0.1:8000/docs
 | `POST /api/sessions/{id}` | Hamle `{"ogrenci","tur","deger"}`. `tur`: `ipucu_paylas` (deger = ipucu id), `hazir_cumle`, `sira_gec`, `aciklama` (anlatan yazar, sıra öğrenene geçer), `ortak_gorev` (iki öğrenci de cevaplar, deger = seçenek no), `anlama_kontrolu` (deger = seçenek no), `mola`, `devam` |
 | `POST /api/bridge-card` | `{"ogrenci_a","ogrenci_b"}` → `kart`, `kaynak` (`llm` ya da `yedek`) |
 | `GET /api/teacher/overview` | `isi_haritasi`, `sinif_koprusu`, `oneriler`, öğrenci özetleri |
-| `POST /api/teacher/suggestions/{id}` | `{"karar":"uygula"}` ya da `{"karar":"yok_say"}` |
+| `POST /api/teacher/suggestions/{id}` | `{"karar":"uygula"}` ya da `{"karar":"yok_say"}`, isteğe bağlı `gerekce` |
 | `POST /api/reset` | Demoyu başa sarar. Her provadan önce çağır |
 
 Kurallar: sıra kimdeyse yalnızca o hamle yapar (yoksa 409). Yanlış anlama kontrolü can götürmez, `ipucu_acildi` olur ve tekrar denenir. Doğru cevaplar hiçbir yanıtta görünmez.
