@@ -1,7 +1,5 @@
 """KöprüAçık API.  Çalıştır: uvicorn main:app --reload  ->  http://127.0.0.1:8000/docs"""
 
-from typing import Optional
-
 from fastapi import APIRouter, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -85,7 +83,7 @@ def diagnose(body: DiagnoseIn):
 
 
 @api.post("/match")
-def match(body: Optional[MatchIn] = None):
+def match(body: MatchIn | None = None):
     """ogrenci_id yoksa sınıfı bire bir eşleştirir; varsa o öğrencinin olası çiftlerini sıralar."""
     body = body or MatchIn()
     ogrenciler = list(state.SINIF.values())
@@ -130,7 +128,7 @@ def oturum_ac(body: OturumIn):
 
 
 @api.get("/sessions/{oturum_id}")
-def oturum_durumu(oturum_id: str, ogrenci: Optional[str] = None):
+def oturum_durumu(oturum_id: str, ogrenci: str | None = None):
     """Arayüz bunu saniyede bir yoklar. ogrenci verilirse yalnızca o öğrencinin ipuçları eklenir."""
     o = _oturum(oturum_id)
     g = oturum.gorunum(o)
