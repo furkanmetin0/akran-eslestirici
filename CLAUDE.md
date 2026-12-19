@@ -30,7 +30,7 @@ Bu dosya, projeye VS Code'daki Claude Code ile devam ederken bağlam sağlar. cl
 - Uygulama: http://localhost:5173, API belgesi: http://localhost:8000/docs.
 
 ## Kontroller (her değişiklikten sonra)
-- Backend: `cd backend` → `ruff check .` → `ruff format --check .` → `pytest -q` (şu an 98 test geçiyor).
+- Backend: `cd backend` → `ruff check .` → `ruff format --check .` → `pytest -q` (şu an 113 test geçiyor).
 - Frontend: `cd frontend` → `npm run build` (tsc + vite).
 - İçerik: `python scripts/icerik_kontrol.py`.
 
@@ -43,7 +43,9 @@ Bu dosya, projeye VS Code'daki Claude Code ile devam ederken bağlam sağlar. cl
   - `ogretmen_paneli/`: `ogrenci_karti.py`, `kademeli.py`, `router.py` (`/api/teacher/students/...`),
     `gecis.py` (aşama geçiş kurallarının tek kaynağı; sayılar aşamanın başından itibaren:
     0→1 keşif + en az 1 ısınma provası + "Hazırım"; 1→2 en az 3 oturum, en çok 1 mola + "Hazırım";
-    2→3 en az 1 uzman istasyonu + "Hazırım").
+    2→3 en az 1 uzman istasyonu + en az 1 anlatma provası + "Hazırım"),
+    `sinifa_acilma.py` (öğrencinin "Sınıfa açılma" kartı, ilk yeni arkadaş adayları ve öğretmenin seçimi;
+    Aşama 3'te motor bu ikiliye öncelik verir; öğrenci `POST /api/play/stage/{id}/back` ile geri döner).
   - `hazirlik/`: Hazırlık köşesi (`/api/prep/...`): `ilerleme.py` (sayılar, istasyonlar, sıradaki önerim),
     `tur.py` (uygulama turu), `prova_arkadasi.py` (kurallı prova arkadaşı, yapay zekâ yok),
     `kaliplar.py` (sohbet kalıpları), `anlatma_provasi.py` (yapay zekâ + `data/yedek_provalar.json`), `router.py`.
@@ -57,7 +59,11 @@ Bu dosya, projeye VS Code'daki Claude Code ile devam ederken bağlam sağlar. cl
   - `src/birlikte-oyna/`: Birlikte Oyna sayfası ve adım bileşenleri; `adim-rehberi/` şeritteki 1-5 düğmelerinin panelleri.
   - `src/hazirlik/`: Hazırlık sayfası ve dört istasyon (tur, prova ısınması, sohbet kalıpları, anlatma provası).
   - `src/ogretmen/`: öğrenci kartı (Hazırlık sayıları dahil), kademeli yönetim, ikili geçmişi.
-  - `src/pages/`: Keşfet (ana sayfa), Etkinlikler, Arkadaşlarım, Profil, Öğretmen, Kısa teşhis.
+  - `src/pages/`: Keşfet (ana sayfa = Çocuk alanı), Etkinlikler, Arkadaşlarım, Profil, Öğretmen, Kısa teşhis.
+  - `src/cocuk-alani/`: Bugün ne olacak, yol haritası, Sınıfa açılma kartı, tanıdık arkadaşlar, yeni aşama kartı.
+    Tek giriş vardır: kademeli programdaki öğrencide ana sayfa kendiliğinden bu kartları gösterir.
+  - Görsel dil `kopruacik-web-v3` / `paneller` tasarımından: Lexend + Nunito (@fontsource), krem zemin,
+    karakter çizimleri `public/cizimler/` (`components/Avatar.tsx`).
   - Sade görünüm, hareketi azalt, ses ayarları `App.tsx`'te; mobilde alt sekme çubuğu.
 
 ## Demo akışı (3 dakika)

@@ -9,6 +9,7 @@ from pydantic import BaseModel
 
 import state
 from models import KararIn, TercihProfili
+from ogretmen_paneli import kademeli, sinifa_acilma
 
 from . import (
     akis,
@@ -170,10 +171,35 @@ def karar_geri_al():
 
 @router.post("/decisions/{oneri_id}", summary="Öneriye karar ver")
 def karar_ver(oneri_id: str, body: KararIn):
-    sonuc = ogretmen_karari.karar_ver(oneri_id, body.karar, body.gerekce)
+    try:
+        sonuc = ogretmen_karari.karar_ver(oneri_id, body.karar, body.gerekce, body.yeni_arkadas)
+    except HamleHatasi as e:
+        raise HTTPException(409, str(e)) from e
     if not sonuc:
         raise HTTPException(404, "Öneri bulunamadı ya da zaten karar verildi")
     return sonuc
+
+
+# ---------- Sınıfa açılma (Aşama 2 → 3) ----------
+
+
+@router.get("/class-opening/{ogrenci_id}", summary="Sınıfa açılma: adımlar ve durum")
+def sinifa_acilma_durumu(ogrenci_id: str):
+    _ogrenci(ogrenci_id)
+    return sinifa_acilma.ilerleme(ogrenci_id)
+
+
+@router.post("/stage/{ogrenci_id}/back", summary="Öğrenci önceki aşamaya döner")
+def onceki_asamaya_don(ogrenci_id: str):
+    """Önceki aşamaya dönmek her zaman serbesttir; açıklama istenmez, kayda geçer."""
+    o = _ogrenci(ogrenci_id)
+    kp = o["kademeli_program"]
+    if not kp.get("aktif") or kp["asama"] == 0:
+        raise HTTPException(409, "Dönülecek önceki aşama yok")
+    kademeli.asama_degistir(
+        ogrenci_id, kp["asama"] - 1, "ogrenci", "Öğrenci önceki aşamaya dönmek istedi"
+    )
+    return sinifa_acilma.ilerleme(ogrenci_id)
 
 
 # ---------- 5. Sınıf köprüsü ----------

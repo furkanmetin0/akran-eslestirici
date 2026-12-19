@@ -55,6 +55,7 @@ class KartIn(BaseModel):
 class KararIn(BaseModel):
     karar: Literal["uygula", "yok_say"]
     gerekce: str | None = None  # öğretmenin isteğe bağlı kısa notu
+    yeni_arkadas: str | None = None  # Aşama 2 → 3: öğretmenin seçtiği ilk yeni arkadaş
 
 
 class HazirimIn(BaseModel):

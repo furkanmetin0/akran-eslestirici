@@ -21,7 +21,7 @@ class KademeliHatasi(Exception):
 
 
 def asama_degistir(ogrenci_id, yeni, kaynak, gerekce=None, baslangic=None):
-    """Aşamayı değiştirir ve geçmişe yazar. kaynak: "ogretmen" | "oneri" | "geri_alma".
+    """Aşamayı değiştirir ve geçmişe yazar. kaynak: "ogretmen" | "oneri" | "geri_alma" | "ogrenci".
 
     baslangic: yeni aşamanın sayılmaya başlayacağı geçmiş sırası. Verilmezse şimdiden
     başlar; bir kararı geri alırken eski aşamanın sayacını korumak için verilir.
