@@ -1,0 +1,5 @@
+[
+  {"ogrenciler": ["P7", "P1"], "tip": "isinma", "adim": null, "basarili": true, "gun_once": 5, "not": "Yarım harita: tren hattı", "molalar": {"P7": 1}, "ayrilan": null},
+  {"ogrenciler": ["P7", "P3"], "tip": "isinma", "adim": null, "basarili": true, "gun_once": 3, "not": "Yarım harita: tren hattı", "molalar": {}, "ayrilan": null},
+  {"ogrenciler": ["P6", "P2"], "tip": "uzman_istasyonu", "adim": "M1", "basarili": false, "gun_once": 4, "not": "Furkan oturumu bugünlük bitirdi", "molalar": {}, "ayrilan": "P6"}
+]

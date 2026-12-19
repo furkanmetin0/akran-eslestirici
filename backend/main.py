@@ -8,7 +8,10 @@ import engine
 import ogretmen
 import oturum
 import state
+from birlikte_oyna import eslesme, tercihler
+from birlikte_oyna.router import router as birlikte_oyna_router
 from models import DiagnoseIn, HamleIn, HazirimIn, KararIn, KartIn, MatchIn, OturumIn, TercihProfili
+from ogretmen_paneli.router import router as ogretmen_paneli_router
 
 app = FastAPI(title="KöprüAçık Backend")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
@@ -32,7 +35,11 @@ def _ozet(o):
 @api.get("/saglik")
 def saglik():
     """Arayüzün sunucuya bağlantıyı denetlediği uç."""
-    return {"durum": "çalışıyor", "llm": bool(ai.os.environ.get("LLM_API_KEY", "").strip())}
+    return {
+        "durum": "çalışıyor",
+        "surum": "kopruacik-mvp",
+        "llm": bool(ai.os.environ.get("LLM_API_KEY", "").strip()),
+    }
 
 
 @api.get("/topic")
@@ -59,9 +66,8 @@ def ogrenci(ogrenci_id: str):
 
 @api.put("/students/{ogrenci_id}/preferences")
 def tercih_kaydet(ogrenci_id: str, body: TercihProfili):
-    o = _ogrenci(ogrenci_id)
-    o["tercih_profili"] = body.model_dump()
-    return o["tercih_profili"]
+    _ogrenci(ogrenci_id)
+    return tercihler.kaydet(ogrenci_id, body.model_dump())
 
 
 @api.post("/diagnose")
@@ -92,22 +98,20 @@ def diagnose(body: DiagnoseIn):
 def match(body: MatchIn | None = None):
     """ogrenci_id yoksa sınıfı bire bir eşleştirir; varsa o öğrencinin olası çiftlerini sıralar."""
     body = body or MatchIn()
-    ogrenciler = list(state.SINIF.values())
     if body.ogrenci_id:
         _ogrenci(body.ogrenci_id)
         return {
-            "ciftler": engine.tum_ciftler(ogrenciler, state.ADIM_ADLARI, body.ogrenci_id),
+            "ciftler": eslesme.ciftler(body.ogrenci_id),
             "eslesmeyen": [],
         }
-    return engine.sinif_eslestir(ogrenciler, state.ADIM_ADLARI)
+    return eslesme.sinif()
 
 
 @api.put("/students/{ogrenci_id}/ready")
 def hazirim(ogrenci_id: str, body: HazirimIn):
     """Öğrencinin "Hazırım" düğmesi (aşama geçişi önerisinin şartlarından biri)."""
-    o = _ogrenci(ogrenci_id)
-    o["katilim"]["hazirim"] = body.hazirim
-    return o["katilim"]
+    _ogrenci(ogrenci_id)
+    return tercihler.hazirim_ayarla(ogrenci_id, body.hazirim)
 
 
 # ---------- Oturumlar (ısınma ve uzman istasyonu) ----------
@@ -136,12 +140,7 @@ def oturum_ac(body: OturumIn):
 @api.get("/sessions/{oturum_id}")
 def oturum_durumu(oturum_id: str, ogrenci: str | None = None):
     """Arayüz bunu saniyede bir yoklar. ogrenci verilirse yalnızca o öğrencinin ipuçları eklenir."""
-    o = _oturum(oturum_id)
-    g = oturum.gorunum(o)
-    if "ipuclari" in g:
-        g["benim_ipuclarim"] = g["ipuclari"].get(ogrenci, []) if ogrenci else []
-        del g["ipuclari"]
-    return g
+    return oturum.ogrenci_gorunumu(_oturum(oturum_id), ogrenci)
 
 
 @api.post("/sessions/{oturum_id}")
@@ -164,7 +163,7 @@ def kopru_karti(body: KartIn):
     """
     A, B = _ogrenci(body.ogrenci_a), _ogrenci(body.ogrenci_b)
     _, a_og, b_og = engine.cift_skoru(A, B)
-    odak = engine._odak(A, B, a_og, b_og)
+    odak = eslesme.odak(A["id"], B["id"])
     if not odak:
         raise HTTPException(409, "Bu ikili için öğretilecek adım yok")
     anl = state.SINIF[odak["anlatan"]]
@@ -192,7 +191,7 @@ def ogretmen_ozeti():
 
 @api.post("/teacher/suggestions/{oneri_id}")
 def oneri_karari(oneri_id: str, body: KararIn):
-    sonuc = ogretmen.karar_ver(oneri_id, body.karar)
+    sonuc = ogretmen.karar_ver(oneri_id, body.karar, body.gerekce)
     if not sonuc:
         raise HTTPException(404, "Öneri bulunamadı ya da zaten karar verildi")
     return sonuc
@@ -206,3 +205,5 @@ def reset():
 
 
 app.include_router(api)
+app.include_router(birlikte_oyna_router)
+app.include_router(ogretmen_paneli_router)

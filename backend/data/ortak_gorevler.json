@@ -1,0 +1,26 @@
+{
+  "M1": {
+    "trenler": {"soru": "Bir tren 6 vagonlu. 5 vagonu dolu. Dolu vagonlar trenin kaçta kaçıdır?", "secenekler": ["5/6", "1/6", "6/5"], "dogru": 0},
+    "uzay": {"soru": "Bir roketin 8 yakıt bölmesinden 3'ü dolu. Dolu bölmeler roketin kaçta kaçıdır?", "secenekler": ["8/3", "3/8", "5/8"], "dogru": 1},
+    "hayvanlar": {"soru": "Kümeste 5 tavuk var. 2'si yumurtladı. Yumurtlayan tavuklar kümesin kaçta kaçıdır?", "secenekler": ["2/5", "3/5", "5/2"], "dogru": 0},
+    "blok_dunyasi": {"soru": "Bir duvar 4 eşit bloktan oluşuyor. 3 bloğu kırmızı. Kırmızı kısım duvarın kaçta kaçıdır?", "secenekler": ["1/4", "4/3", "3/4"], "dogru": 2}
+  },
+  "M2": {
+    "trenler": {"soru": "Ali'nin treni yolun 1/2'sini, Can'ın treni aynı yolun 3/6'sını gitti. Hangisi daha çok gitti?", "secenekler": ["Ali'nin treni", "İkisi eşit", "Can'ın treni"], "dogru": 1},
+    "uzay": {"soru": "Astronot oksijenin 2/4'ünü kullandı. Hangi kesir bununla aynı miktardır?", "secenekler": ["1/2", "2/8", "4/2"], "dogru": 0},
+    "hayvanlar": {"soru": "Kedi mamanın 1/3'ünü yedi. Hangisi aynı miktardır?", "secenekler": ["3/1", "1/6", "2/6"], "dogru": 2},
+    "blok_dunyasi": {"soru": "Bir kulenin 2/5'i boyalı. Hangisi buna denktir?", "secenekler": ["4/10", "2/10", "5/2"], "dogru": 0}
+  },
+  "M3": {
+    "trenler": {"soru": "Kırmızı tren yolun 3/5'ini, mavi tren 3/7'sini gitti. Hangi tren daha çok yol gitti?", "secenekler": ["Kırmızı tren", "Mavi tren", "İkisi eşit"], "dogru": 0},
+    "uzay": {"soru": "Mavi roket yolun 4/9'unu, sarı roket 7/9'unu gitti. Hangisi daha çok gitti?", "secenekler": ["Mavi roket", "Sarı roket", "İkisi eşit"], "dogru": 1},
+    "hayvanlar": {"soru": "Tavşan bir havucun 2/3'ünü, kaplumbağa aynı büyüklükteki havucun 2/7'sini yedi. Kim daha çok yedi?", "secenekler": ["Tavşan", "Kaplumbağa", "İkisi eşit"], "dogru": 0},
+    "blok_dunyasi": {"soru": "Ece kulenin 5/8'ini, Mert aynı kulenin 3/8'ini kurdu. Kim daha çok kurdu?", "secenekler": ["Mert", "İkisi eşit", "Ece"], "dogru": 2}
+  },
+  "M4": {
+    "trenler": {"soru": "Tren yolculuğu 60 dakika sürüyor. Yolun 1/3'ü geçti. Kaç dakika geçti?", "secenekler": ["30 dakika", "20 dakika", "3 dakika"], "dogru": 1},
+    "uzay": {"soru": "Uzay müzesinde 24 bilet var. 1/4'ü satıldı. Kaç bilet satıldı?", "secenekler": ["6 bilet", "4 bilet", "8 bilet"], "dogru": 0},
+    "hayvanlar": {"soru": "Barınakta 20 köpek var. 1/5'i yeni yuvasına gitti. Kaç köpek yuvasına gitti?", "secenekler": ["5 köpek", "15 köpek", "4 köpek"], "dogru": 2},
+    "blok_dunyasi": {"soru": "Bir kale için 30 blok gerekli. 1/2'si kuruldu. Kaç blok kuruldu?", "secenekler": ["15 blok", "2 blok", "30 blok"], "dogru": 0}
+  }
+}
