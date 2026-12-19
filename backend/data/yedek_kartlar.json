@@ -9,7 +9,7 @@
     "hazir_cumleler": ["Tekrar anlatır mısın?", "Anladım.", "Bir örnek verir misin?", "Şimdi ben deneyeyim."],
     "ortak_gorev": {"soru": "Kırmızı tren yolun 3/5'ini, mavi tren 3/7'sini gitti. Hangi tren daha çok yol gitti?", "secenekler": ["Kırmızı tren", "Mavi tren", "İkisi eşit"], "dogru": 0},
     "anlama_kontrolu": {"soru": "Hangisi daha büyüktür?", "secenekler": ["2/9", "2/5", "İkisi eşit"], "dogru": 1, "ipucu": "Payları aynı. Paydası küçük olan kesrin her parçası daha büyüktür."},
-    "akran_ipucu": "Kısa ve net cümleler kullan. Sırayı bekle. Arkadaşın yazarak anlatabilir."
+    "akran_ipucu": "Kısa ve net cümleler kullan. Sırayı bekle. İstersen yazarak da anlatabilirsin."
   },
   "M1": {
     "diyalog": [
@@ -21,7 +21,7 @@
     "hazir_cumleler": ["Tekrar anlatır mısın?", "Anladım.", "Bir örnek verir misin?", "Şimdi ben deneyeyim."],
     "ortak_gorev": {"soru": "Bir tren 6 vagonlu. 5 vagonu dolu. Dolu vagonlar trenin kaçta kaçıdır?", "secenekler": ["5/6", "1/6", "6/5"], "dogru": 0},
     "anlama_kontrolu": {"soru": "Bir çikolata 4 eşit parça. 1 parçası yendi. Yenen kısım hangi kesirdir?", "secenekler": ["3/4", "1/4", "4/1"], "dogru": 1, "ipucu": "Payda toplam parça sayısıdır. Pay yenen parça sayısıdır."},
-    "akran_ipucu": "Kısa ve net cümleler kullan. Sırayı bekle. Arkadaşın yazarak anlatabilir."
+    "akran_ipucu": "Kısa ve net cümleler kullan. Sırayı bekle. İstersen yazarak da anlatabilirsin."
   },
   "M2": {
     "diyalog": [
@@ -33,7 +33,7 @@
     "hazir_cumleler": ["Tekrar anlatır mısın?", "Anladım.", "Bir örnek verir misin?", "Şimdi ben deneyeyim."],
     "ortak_gorev": {"soru": "Trenin 1/3'ü dolu. Bu, 6 vagonun kaçına eşittir?", "secenekler": ["3/6", "2/6", "1/6"], "dogru": 1},
     "anlama_kontrolu": {"soru": "Hangisi 3/4 kesrine denktir?", "secenekler": ["6/8", "3/8", "4/3"], "dogru": 0, "ipucu": "Pay ve paydayı aynı sayıyla çarp."},
-    "akran_ipucu": "Kısa ve net cümleler kullan. Sırayı bekle. Arkadaşın yazarak anlatabilir."
+    "akran_ipucu": "Kısa ve net cümleler kullan. Sırayı bekle. İstersen yazarak da anlatabilirsin."
   },
   "M3": {
     "diyalog": [
@@ -45,7 +45,7 @@
     "hazir_cumleler": ["Tekrar anlatır mısın?", "Anladım.", "Bir örnek verir misin?", "Şimdi ben deneyeyim."],
     "ortak_gorev": {"soru": "Hangisi daha büyüktür?", "secenekler": ["4/9", "4/7", "İkisi eşit"], "dogru": 1},
     "anlama_kontrolu": {"soru": "Hangisi daha büyüktür?", "secenekler": ["2/9", "2/5", "İkisi eşit"], "dogru": 1, "ipucu": "Payları aynı. Paydası küçük olan kesrin her parçası daha büyüktür."},
-    "akran_ipucu": "Kısa ve net cümleler kullan. Sırayı bekle. Arkadaşın yazarak anlatabilir."
+    "akran_ipucu": "Kısa ve net cümleler kullan. Sırayı bekle. İstersen yazarak da anlatabilirsin."
   },
   "M4": {
     "diyalog": [
@@ -57,6 +57,6 @@
     "hazir_cumleler": ["Tekrar anlatır mısın?", "Anladım.", "Bir örnek verir misin?", "Şimdi ben deneyeyim."],
     "ortak_gorev": {"soru": "Trende 12 yolcu var. Yolcuların 1/3'ü indi. Kaç yolcu indi?", "secenekler": ["3", "4", "9"], "dogru": 1},
     "anlama_kontrolu": {"soru": "30 sayfalık kitabın 1/2'si okundu. Kaç sayfa okundu?", "secenekler": ["15", "10", "2"], "dogru": 0, "ipucu": "Bütünü paydaya böl, sonra payla çarp."},
-    "akran_ipucu": "Kısa ve net cümleler kullan. Sırayı bekle. Arkadaşın yazarak anlatabilir."
+    "akran_ipucu": "Kısa ve net cümleler kullan. Sırayı bekle. İstersen yazarak da anlatabilirsin."
   }
 }

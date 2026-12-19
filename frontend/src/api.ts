@@ -1,0 +1,76 @@
+// Backend ile konuşan tek dosya. Vite geliştirme sunucusu /api isteklerini FastAPI'ye yönlendirir.
+import type {
+  Cift,
+  Konu,
+  OgretmenOzeti,
+  Ogrenci,
+  Oturum,
+  Sinif,
+  TercihProfili,
+} from "./types";
+
+export class ApiHatasi extends Error {
+  constructor(
+    message: string,
+    public durum: number,
+  ) {
+    super(message);
+  }
+}
+
+async function istek<T>(yol: string, secenek?: { method?: string; body?: unknown }): Promise<T> {
+  const yanit = await fetch(`/api${yol}`, {
+    method: secenek?.method ?? "GET",
+    headers: secenek?.body !== undefined ? { "Content-Type": "application/json" } : undefined,
+    body: secenek?.body !== undefined ? JSON.stringify(secenek.body) : undefined,
+  });
+  if (!yanit.ok) {
+    let mesaj = `Sunucu ${yanit.status} döndü`;
+    try {
+      const veri = await yanit.json();
+      if (typeof veri.detail === "string") mesaj = veri.detail;
+    } catch {
+      /* yanıt JSON değil */
+    }
+    throw new ApiHatasi(mesaj, yanit.status);
+  }
+  return yanit.json() as Promise<T>;
+}
+
+export type HamleTuru =
+  | "ipucu_paylas"
+  | "hazir_cumle"
+  | "sira_gec"
+  | "aciklama"
+  | "ortak_gorev"
+  | "anlama_kontrolu"
+  | "mola"
+  | "devam";
+
+export const api = {
+  saglik: () => istek<{ durum: string; llm: boolean }>("/saglik"),
+  sinif: () => istek<Sinif>("/class"),
+  konu: () => istek<Konu>("/topic"),
+  ogrenci: (id: string) => istek<Ogrenci>(`/students/${id}`),
+  tercihKaydet: (id: string, tercih: TercihProfili) =>
+    istek<TercihProfili>(`/students/${id}/preferences`, { method: "PUT", body: tercih }),
+  hazirim: (id: string, hazirim = true) =>
+    istek(`/students/${id}/ready`, { method: "PUT", body: { hazirim } }),
+  teshis: (cevaplar: Record<string, number>, ad: string) =>
+    istek<Ogrenci>("/diagnose", { method: "POST", body: { cevaplar, ad } }),
+  eslestir: (ogrenciId?: string) =>
+    istek<{ ciftler: Cift[]; eslesmeyen: string[] }>("/match", {
+      method: "POST",
+      body: ogrenciId ? { ogrenci_id: ogrenciId } : {},
+    }),
+  oturumAc: (a: string, b: string) =>
+    istek<Oturum>("/sessions", { method: "POST", body: { ogrenci_a: a, ogrenci_b: b } }),
+  oturum: (id: string, ogrenci: string) =>
+    istek<Oturum>(`/sessions/${id}?ogrenci=${encodeURIComponent(ogrenci)}`),
+  hamle: (id: string, ogrenci: string, tur: HamleTuru, deger?: string | number) =>
+    istek<Oturum>(`/sessions/${id}`, { method: "POST", body: { ogrenci, tur, deger } }),
+  ogretmen: () => istek<OgretmenOzeti>("/teacher/overview"),
+  oneriKarari: (id: string, karar: "uygula" | "yok_say") =>
+    istek(`/teacher/suggestions/${id}`, { method: "POST", body: { karar } }),
+  sifirla: () => istek<{ ok: boolean }>("/reset", { method: "POST" }),
+};
