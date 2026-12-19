@@ -63,6 +63,7 @@ Köprü kartlarını canlı üretmek için repo kökünde `.env` dosyası oluşt
 
 ### Demo akışı (3 dakika)
 Her provadan önce sağ üstteki **Demoyu baştan al** düğmesine basın.
+0. *(İsteğe bağlı, 30 sn)* **Hazırlık:** Deniz prova arkadaşıyla bir ısınma provası oynar. Her ekranda prova arkadaşının bir bilgisayar programı olduğu yazar; öğretmen kartında yalnızca sayılar görünür.
 1. **Keşfet → Hemen keşfet (Birlikte Oyna):** Deniz (solda, sade görünüm) ve Ada (sağda) tercihlerini görür, "Bugün ne yapacağımızı göster" ile planı açar, ikisi de "Hazırım, başlayalım" der.
 2. **Isınma oyunu:** İpuçlarını sırayla paylaşıp doğru istasyonu (Çınar İstasyonu) birlikte seçerler. Deniz başarı kartındaki **Hazırım** düğmesine basar (öneri ancak öğrenci hazır olduğunu söyleyince gelir).
 3. **Öğretmen** sekmesi (ana menüde; telefonda ☰ menüsünde) ya da Birlikte Oyna'daki öğretmen kartı: "Deniz Aşama 2'ye geçmeye hazır olabilir" önerisinde **Uygula**. Öğrenciler tablosunda Deniz'in adına tıklayınca öğrenci kartı açılır (aşama, tanıdık akran grubu, ikili geçmişi).
@@ -94,7 +95,7 @@ CI aynı kontrolleri her PR'da `backend`, `icerik` ve `frontend` işleri olarak 
 | `backend/app/` | İlk iskelet (BKT, eski eşleştirme); yeni API kullanmıyor, yol haritası için duruyor | Kişi 1 |
 | `ai/simulator/` | Sentetik öğrenci simülatörü (testler ve demo modu için) | Kişi 1 |
 | `icerik/` | Adım grafiği, soru bankası, onaylı köprü kartları | Kişi 2 |
-| `frontend/` | Keşfet ana sayfası, Birlikte Oyna (demo modu), Etkinlikler, Arkadaşlarım, Profil, öğretmen paneli, kısa teşhis; masaüstü ve mobil düzen (React + Vite + TypeScript) | Kişi 3 |
+| `frontend/` | Keşfet ana sayfası, Birlikte Oyna (demo modu), Hazırlık köşesi, Etkinlikler, Arkadaşlarım, Profil, öğretmen paneli, kısa teşhis; masaüstü ve mobil düzen (React + Vite + TypeScript) | Kişi 3 |
 | `docs/` | Pilot protokolü, analiz planı, rıza formu | Kişi 2 |
 
 LLM prompt'u şimdilik `backend/ai.py` içinde (`SISTEM_PROMPTU`); Kişi 2 buradan düzenler.

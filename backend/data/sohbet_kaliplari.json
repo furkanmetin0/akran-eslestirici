@@ -1,0 +1,82 @@
+[
+  {
+    "id": "ipucu_paylasti",
+    "durum": "Arkadaşın ipucunu paylaştı.",
+    "soru": "Ne dersin?",
+    "secenekler": [
+      {"metin": "Teşekkürler. Benim ipucum şu:", "ise_yarar": true, "aciklama": "Teşekkür etmek ve kendi ipucunu paylaşmak oyunu ilerletir."},
+      {"metin": "Anladım.", "ise_yarar": true, "aciklama": "Kısa ve net. Arkadaşın ipucunu okuduğunu bilir."},
+      {"metin": "Hiçbir şey demem.", "ise_yarar": false, "aciklama": "Arkadaşın ipucunu görüp görmediğini bilemez. Kısa bir cümle yeterli olur."}
+    ]
+  },
+  {
+    "id": "anlamadin",
+    "durum": "Arkadaşının yazdığını anlamadın.",
+    "soru": "Ne dersin?",
+    "secenekler": [
+      {"metin": "Tekrar anlatır mısın?", "ise_yarar": true, "aciklama": "Sormak iyi bir şeydir. Arkadaşın başka kelimelerle yeniden anlatabilir."},
+      {"metin": "Bir örnek verir misin?", "ise_yarar": true, "aciklama": "Örnek istemek, anlatılanı somut hâle getirir."},
+      {"metin": "Anladım.", "ise_yarar": false, "aciklama": "Anlamadığın hâlde anladım dersen arkadaşın sana yardım edemez. Sormak her zaman serbest."}
+    ]
+  },
+  {
+    "id": "hizli",
+    "durum": "Arkadaşın çok hızlı anlatıyor.",
+    "soru": "Ne dersin?",
+    "secenekler": [
+      {"metin": "Biraz daha yavaş anlatır mısın?", "ise_yarar": true, "aciklama": "Ne istediğini açıkça söylemek arkadaşına yardım eder."},
+      {"metin": "Bir dakika bekler misin?", "ise_yarar": true, "aciklama": "Kısa bir ara istemek her zaman serbest."},
+      {"metin": "Sessizce beklerim.", "ise_yarar": false, "aciklama": "Arkadaşın hızlı olduğunu bilmeyebilir. Söylersen ona da yardım etmiş olursun."}
+    ]
+  },
+  {
+    "id": "mola_istiyorsun",
+    "durum": "Biraz ara vermek istiyorsun.",
+    "soru": "Ne yaparsın?",
+    "secenekler": [
+      {"metin": "Mola ver düğmesine basarım.", "ise_yarar": true, "aciklama": "Mola her zaman var. Açıklama yapman gerekmez."},
+      {"metin": "Biraz mola vermek istiyorum, derim.", "ise_yarar": true, "aciklama": "Söylemek de iyi bir yol. Arkadaşın seni bekler."},
+      {"metin": "Ekrandan kalkıp giderim.", "ise_yarar": false, "aciklama": "Arkadaşın ne olduğunu bilemez. Mola düğmesi ona nazik bir bilgi kartı gösterir."}
+    ]
+  },
+  {
+    "id": "farkli_yer",
+    "durum": "Arkadaşın, ipuçlarına uymayan bir yer seçti.",
+    "soru": "Ne dersin?",
+    "secenekler": [
+      {"metin": "İpuçlarına birlikte bir daha bakalım mı?", "ise_yarar": true, "aciklama": "Birlikte bakmayı önermek nazik ve işe yarar."},
+      {"metin": "Benim ipucum şunu söylüyor:", "ise_yarar": true, "aciklama": "İpucunu yeniden göstermek arkadaşının görmesine yardım eder."},
+      {"metin": "Hayır, o değil.", "ise_yarar": false, "aciklama": "Kısa ama nedenini söylemiyor. İpucunu göstermek daha çok yardım eder."}
+    ]
+  },
+  {
+    "id": "ne_diyecegini_bilmiyorsun",
+    "durum": "Sıra sende ama ne diyeceğini bilmiyorsun.",
+    "soru": "Ne yaparsın?",
+    "secenekler": [
+      {"metin": "Bir hazır cümle seçerim.", "ise_yarar": true, "aciklama": "Hazır cümleler tam bu an için var."},
+      {"metin": "Bir dakika düşünüyorum, derim.", "ise_yarar": true, "aciklama": "Düşünmek için zaman istemek serbest. Süre baskısı yok."},
+      {"metin": "Sırayı hiç kullanmam.", "ise_yarar": false, "aciklama": "Arkadaşın beklemeye devam eder. Kısa bir cümle bile oyunu ilerletir."}
+    ]
+  },
+  {
+    "id": "tesekkur_etti",
+    "durum": "Arkadaşın sana teşekkür etti.",
+    "soru": "Ne dersin?",
+    "secenekler": [
+      {"metin": "Rica ederim.", "ise_yarar": true, "aciklama": "Kısa ve nazik bir cevap."},
+      {"metin": "Ben de sana teşekkür ederim.", "ise_yarar": true, "aciklama": "Teşekküre teşekkürle karşılık vermek nazik bir cevaptır."},
+      {"metin": "Bir şey demem.", "ise_yarar": false, "aciklama": "Bu da olur, ama kısa bir cevap arkadaşına teşekkürünü gördüğünü gösterir."}
+    ]
+  },
+  {
+    "id": "bitirmek_istiyorsun",
+    "durum": "Bugünlük bitirmek istiyorsun.",
+    "soru": "Ne yaparsın?",
+    "secenekler": [
+      {"metin": "Bugünlük bitir düğmesine basarım.", "ise_yarar": true, "aciklama": "Bitirmek her zaman serbest. Ceza yoktur."},
+      {"metin": "Bugünlük bu kadar, teşekkürler, derim.", "ise_yarar": true, "aciklama": "Arkadaşına söylemek de nazik bir yol."},
+      {"metin": "Hiçbir şey söylemeden kapatırım.", "ise_yarar": false, "aciklama": "Arkadaşın ne olduğunu bilemez. Düğme ona nazik bir kart gösterir."}
+    ]
+  }
+]

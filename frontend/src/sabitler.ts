@@ -1,7 +1,15 @@
 // Uygulama genelindeki sabitler: sayfa adları ve bu cihazı kullanan öğrenci.
-export type Sayfa = "kesfet" | "oyna" | "etkinlikler" | "arkadaslar" | "profil" | "ogretmen" | "teshis";
+export type Sayfa =
+  | "kesfet"
+  | "oyna"
+  | "hazirlik"
+  | "etkinlikler"
+  | "arkadaslar"
+  | "profil"
+  | "ogretmen"
+  | "teshis";
 
-export const SAYFALAR: Sayfa[] = ["kesfet", "oyna", "etkinlikler", "arkadaslar", "profil", "ogretmen", "teshis"];
+export const SAYFALAR: Sayfa[] = ["kesfet", "oyna", "hazirlik", "etkinlikler", "arkadaslar", "profil", "ogretmen", "teshis"];
 
 /** Bu cihazda ekranı kullanan öğrenci (demo: Deniz). */
 export const BEN = "P7";

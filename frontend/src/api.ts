@@ -1,6 +1,14 @@
 // Backend ile konuşan tek dosya. Vite geliştirme sunucusu /api isteklerini FastAPI'ye yönlendirir.
 import type {
   AdimRehberi,
+  AnlatmaSonucu,
+  HazirlikOzeti,
+  KalipDurumu,
+  KalipSonucu,
+  ProvaHamleTuru,
+  ProvaOturumu,
+  ProvaYaniti,
+  TurAdimi,
   KesifHikayesi,
   OgrenciKarti,
   AkisAdimId,
@@ -124,4 +132,20 @@ export const api = {
       method: "POST",
       body: { ogrenci },
     }),
+
+  // Hazırlık köşesi (/api/prep). Anlatma provasındaki metin yalnızca istekte gider; saklanmaz.
+  hazirlik: (ogrenci: string) => istek<HazirlikOzeti>(`/prep/${ogrenci}`),
+  hazirlikTuru: () => istek<TurAdimi[]>("/prep/tour"),
+  hazirlikTurTamam: (ogrenci: string) =>
+    istek<HazirlikOzeti>(`/prep/${ogrenci}/tour/complete`, { method: "POST" }),
+  provaAc: (ogrenci: string) => istek<ProvaOturumu>(`/prep/${ogrenci}/warmup`, { method: "POST" }),
+  provaHamle: (id: string, tur: ProvaHamleTuru, deger?: string | number) =>
+    istek<ProvaYaniti>(`/prep/warmup/${id}`, { method: "POST", body: { tur, deger } }),
+  kaliplar: () => istek<KalipDurumu[]>("/prep/phrases"),
+  kalipBaslat: (ogrenci: string) =>
+    istek<{ tur: string }>(`/prep/${ogrenci}/phrases/start`, { method: "POST" }),
+  kalipSec: (ogrenci: string, tur: string, durum: string, secim: number) =>
+    istek<KalipSonucu>(`/prep/${ogrenci}/phrases`, { method: "POST", body: { tur, durum, secim } }),
+  anlat: (ogrenci: string, adim: string, metin: string) =>
+    istek<AnlatmaSonucu>(`/prep/${ogrenci}/explain`, { method: "POST", body: { adim, metin } }),
 };

@@ -10,6 +10,7 @@ import oturum
 import state
 from birlikte_oyna import eslesme, tercihler
 from birlikte_oyna.router import router as birlikte_oyna_router
+from hazirlik.router import router as hazirlik_router
 from models import DiagnoseIn, HamleIn, HazirimIn, KararIn, KartIn, MatchIn, OturumIn, TercihProfili
 from ogretmen_paneli.router import router as ogretmen_paneli_router
 
@@ -207,3 +208,4 @@ def reset():
 app.include_router(api)
 app.include_router(birlikte_oyna_router)
 app.include_router(ogretmen_paneli_router)
+app.include_router(hazirlik_router)

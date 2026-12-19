@@ -7,6 +7,7 @@ Duygu, tanı tahmini ya da kişilik etiketi yoktur.
 import engine
 import ogretmen
 import state
+from hazirlik import ilerleme as hazirlik_ilerleme
 
 from . import gecis
 from .kademeli import ASAMA_ADLARI, gecmis
@@ -155,6 +156,8 @@ def kart(ogrenci_id):
             "onay": kp.get("onay"),
             "akran_onayi": kp.get("akran_onayi"),
         },
+        # Hazırlık köşesi: yalnızca sayılar ve tarih; öğrencinin yazdığı metin yok.
+        "hazirlik": hazirlik_ilerleme.sayilar(ogrenci_id),
         "ikili_gecmisi": ikili,
         "es_ozeti": _es_ozeti(ikili),
         "oneriler": [x for x in ogretmen.oneriler() if x["ogrenci"] == ogrenci_id],

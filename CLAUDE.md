@@ -30,7 +30,7 @@ Bu dosya, projeye VS Code'daki Claude Code ile devam ederken bağlam sağlar. cl
 - Uygulama: http://localhost:5173, API belgesi: http://localhost:8000/docs.
 
 ## Kontroller (her değişiklikten sonra)
-- Backend: `cd backend` → `ruff check .` → `ruff format --check .` → `pytest -q` (şu an 62 test geçiyor).
+- Backend: `cd backend` → `ruff check .` → `ruff format --check .` → `pytest -q` (şu an 98 test geçiyor).
 - Frontend: `cd frontend` → `npm run build` (tsc + vite).
 - İçerik: `python scripts/icerik_kontrol.py`.
 
@@ -40,18 +40,28 @@ Bu dosya, projeye VS Code'daki Claude Code ile devam ederken bağlam sağlar. cl
   - `birlikte_oyna/`: beş adımın modülleri: `tercihler.py`, `isinma.py`, `ogretmen_karari.py`,
     `uzman_istasyonu.py`, `sinif_koprusu.py`; ayrıca `kesif.py` (Aşama 0), `tesekkur.py`, `rehber.py`,
     `demo_kisayolu.py`, `akis.py`, `oturum.py`, `eslesme.py`, `router.py` (`/api/play/...`).
-  - `ogretmen_paneli/`: `ogrenci_karti.py`, `kademeli.py`, `router.py` (`/api/teacher/students/...`).
+  - `ogretmen_paneli/`: `ogrenci_karti.py`, `kademeli.py`, `router.py` (`/api/teacher/students/...`),
+    `gecis.py` (aşama geçiş kurallarının tek kaynağı; sayılar aşamanın başından itibaren:
+    0→1 keşif + en az 1 ısınma provası + "Hazırım"; 1→2 en az 3 oturum, en çok 1 mola + "Hazırım";
+    2→3 en az 1 uzman istasyonu + "Hazırım").
+  - `hazirlik/`: Hazırlık köşesi (`/api/prep/...`): `ilerleme.py` (sayılar, istasyonlar, sıradaki önerim),
+    `tur.py` (uygulama turu), `prova_arkadasi.py` (kurallı prova arkadaşı, yapay zekâ yok),
+    `kaliplar.py` (sohbet kalıpları), `anlatma_provasi.py` (yapay zekâ + `data/yedek_provalar.json`), `router.py`.
+    Öğrencinin yazdığı metin saklanmaz; yalnızca sayılar ve tarih tutulur.
   - `ogretmen.py`: ısı haritası ve öneri kuralları (aşama geçişi, sık mola, anlatıcı adayı, sınıf geneli).
-  - `ai.py`: Anthropic/OpenAI httpx ile, 8 sn zaman aşımı, Pydantic şeması, yasak etiket kelimeleri,
+  - `ai.py`: Anthropic/OpenAI httpx ile, 8 sn zaman aşımı, Pydantic şeması, yasak etiket ve yargı kelimeleri
+    (köprü kartı `llm_kart`, anlatma provası `prova_geri_bildirimi`),
     başarısızlıkta `data/yedek_kartlar.json`. Canlı LLM henüz hiç denenmedi (anahtar yok).
   - `backend/app/` eski üniversite iskeleti (BKT); `app/main.py` yeni uygulamayı yeniden dışa aktarır.
 - Frontend: React 19 + Vite + TypeScript, düz CSS (`src/styles.css`), saniyede bir yoklama (WebSocket yok).
   - `src/birlikte-oyna/`: Birlikte Oyna sayfası ve adım bileşenleri; `adim-rehberi/` şeritteki 1-5 düğmelerinin panelleri.
-  - `src/ogretmen/`: öğrenci kartı, kademeli yönetim, ikili geçmişi.
+  - `src/hazirlik/`: Hazırlık sayfası ve dört istasyon (tur, prova ısınması, sohbet kalıpları, anlatma provası).
+  - `src/ogretmen/`: öğrenci kartı (Hazırlık sayıları dahil), kademeli yönetim, ikili geçmişi.
   - `src/pages/`: Keşfet (ana sayfa), Etkinlikler, Arkadaşlarım, Profil, Öğretmen, Kısa teşhis.
   - Sade görünüm, hareketi azalt, ses ayarları `App.tsx`'te; mobilde alt sekme çubuğu.
 
 ## Demo akışı (3 dakika)
+0. (İsteğe bağlı, 30 sn) Hazırlık: Deniz prova arkadaşıyla bir ısınma provası oynar; kartta "Prova arkadaşı bir bilgisayar programıdır" yazar.
 1. Birlikte Oyna: Deniz ve Ada tercihlerini görür, "Bugün ne olacak?" planını açar, ikisi de "Hazırım, başlayalım".
 2. Isınma: ipuçlarını paylaşıp Çınar İstasyonu'nu seçerler. Deniz başarı kartında **Hazırım**'a basar.
 3. Öğretmen kararı: "Deniz Aşama 2'ye geçmeye hazır olabilir" → Uygula (Öğretmen sekmesi ya da Birlikte Oyna'daki kart).

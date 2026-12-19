@@ -27,6 +27,13 @@ export const EvIkon = () => (
   </Ikon>
 );
 
+/** Hazırlık köşesi: köprü taşı biçiminde bir kemer. */
+export const HazirlikIkon = () => (
+  <Ikon>
+    <path d="M4 20v-7a8 8 0 0 1 16 0v7h-5v-6a3 3 0 0 0-6 0v6Z" />
+  </Ikon>
+);
+
 export const OyunIkon = () => (
   <Ikon>
     <path d="M7 7h10a4.5 4.5 0 0 1 4.3 5.8l-1.1 3.7a2.4 2.4 0 0 1-4 1L14 15.3h-4l-2.2 2.2a2.4 2.4 0 0 1-4-1l-1.1-3.7A4.5 4.5 0 0 1 7 7Z" fill="currentColor" stroke="none" />
