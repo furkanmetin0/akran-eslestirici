@@ -42,6 +42,7 @@ class HamleIn(BaseModel):
         "anlama_kontrolu",
         "mola",
         "devam",
+        "ayril",
     ]
     deger: str | int | None = None
 
@@ -53,6 +54,7 @@ class KartIn(BaseModel):
 
 class KararIn(BaseModel):
     karar: Literal["uygula", "yok_say"]
+    gerekce: str | None = None  # öğretmenin isteğe bağlı kısa notu
 
 
 class HazirimIn(BaseModel):

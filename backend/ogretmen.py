@@ -5,27 +5,56 @@
 
 import engine
 import state
+from ogretmen_paneli import gecis
+
+SIK_MOLA_ESIGI = 2  # son 3 oturumda mola + erken ayrılma bundan fazlaysa
+
+
+ASAMA_METNI = {
+    0: "Aşama 1'e (ısınma oyunları) geçmeye hazır olabilir.",
+    1: "Aşama 2'ye (ders köprüsü) geçmeye hazır olabilir.",
+    2: "Aşama 3'e (sınıfa katılım) geçmeye hazır olabilir.",
+}
 
 
 def _asama_gecisi(o):
-    kp, k = o["kademeli_program"], o["katilim"]
-    if (
-        kp.get("aktif")
-        and kp["asama"] < 3
-        and k["tamamlanan_oturum"] >= 3
-        and k["mola"] <= 1
-        and k["hazirim"]
-    ):
-        return {
-            "id": f"asama-{o['id']}",
-            "ogrenci": o["id"],
-            "tur": "asama_gecisi",
-            "metin": f"{o['ad']} Aşama {kp['asama'] + 1}'ye geçmeye hazır olabilir.",
-            "dayanak": (
-                f"{k['tamamlanan_oturum']} oturuma dayanıyor; "
-                f'{k["mola"]} mola; öğrenci "hazırım" dedi'
-            ),
-        }
+    """Koşullar ogretmen_paneli/gecis.py'de; burada yalnızca öneri kartına dönüşür."""
+    kp = o["kademeli_program"]
+    if not kp.get("aktif") or kp["asama"] >= 3 or not gecis.hazir_mi(o["id"]):
+        return None
+    return {
+        "id": f"asama-{o['id']}-{kp['asama']}",
+        "ogrenci": o["id"],
+        "tur": "asama_gecisi",
+        "metin": f"{o['ad']} {ASAMA_METNI[kp['asama']]}",
+        "dayanak": gecis.dayanak(o["id"]),
+    }
+
+
+def _sik_mola(o):
+    """Son 3 oturumda sık mola ya da erken ayrılma: eşi değiştirmek ya da önceki aşamaya dönmek."""
+    son = [k for k in state.GECMIS if o["id"] in k["ogrenciler"]][-3:]
+    mola = sum(k["molalar"].get(o["id"], 0) for k in son)
+    ayrilma = sum(1 for k in son if k["ayrilan"] == o["id"])
+    if len(son) < 2 or mola + ayrilma <= SIK_MOLA_ESIGI:
+        return None
+    kp = o["kademeli_program"]
+    geri = kp.get("aktif") and kp["asama"] > 0
+    return {
+        "id": f"mola-{o['id']}-{len(state.GECMIS)}",
+        "ogrenci": o["id"],
+        "tur": "sik_mola",
+        "metin": (
+            f"{o['ad']} son oturumlarda sık mola verdi; "
+            + (
+                "eşini değiştirmeyi ya da bir önceki aşamaya dönmeyi düşünebilirsiniz."
+                if geri
+                else "eşini değiştirmeyi ya da oturumları kısaltmayı düşünebilirsiniz."
+            )
+        ),
+        "dayanak": f"Son {len(son)} oturumda {mola} mola, {ayrilma} erken ayrılma",
+        "uygula_etkisi": "Önceki aşamaya döner" if geri else None,
+    }
 
 
 def _anlatici_adaylari(ogrenciler):
@@ -79,7 +108,12 @@ def _sinif_geneli(ogrenciler):
 
 def oneriler():
     ogr = list(state.SINIF.values())
-    hepsi = [x for x in map(_asama_gecisi, ogr) if x] + _anlatici_adaylari(ogr) + _sinif_geneli(ogr)
+    hepsi = (
+        [x for x in map(_asama_gecisi, ogr) if x]
+        + [x for x in map(_sik_mola, ogr) if x]
+        + _anlatici_adaylari(ogr)
+        + _sinif_geneli(ogr)
+    )
     return [x for x in hepsi if x["id"] not in state.KARARLAR]
 
 
@@ -90,7 +124,11 @@ def ozet():
             a["id"]: sum(1 for o in ogr if o["skorlar"][a["id"]] < engine.GAP)
             for a in state.KONU["adimlar"]
         },
-        "sinif_koprusu": {**state.KOPRU, "tamamlandi": state.KOPRU["tas"] >= state.KOPRU["hedef"]},
+        "sinif_koprusu": {
+            "tas": state.KOPRU["tas"],
+            "hedef": state.KOPRU["hedef"],
+            "tamamlandi": state.KOPRU["tas"] >= state.KOPRU["hedef"],
+        },
         "oneriler": oneriler(),
         "ogrenciler": [
             {
@@ -107,13 +145,8 @@ def ozet():
     }
 
 
-def karar_ver(oneri_id, karar):
-    oneri = next((x for x in oneriler() if x["id"] == oneri_id), None)
-    if not oneri:
-        return None
-    if karar == "uygula" and oneri["tur"] == "asama_gecisi":
-        o = state.SINIF[oneri["ogrenci"]]
-        o["kademeli_program"]["asama"] += 1
-        o["katilim"]["hazirim"] = False
-    state.KARARLAR[oneri_id] = karar
-    return {"oneri": oneri, "karar": karar}
+def karar_ver(oneri_id, karar, gerekce=None):
+    """Geriye uyum: karar mantığı birlikte_oyna/ogretmen_karari.py dosyasında."""
+    from birlikte_oyna import ogretmen_karari
+
+    return ogretmen_karari.karar_ver(oneri_id, karar, gerekce)

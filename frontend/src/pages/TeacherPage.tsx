@@ -1,6 +1,7 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import { SinifKoprusu, skorSinifi, skorYaz } from "../components/Visuals";
+import { OgrenciKarti } from "../ogretmen/OgrenciKarti";
 import type { Sinif } from "../types";
 import { usePolling } from "../usePolling";
 
@@ -11,6 +12,12 @@ export function TeacherPage({ sinif }: { sinif: Sinif }) {
   const eslesme = usePolling(useCallback(() => api.eslestir(), []), 4000);
   const [islemde, setIslemde] = useState<string | null>(null);
   const [geriBildirim, setGeriBildirim] = useState<string | null>(null);
+  // Öğrenciler tablosunda adına tıklanan öğrencinin kartı açılır.
+  const [seciliOgrenci, setSeciliOgrenci] = useState<string | null>(null);
+  const kartRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (seciliOgrenci) kartRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [seciliOgrenci]);
 
   const adlar = Object.fromEntries(sinif.ogrenciler.map((o) => [o.id, o.ad]));
   const veri = ozet.veri;
@@ -37,6 +44,27 @@ export function TeacherPage({ sinif }: { sinif: Sinif }) {
 
   return (
     <div className="ogretmen">
+      <header className="ogretmen__baslik">
+        <h1>Öğretmen paneli</h1>
+        <p>
+          Isı haritası ve öneriler bir dakikada okunur. Öğrencinin adına tıklayınca öğrenci kartı açılır: aşama, tanıdık
+          akran grubu, katılım ve ikili geçmişi.
+        </p>
+      </header>
+
+      {seciliOgrenci && (
+        <div ref={kartRef} className="ogretmen__kart">
+          <OgrenciKarti
+            ogrenciId={seciliOgrenci}
+            onKapat={() => setSeciliOgrenci(null)}
+            onDegisti={() => {
+              ozet.yenile();
+              eslesme.yenile();
+            }}
+          />
+        </div>
+      )}
+
       <section className="ogretmen__harita yuzey" aria-labelledby="harita-baslik">
         <h2 id="harita-baslik">Sınıfın açık haritası</h2>
         <p className="aciklama-metni">Her adımda açığı olan öğrenci sayısı (skor 0,50'nin altında).</p>
@@ -77,6 +105,11 @@ export function TeacherPage({ sinif }: { sinif: Sinif }) {
               <li key={o.id} className={`oneri oneri--${o.tur}`}>
                 <p className="oneri__metin">{o.metin}</p>
                 <p className="oneri__dayanak">Dayandığı veri: {o.dayanak}</p>
+                {o.ogrenci && (
+                  <button type="button" className="metin-dugmesi" onClick={() => setSeciliOgrenci(o.ogrenci)}>
+                    {adlar[o.ogrenci]} adlı öğrencinin kartını aç
+                  </button>
+                )}
                 <div className="dugme-sirasi">
                   <button
                     type="button"
@@ -121,8 +154,17 @@ export function TeacherPage({ sinif }: { sinif: Sinif }) {
             </thead>
             <tbody>
               {veri.ogrenciler.map((o) => (
-                <tr key={o.id}>
-                  <th scope="row">{o.ad}</th>
+                <tr key={o.id} className={seciliOgrenci === o.id ? "secili-satir" : undefined}>
+                  <th scope="row">
+                    <button
+                      type="button"
+                      className="metin-dugmesi metin-dugmesi--ad"
+                      aria-expanded={seciliOgrenci === o.id}
+                      onClick={() => setSeciliOgrenci(seciliOgrenci === o.id ? null : o.id)}
+                    >
+                      {o.ad}
+                    </button>
+                  </th>
                   {sinif.adimlar.map((a) => (
                     <td key={a.id}>
                       <span className={`skor ${skorSinifi(o.skorlar[a.id])}`}>{skorYaz(o.skorlar[a.id])}</span>

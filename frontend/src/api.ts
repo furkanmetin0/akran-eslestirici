@@ -1,6 +1,16 @@
 // Backend ile konuşan tek dosya. Vite geliştirme sunucusu /api isteklerini FastAPI'ye yönlendirir.
 import type {
+  AdimRehberi,
+  KesifHikayesi,
+  OgrenciKarti,
+  AkisAdimId,
+  Akis,
+  BugunPlani,
   Cift,
+  KararKaydi,
+  KararOzeti,
+  KopruDurumu,
+  TercihOzeti,
   Konu,
   OgretmenOzeti,
   Ogrenci,
@@ -45,10 +55,11 @@ export type HamleTuru =
   | "ortak_gorev"
   | "anlama_kontrolu"
   | "mola"
-  | "devam";
+  | "devam"
+  | "ayril";
 
 export const api = {
-  saglik: () => istek<{ durum: string; llm: boolean }>("/saglik"),
+  saglik: () => istek<{ durum: string; llm?: boolean; surum?: string }>("/saglik"),
   sinif: () => istek<Sinif>("/class"),
   konu: () => istek<Konu>("/topic"),
   ogrenci: (id: string) => istek<Ogrenci>(`/students/${id}`),
@@ -73,4 +84,44 @@ export const api = {
   oneriKarari: (id: string, karar: "uygula" | "yok_say") =>
     istek(`/teacher/suggestions/${id}`, { method: "POST", body: { karar } }),
   sifirla: () => istek<{ ok: boolean }>("/reset", { method: "POST" }),
+
+  // Birlikte Oyna: beş adımın uçları (backend/birlikte_oyna/router.py)
+  akis: (id: string) => istek<Akis>(`/play/flow/${id}`),
+  tercihOzeti: (id: string) => istek<TercihOzeti>(`/play/preferences/${id}`),
+  plan: (id: string, es?: string) =>
+    istek<BugunPlani>(`/play/plan/${id}${es ? `?es=${encodeURIComponent(es)}` : ""}`),
+  kararOzeti: (id: string) => istek<KararOzeti>(`/play/decisions?ogrenci=${encodeURIComponent(id)}`),
+  kararVer: (oneriId: string, karar: "uygula" | "yok_say", gerekce?: string) =>
+    istek<{ kayit: KararKaydi }>(`/play/decisions/${oneriId}`, { method: "POST", body: { karar, gerekce } }),
+  kararGeriAl: () => istek<KararKaydi>("/play/decisions/undo", { method: "POST" }),
+  kopru: () => istek<KopruDurumu>("/play/bridge"),
+  rehber: (adim: AkisAdimId, ogrenci: string) =>
+    istek<AdimRehberi>(`/play/steps/${adim}?ogrenci=${encodeURIComponent(ogrenci)}`),
+  // Kademeli köprü: öğrencinin düğmeleri
+  hazirimBildir: (id: string, hazirim = true) =>
+    istek<Ogrenci["katilim"]>(`/play/ready/${id}`, { method: "PUT", body: { hazirim } }),
+  kesif: (id: string) => istek<KesifHikayesi>(`/play/discovery/${id}`),
+  kesifTamam: (id: string) => istek<KesifHikayesi>(`/play/discovery/${id}/complete`, { method: "POST" }),
+  rolTercihi: (id: string, dinlemek: boolean) =>
+    istek<{ dinlemek: boolean }>(`/play/role/${id}`, { method: "PUT", body: { dinlemek } }),
+  tesekkur: (oturumId: string, ogrenci: string, secenek: string) =>
+    istek<Oturum>(`/play/sessions/${oturumId}/thanks`, { method: "POST", body: { ogrenci, secenek } }),
+
+  // Öğretmen paneli: öğrenci kartı ve kademeli program yönetimi
+  ogrenciKarti: (id: string) => istek<OgrenciKarti>(`/teacher/students/${id}`),
+  programAyarla: (
+    id: string,
+    aktif: boolean,
+    secenek: { gerekce?: string; aile_onayi?: boolean; ogrenci_onayi?: boolean } = {},
+  ) => istek<OgrenciKarti>(`/teacher/students/${id}/program`, { method: "PUT", body: { aktif, ...secenek } }),
+  tanidikAyarla: (id: string, akranlar: string[], akran_onayi: boolean) =>
+    istek<OgrenciKarti>(`/teacher/students/${id}/familiar`, { method: "PUT", body: { akranlar, akran_onayi } }),
+  asamaAdim: (id: string, yon: "ileri" | "geri", gerekce?: string) =>
+    istek<OgrenciKarti>(`/teacher/students/${id}/stage`, { method: "POST", body: { yon, gerekce } }),
+
+  demoAtla: (adim: AkisAdimId, ogrenci: string) =>
+    istek<{ hedef: AkisAdimId; oturum: string | null }>(`/play/demo/jump/${adim}`, {
+      method: "POST",
+      body: { ogrenci },
+    }),
 };

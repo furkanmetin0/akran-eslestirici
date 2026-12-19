@@ -9,12 +9,66 @@
     "hazir_cumleler": ["Benim ipucum şu:", "Senin ipucun ne?", "Sanırım cevap bu.", "Bir daha bakalım."]
   },
   {
+    "id": "tren-2", "tema": "trenler", "ad": "Yarım harita: Yük treni",
+    "hedef": "Yük treni hangi perona yanaşacak?",
+    "secenekler": ["Peron 2 (sarı tabela, 3 vagon)", "Peron 3 (yeşil tabela, 5 vagon)", "Peron 4 (yeşil tabela, 6 vagon)", "Peron 5 (sarı tabela, 6 vagon)"],
+    "dogru": 2,
+    "ipuclari_a": [{"id": "a1", "metin": "Peronun tabelası yeşildir."}, {"id": "a2", "metin": "Peron numarası 2'den büyüktür."}],
+    "ipuclari_b": [{"id": "b1", "metin": "Trende 6 vagon vardır."}, {"id": "b2", "metin": "Peron numarası 6'dan küçüktür."}],
+    "hazir_cumleler": ["Benim ipucum şu:", "Senin ipucun ne?", "Sanırım cevap bu.", "Bir daha bakalım."]
+  },
+  {
     "id": "uzay-1", "tema": "uzay", "ad": "Yarım harita: İniş noktası",
     "hedef": "Uzay aracı hangi gezegene inecek?",
     "secenekler": ["Gezegen 3 (mavi, 2 uydu)", "Gezegen 5 (kırmızı, 4 uydu)", "Gezegen 6 (mavi, 4 uydu)", "Gezegen 9 (mavi, 1 uydu)"],
     "dogru": 2,
     "ipuclari_a": [{"id": "a1", "metin": "Gezegen mavidir."}, {"id": "a2", "metin": "Gezegenin numarası 8'den küçüktür."}],
     "ipuclari_b": [{"id": "b1", "metin": "Gezegenin uydu sayısı 3'ten fazladır."}, {"id": "b2", "metin": "Gezegenin numarası çift sayıdır."}],
+    "hazir_cumleler": ["Benim ipucum şu:", "Senin ipucun ne?", "Sanırım cevap bu.", "Bir daha bakalım."]
+  },
+  {
+    "id": "uzay-2", "tema": "uzay", "ad": "Yarım harita: Mektup uydusu",
+    "hedef": "Uzay postası hangi uyduya gidecek?",
+    "secenekler": ["Uydu A (2 krater, buzlu)", "Uydu B (5 krater, kayalık)", "Uydu C (4 krater, buzlu)", "Uydu D (4 krater, kayalık)"],
+    "dogru": 2,
+    "ipuclari_a": [{"id": "a1", "metin": "Uydunun yüzeyi buzludur."}, {"id": "a2", "metin": "Uyduda en az bir krater vardır."}],
+    "ipuclari_b": [{"id": "b1", "metin": "Krater sayısı 3'ten fazladır."}, {"id": "b2", "metin": "Krater sayısı çift sayıdır."}],
+    "hazir_cumleler": ["Benim ipucum şu:", "Senin ipucun ne?", "Sanırım cevap bu.", "Bir daha bakalım."]
+  },
+  {
+    "id": "hayvan-1", "tema": "hayvanlar", "ad": "Yarım harita: Kayıp kedi",
+    "hedef": "Kayıp kedi hangi bahçede saklanıyor?",
+    "secenekler": ["Bahçe 1 (elma ağacı, 3 kulübe)", "Bahçe 2 (armut ağacı, 4 kulübe)", "Bahçe 3 (elma ağacı, 4 kulübe)", "Bahçe 4 (elma ağacı, 2 kulübe)"],
+    "dogru": 2,
+    "ipuclari_a": [{"id": "a1", "metin": "Bahçede elma ağacı vardır."}, {"id": "a2", "metin": "Bahçenin numarası tek sayıdır."}],
+    "ipuclari_b": [{"id": "b1", "metin": "Bahçede 4 kulübe vardır."}, {"id": "b2", "metin": "Bahçenin numarası 4'ten küçüktür."}],
+    "hazir_cumleler": ["Benim ipucum şu:", "Senin ipucun ne?", "Sanırım cevap bu.", "Bir daha bakalım."]
+  },
+  {
+    "id": "hayvan-2", "tema": "hayvanlar", "ad": "Yarım harita: Kuşların gölü",
+    "hedef": "Göçmen kuşlar hangi göle konacak?",
+    "secenekler": ["Mavi göl (8 nilüfer, kuzeyde)", "Yeşil göl (6 nilüfer, güneyde)", "Sarı göl (6 nilüfer, kuzeyde)", "Mor göl (9 nilüfer, güneyde)"],
+    "dogru": 2,
+    "ipuclari_a": [{"id": "a1", "metin": "Göl kuzeydedir."}, {"id": "a2", "metin": "Gölde 10'dan az nilüfer vardır."}],
+    "ipuclari_b": [{"id": "b1", "metin": "Gölde tam 6 nilüfer vardır."}, {"id": "b2", "metin": "Nilüfer sayısı çift sayıdır."}],
+    "hazir_cumleler": ["Benim ipucum şu:", "Senin ipucun ne?", "Sanırım cevap bu.", "Bir daha bakalım."]
+  },
+  {
+    "id": "blok-1", "tema": "blok_dunyasi", "ad": "Yarım harita: Hazine kulesi",
+    "hedef": "Hazine hangi kulenin tepesinde?",
+    "secenekler": ["Kule 2 (taş, 5 kat)", "Kule 3 (ahşap, 6 kat)", "Kule 4 (taş, 6 kat)", "Kule 7 (taş, 3 kat)"],
+    "dogru": 2,
+    "ipuclari_a": [{"id": "a1", "metin": "Kule taştan yapılmıştır."}, {"id": "a2", "metin": "Kulenin 4'ten fazla katı vardır."}],
+    "ipuclari_b": [{"id": "b1", "metin": "Kat sayısı çift sayıdır."}, {"id": "b2", "metin": "Kule numarası 5'ten küçüktür."}],
+    "hazir_cumleler": ["Benim ipucum şu:", "Senin ipucun ne?", "Sanırım cevap bu.", "Bir daha bakalım."]
+  },
+  {
+    "id": "blok-2", "tema": "blok_dunyasi", "ad": "Yarım harita: Köprü yeri",
+    "hedef": "Blok köprü hangi nehrin üstüne kurulacak?",
+    "secenekler": ["Nehir 1 (12 blok geniş, kumlu kıyı)", "Nehir 2 (8 blok geniş, çimenli kıyı)", "Nehir 3 (10 blok geniş, kumlu kıyı)", "Nehir 4 (8 blok geniş, kumlu kıyı)"],
+    "dogru": 3,
+    "ipuclari_a": [{"id": "a1", "metin": "Nehrin kıyısı kumludur."}, {"id": "a2", "metin": "Nehir 11 bloktan daha dardır."}],
+    "ipuclari_b": [{"id": "b1", "metin": "Nehir tam 8 blok genişliğindedir."}, {"id": "b2", "metin": "Nehrin numarası 1'den büyüktür."}],
     "hazir_cumleler": ["Benim ipucum şu:", "Senin ipucun ne?", "Sanırım cevap bu.", "Bir daha bakalım."]
   }
 ]
