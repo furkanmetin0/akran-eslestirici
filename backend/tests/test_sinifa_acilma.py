@@ -116,6 +116,7 @@ def test_onayda_secilen_ilk_yeni_arkadas_kaydedilir_ve_eslesmede_one_cikar():
     oneri = _asama3_onerisi()
     r = c.post(f"/api/play/decisions/{oneri['id']}", json={"karar": "uygula", "yeni_arkadas": "P6"})
     assert r.status_code == 200
+    assert r.json()["kayit"]["etki"]["yeni_arkadas_ad"] == "Furkan"
     kp = state.SINIF["P7"]["kademeli_program"]
     assert kp["asama"] == 3 and kp["ilk_yeni_arkadas"] == "P6"
     ilk = eslesme.ciftler("P7")[0]

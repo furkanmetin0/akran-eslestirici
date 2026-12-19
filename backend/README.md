@@ -31,6 +31,7 @@ uvicorn main:app --reload       # http://127.0.0.1:8000/docs
 |---|---|
 | `ogrenci_karti.py` | Öğrenci kartı: adım skorları ve değişimi, katılım (mola, erken ayrılma, anlatıcılık), aşama çizelgesi ve geçmişi, tanıdık akran grubu, ikili geçmişi |
 | `kademeli.py` | Kademeli programa alma ve çıkarma, tanıdık akran grubu (1-3 kişi), aşamayı ileri ya da geri alma; her değişiklik gerekçesiyle kayda geçer |
+| `sinifa_acilma.py` | Aşama 2 → 3: öğrencinin "Sınıfa açılma" kartı (anlatma provası, tanıdık arkadaşla ısınma, ders köprüsü oturumu), ilk yeni arkadaş adayları (tanıdık grubun dışında, eşleştirme skoru pozitif, iki yönlü olan önce) ve öğretmenin seçimi |
 | `router.py` | `GET /api/teacher/students/{id}`, `PUT .../program`, `PUT .../familiar`, `POST .../stage` |
 
 Kademeli köprüyle ilgili diğer kurallar:
@@ -90,7 +91,9 @@ Arayüzdeki Birlikte Oyna sekmesinin beş adımı; her adımın kendi dosyası v
 | `GET /api/play/plan/{id}?es=P1` | "Bugün ne olacak?" kartı (es verilirse o arkadaşla) |
 | `GET /api/play/warmup/games?tema=uzay` | Isınma oyunları (cevapsız) |
 | `GET /api/play/decisions?ogrenci=P7` | Bekleyen öneri, son karar, geçmiş |
-| `POST /api/play/decisions/{id}` | `{"karar":"uygula","gerekce":"..."}` |
+| `POST /api/play/decisions/{id}` | `{"karar":"uygula","gerekce":"...","yeni_arkadas":"P5"}`; `yeni_arkadas` yalnızca Aşama 2 → 3 önerisinde ve önerideki adaylardan biri (aksi 409) |
+| `GET /api/play/class-opening/{id}` | Sınıfa açılma kartı: adımlar, sıradaki adım, durum (`yolda`, `onay_bekliyor`, `acildi`) |
+| `POST /api/play/stage/{id}/back` | Öğrenci önceki aşamaya döner (açıklama istenmez, kayda `ogrenci` kaynağıyla geçer) |
 | `POST /api/play/decisions/undo` | Son kararı geri al |
 | `GET /api/play/bridge` | Köprü: taşlar (adlarla), mesaj, kalan taş |
 | `GET /api/play/steps/{adim}?ogrenci=P7` | Adım rehberi (şeritteki 1-5 düğmeleri): amaç, kim ne yapar, kurallar, öğretmene not, canlı veri |

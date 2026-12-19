@@ -73,6 +73,7 @@ def karar_ver(oneri_id, karar, gerekce=None, yeni_arkadas=None):
             )
             if etki["yeni_asama"] == 3 and yeni_arkadas:
                 etki["yeni_arkadas"] = yeni_arkadas
+                etki["yeni_arkadas_ad"] = state.SINIF[yeni_arkadas]["ad"]
                 etki["onceki_yeni_arkadas"] = sinifa_acilma.ilk_arkadas_ayarla(
                     o["id"], yeni_arkadas
                 )

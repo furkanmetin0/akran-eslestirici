@@ -1,26 +1,23 @@
-import { type ReactElement, useState } from "react";
+import { useCallback, useState } from "react";
 import { api } from "../api";
+import { Avatar } from "../components/Avatar";
+import { OkIkon } from "../components/Icons";
+import { type Duygu, Yuz } from "../components/Illustrations";
+import { BugunKarti } from "../cocuk-alani/BugunKarti";
+import { SinifaAcilmaKarti } from "../cocuk-alani/SinifaAcilmaKarti";
+import { TanidikArkadaslar } from "../cocuk-alani/TanidikArkadaslar";
+import { YeniAsamaKarti } from "../cocuk-alani/YeniAsamaKarti";
+import { YolHaritasi } from "../cocuk-alani/YolHaritasi";
 import { BEN, type Sayfa } from "../sabitler";
-import { OkIkon, RoketIkon } from "../components/Icons";
-import {
-  type Duygu,
-  HaritaResmi,
-  HeroSahnesi,
-  HeroTepe,
-  Isiltilar,
-  KesirIkonu,
-  KitapIkonu,
-  KopruResmi,
-  PaletIkonu,
-  SekillerIkonu,
-  YapbozResmi,
-  Yuz,
-} from "../components/Illustrations";
-import { ProvaTasi } from "../hazirlik/ProvaArkadasiRozeti";
 import type { Sinif } from "../types";
 import { usePolling } from "../usePolling";
 
-type Renk = "mavi" | "yesil" | "lila" | "seftali";
+/**
+ * Çocuk alanı (ana sayfa). Herkes buradan girer; ayrı bir giriş ya da bölüm yoktur.
+ * Öğretmen öğrenciyi kademeli programa aldıysa sayfa kendiliğinden yol haritasını,
+ * tanıdık arkadaşları ve "Sınıfa açılma" kartını da gösterir.
+ * Sade görünümde yalnızca şimdiki görev ve tek düğme üstte kalır; diğer sayfalar altta yazıyla listelenir.
+ */
 
 const DUYGULAR: { id: Duygu; ad: string }[] = [
   { id: "mutlu", ad: "Mutlu" },
@@ -29,187 +26,269 @@ const DUYGULAR: { id: Duygu; ad: string }[] = [
   { id: "uzgun", ad: "Üzgün" },
 ];
 
+const DUYGU_CEVABI: Record<Duygu, string> = {
+  mutlu: "Harika! Hazırsan arkadaşınla birlikte oynayabilirsin.",
+  sakin: "Güzel. Hazır olduğunda “Bugün ne olacak?” kartına bak.",
+  endiseli: "Bu çok normal. Önce bugün ne olacağını görmek iyi gelebilir. Ekranı da sadeleştirebilirsin.",
+  uzgun: "Söylediğin için teşekkürler. İstediğin an mola verebilirsin; öğretmenine de yazabilirsin.",
+};
+
+const OYUN_DUNYASI: { ad: string; alt: string; etiket: string; resim: string; hedef: Sayfa }[] = [
+  {
+    ad: "Tren Haritası",
+    alt: "Yarım ipuçlarını birleştir, doğru istasyonu seç.",
+    etiket: "Isınma · 2 kişi",
+    resim: "/cizimler/tren-haritasi.jpg",
+    hedef: "oyna",
+  },
+  {
+    ad: "Uzay Haritası",
+    alt: "Gezegenler arasında ipucu paylaş.",
+    etiket: "Isınma · 2 kişi",
+    resim: "/cizimler/uzay-haritasi.jpg",
+    hedef: "oyna",
+  },
+  {
+    ad: "Kesir İstasyonu",
+    alt: "Anlat, dinle, köprü taşını koy.",
+    etiket: "Uzman istasyonu",
+    resim: "/cizimler/kesir-istasyonu.jpg",
+    hedef: "etkinlikler",
+  },
+];
+
+function durumAdi(skor: number) {
+  if (skor >= 0.75) return { ad: "Güçlü", sinif: "guclu" };
+  if (skor < 0.5) return { ad: "Açık", sinif: "acik" };
+  return { ad: "Gelişiyor", sinif: "orta" };
+}
+
 export function HomePage({
   sinif,
   git,
+  sade,
   setSade,
   setHareketsiz,
 }: {
   sinif: Sinif | null;
   git: (s: Sayfa) => void;
+  sade: boolean;
   setSade: (x: boolean) => void;
   setHareketsiz: (x: boolean) => void;
 }) {
   const [duygu, setDuygu] = useState<Duygu | null>(null);
-  const eslesme = usePolling(sinif ? () => api.eslestir(BEN) : null, 5000, sinif ? "var" : "");
-  const ogretmen = usePolling(sinif ? api.ogretmen : null, 5000, sinif ? "var" : "");
+  const [hata, setHata] = useState<string | null>(null);
+  const plan = usePolling(sinif ? () => api.plan(BEN) : null, 4000, sinif ? "var" : "");
+  const acilma = usePolling(
+    useCallback(() => api.sinifaAcilma(BEN), []),
+    3000,
+  );
+  const ogretmen = usePolling(sinif ? api.ogretmen : null, 6000, sinif ? "var" : "");
 
+  const ben = sinif?.ogrenciler.find((o) => o.id === BEN);
   const adlar = Object.fromEntries((sinif?.ogrenciler ?? []).map((o) => [o.id, o.ad]));
-  const cift = eslesme.veri?.ciftler[0];
-  const esId = cift ? (cift.ogrenci_a === BEN ? cift.ogrenci_b : cift.ogrenci_a) : null;
+  const kp = ben?.kademeli_program;
+  const kademeli = !!kp?.aktif;
+  const asama = acilma.veri?.asama ?? kp?.asama ?? 3;
+  const p = plan.veri;
   const kopru = ogretmen.veri?.sinif_koprusu;
+  const odakAdim = p?.var && p.oturum_tipi === "uzman_istasyonu" ? p.odak?.adim : undefined;
 
-  const kartlar: { ad: string; alt: string; renk: Renk; ikon: ReactElement; hedef: Sayfa }[] = [
-    { ad: "Renkleri Keşfet", alt: "Temanı ve ekranını seç", renk: "mavi", ikon: <PaletIkonu />, hedef: "profil" },
-    {
-      ad: "Eşini Bul",
-      alt: esId ? `Bugün ${adlar[esId]} ile eşsin` : "Bugünkü arkadaşını gör",
-      renk: "yesil",
-      ikon: <SekillerIkonu />,
-      hedef: "arkadaslar",
-    },
-    { ad: "Kesirleri Tanı", alt: "Kısa testle başlangıcını bul", renk: "lila", ikon: <KesirIkonu />, hedef: "teshis" },
-    { ad: "Birlikte Anlat", alt: "Sırayla anlatın, köprüye taş koyun", renk: "seftali", ikon: <KitapIkonu />, hedef: "oyna" },
-    { ad: "Önce Dene", alt: "Prova arkadaşıyla alıştırma yap", renk: "mavi", ikon: <ProvaTasi boyut={64} />, hedef: "hazirlik" },
-  ];
+  const geriDon = async () => {
+    setHata(null);
+    try {
+      await api.oncekiAsamayaDon(BEN);
+      await Promise.all([acilma.yenile(), plan.yenile()]);
+    } catch (e) {
+      setHata(e instanceof Error ? e.message : "Dönülemedi");
+    }
+  };
 
-  const birlikte: { ad: string; alt: string; resim: ReactElement; hedef: Sayfa }[] = [
-    { ad: "Ortak Oyunlar", alt: "Yarım harita: ipuçlarını birleştirin", resim: <HaritaResmi />, hedef: "oyna" },
-    { ad: "Takım Etkinlikleri", alt: "Uzman istasyonu ve ortak görev", resim: <YapbozResmi />, hedef: "etkinlikler" },
+  const selam = p?.var
+    ? `Bugün ${p.es_ad} ile ${p.baslik.toLocaleLowerCase("tr")}.${
+        p.oturum_tipi === "uzman_istasyonu" && p.odak?.anlatan === BEN ? " Sen anlatacaksın." : ""
+      }`
+    : (p?.mesaj ?? "Bugünkü planın hazırlanıyor.");
+
+  const benimAlanim: { ad: string; alt: string; hedef: Sayfa }[] = [
+    { ad: "Oyunlar", alt: "Tren, uzay ve kesir haritaları.", hedef: "oyna" },
+    { ad: "Hazırlık köşesi", alt: "Prova arkadaşıyla alıştırma yap.", hedef: "hazirlik" },
     {
-      ad: "Sınıf Köprüsü",
-      alt: kopru ? `${kopru.tas} / ${kopru.hedef} taş yerinde` : "Her başarı köprüye bir taş",
-      resim: <KopruResmi />,
+      ad: "Köprü taşları",
+      alt: kopru ? `${kopru.tas} taş kondu, ${Math.max(0, kopru.hedef - kopru.tas)} taş kaldı.` : "Sınıfın köprüsü.",
       hedef: "etkinlikler",
     },
+    { ad: "Arkadaşlarım", alt: "Kim neyi anlatabilir?", hedef: "arkadaslar" },
+    { ad: "Profilim", alt: "Karakterim, hazır cümlelerim ve ayarlar.", hedef: "profil" },
   ];
 
   return (
-    <div className="ana-sayfa">
-      <section className="hero">
-        <HeroTepe />
-        <div className="hero__metin">
-          <h1 className="hero__baslik">
-            <Isiltilar />
-            Herkesin yeri var, oyun hep birlikte güzel!
-          </h1>
-          <p className="hero__alt">Keşfet, paylaş, arkadaşlarınla birlikte öğren.</p>
-          <button type="button" className="dugme dugme--ana dugme--buyuk" onClick={() => git("oyna")}>
-            <RoketIkon />
-            Hemen keşfet
-            <OkIkon />
-          </button>
-        </div>
-        <HeroSahnesi />
-      </section>
-
-      <section className="bolum" aria-labelledby="bugun-baslik">
-        <h2 id="bugun-baslik" className="bolum__baslik bolum__baslik--orta">
-          <Isiltilar />
-          <span className="masaustu">Bugün birlikte ne yapalım?</span>
-          <span className="mobil">Ne yapmak istersin?</span>
-          <Isiltilar ters />
-        </h2>
-        <div className="etkinlik-kartlari">
-          {kartlar.map((k) => (
-            <button key={k.ad} type="button" className={`etkinlik-karti etkinlik-karti--${k.renk}`} onClick={() => git(k.hedef)}>
-              <span className="etkinlik-karti__ikon">{k.ikon}</span>
-              <span className="etkinlik-karti__alt-kisim">
-                <span className="etkinlik-karti__metin">
-                  <span className="etkinlik-karti__ad">{k.ad}</span>
-                  <span className="etkinlik-karti__aciklama">{k.alt}</span>
-                </span>
-                <span className="ok-dairesi">
-                  <OkIkon />
-                </span>
-              </span>
+    <div className={`cocuk-alani${sade ? " cocuk-alani--sade" : ""}`}>
+      <section className="karsilama" aria-labelledby="karsilama-baslik">
+        {ben && <Avatar id={ben.id} ad={ben.ad} boyut={sade ? 72 : 112} />}
+        <div className="karsilama__metin">
+          <p className="ust-etiket">
+            {kademeli && asama < 3 ? `Bugün Aşama ${asama}` : "Bugünkü planın hazır"}
+          </p>
+          <h1 id="karsilama-baslik">Merhaba {ben?.ad ?? ""}!</h1>
+          <p className="karsilama__alt">{selam}</p>
+          <div className="dugme-sirasi">
+            <button type="button" className="dugme dugme--ana dugme--buyuk" onClick={() => git("oyna")}>
+              Hazırım
+              <OkIkon />
             </button>
-          ))}
+            {p?.var && (
+              <span className="karsilama__es">
+                <Avatar id={p.es} ad={p.es_ad} boyut={36} />
+                Arkadaşın da hazır olunca başlar.
+              </span>
+            )}
+          </div>
         </div>
       </section>
 
-      <div className="ana-sayfa__alt">
-        <section className="bolum" aria-labelledby="birlikte-baslik">
-          <h2 id="birlikte-baslik" className="bolum__baslik">
-            <Isiltilar />
-            Arkadaşlarınla birlikte
-          </h2>
-          <div className="resimli-kartlar">
-            {birlikte.map((k) => (
-              <button key={k.ad} type="button" className="resimli-kart" onClick={() => git(k.hedef)}>
-                <span className="resimli-kart__resim">{k.resim}</span>
-                <span className="resimli-kart__alt-kisim">
-                  <span className="resimli-kart__metin">
-                    <span className="resimli-kart__ad">{k.ad}</span>
-                    <span className="resimli-kart__aciklama">{k.alt}</span>
-                  </span>
-                  <span className="ok-dairesi ok-dairesi--cizgi">
-                    <OkIkon />
-                  </span>
-                </span>
-              </button>
-            ))}
-          </div>
-        </section>
+      {hata && (
+        <p className="panel-uyarisi" role="status">
+          {hata}
+        </p>
+      )}
 
-        <section className="bolum duygu-bolumu" aria-labelledby="duygu-baslik">
-          <h2 id="duygu-baslik" className="bolum__baslik">
-            <Isiltilar />
-            Nasıl hissediyorum?
-          </h2>
-          <div className="duygular" role="radiogroup" aria-labelledby="duygu-baslik">
-            {DUYGULAR.map((d) => (
-              <button
-                key={d.id}
-                type="button"
-                role="radio"
-                aria-checked={duygu === d.id}
-                className="duygu"
-                onClick={() => setDuygu(d.id)}
-              >
-                <span className="duygu__yuz">
-                  <Yuz duygu={d.id} />
-                </span>
-                {d.ad}
-              </button>
-            ))}
-          </div>
-          {duygu && (
-            <div className="duygu-cevabi" aria-live="polite">
-              {duygu === "mutlu" && (
-                <>
-                  <p>Harika! Hazırsan arkadaşınla birlikte oynayabilirsin.</p>
-                  <button type="button" className="dugme dugme--kucuk" onClick={() => git("oyna")}>
-                    Birlikte oyna
-                  </button>
-                </>
-              )}
-              {duygu === "sakin" && (
-                <>
-                  <p>Güzel. Kendi hızında, istediğin etkinlikle devam edebilirsin.</p>
-                  <button type="button" className="dugme dugme--kucuk" onClick={() => git("etkinlikler")}>
-                    Etkinliklere bak
-                  </button>
-                </>
-              )}
-              {duygu === "endiseli" && (
-                <>
-                  <p>Bu çok normal. Önce bugün ne olacağını görmek iyi gelebilir. Ekranı da sadeleştirebilirsin.</p>
-                  <button type="button" className="dugme dugme--kucuk" onClick={() => setSade(true)}>
-                    Görünümü sadeleştir
-                  </button>
-                </>
-              )}
-              {duygu === "uzgun" && (
-                <>
-                  <p>Söylediğin için teşekkürler. İstediğin an mola verebilirsin; öğretmenine de yazabilirsin.</p>
+      <div className="cocuk-alani__izgara">
+        <div className="cocuk-alani__ana">
+          {acilma.veri?.durum === "acildi" && kademeli && (
+            <YeniAsamaKarti plan={p ?? null} onHazirim={() => git("oyna")} onDon={geriDon} />
+          )}
+          {p && <BugunKarti plan={p} />}
+          {kademeli && <YolHaritasi asama={asama} onGeri={geriDon} />}
+        </div>
+
+        <aside className="cocuk-alani__yan">
+          {acilma.veri && <SinifaAcilmaKarti veri={acilma.veri} />}
+          {kademeli && kp && (
+            <TanidikArkadaslar arkadaslar={kp.tanidik_akranlar.map((id) => ({ id, ad: adlar[id] ?? id }))} />
+          )}
+
+          <section className="duygu-kutusu yuzey" aria-labelledby="duygu-baslik">
+            <h2 id="duygu-baslik">Bugün nasıl hissediyorsun?</h2>
+            <p className="aciklama-metni">İsteğe bağlı · Kaydedilmez, kimseye gönderilmez.</p>
+            <div className="duygular" role="radiogroup" aria-labelledby="duygu-baslik">
+              {DUYGULAR.map((d) => (
+                <button
+                  key={d.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={duygu === d.id}
+                  className="duygu"
+                  onClick={() => setDuygu(d.id)}
+                >
+                  <span className="duygu__yuz">
+                    <Yuz duygu={d.id} />
+                  </span>
+                  {d.ad}
+                </button>
+              ))}
+            </div>
+            {duygu && (
+              <div className="duygu-cevabi" aria-live="polite">
+                <p>{DUYGU_CEVABI[duygu]}</p>
+                {(duygu === "endiseli" || duygu === "uzgun") && (
                   <button
                     type="button"
                     className="dugme dugme--kucuk"
                     onClick={() => {
                       setSade(true);
-                      setHareketsiz(true);
+                      if (duygu === "uzgun") setHareketsiz(true);
                     }}
                   >
-                    Sakin ekranı aç
+                    Sade modu aç
                   </button>
-                </>
-              )}
-              <p className="duygu-cevabi__not">Seçimin yalnızca bu ekranda kalır, kimseye gönderilmez.</p>
-            </div>
-          )}
-        </section>
+                )}
+              </div>
+            )}
+          </section>
+        </aside>
       </div>
+
+      {sinif && ben && (
+        <section className="yolculuk yuzey" aria-labelledby="yolculuk-baslik">
+          <h2 id="yolculuk-baslik">{sinif.konu} yolculuğum</h2>
+          <ol className="yolculuk__adimlar">
+            {sinif.adimlar.map((a) => {
+              const d = durumAdi(ben.skorlar[a.id] ?? 0);
+              return (
+                <li key={a.id} className={`yolculuk__adim yolculuk__adim--${d.sinif}`}>
+                  <b>{a.id}</b>
+                  <span>{a.ad}</span>
+                  <span className="yolculuk__durum">
+                    {d.ad}
+                    {odakAdim === a.id ? " · bugün" : ""}
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+          <p className="aciklama-metni">Bu harita yalnızca sana görünür.</p>
+        </section>
+      )}
+
+      {sade ? (
+        <nav className="diger-sayfalar" aria-label="Diğer sayfalar">
+          <h2>Diğer sayfalar</h2>
+          <ul>
+            {benimAlanim.map((k) => (
+              <li key={k.ad}>
+                <a
+                  href={`#${k.hedef}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    git(k.hedef);
+                  }}
+                >
+                  {k.ad}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ) : (
+        <>
+          <section className="bolum" aria-labelledby="alan-baslik">
+            <h2 id="alan-baslik">Benim alanım</h2>
+            <div className="alan-kartlari">
+              {benimAlanim.map((k, i) => (
+                <button
+                  key={k.ad}
+                  type="button"
+                  className={`alan-karti alan-karti--${i % 5}`}
+                  onClick={() => git(k.hedef)}
+                >
+                  <span className="alan-karti__ad">{k.ad}</span>
+                  <span className="alan-karti__alt">{k.alt}</span>
+                  <span className="ok-dairesi" aria-hidden="true">
+                    <OkIkon />
+                  </span>
+                </button>
+              ))}
+            </div>
+          </section>
+
+          <section className="bolum" aria-labelledby="dunya-baslik">
+            <h2 id="dunya-baslik">Oyun dünyası</h2>
+            <div className="oyun-dunyasi">
+              {OYUN_DUNYASI.map((o) => (
+                <button key={o.ad} type="button" className="oyun-karti" onClick={() => git(o.hedef)}>
+                  <img src={o.resim} alt="" loading="lazy" />
+                  <span className="oyun-karti__metin">
+                    <span className="oyun-karti__etiket">{o.etiket}</span>
+                    <span className="oyun-karti__ad">{o.ad}</span>
+                    <span className="oyun-karti__alt">{o.alt}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          </section>
+        </>
+      )}
     </div>
   );
 }
