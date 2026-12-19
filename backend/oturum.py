@@ -51,6 +51,7 @@ def olustur(a_id, b_id, tip=None):
         "paylasilan": [],
         "aciklama": None,
         "anlama_kontrolu": None,
+        "ortak_gorev": None,
         "ipucu_acildi": False,
         "mola": None,
         "bitti": False,
@@ -132,7 +133,7 @@ def hamle(o, ogrenci, tur, deger=None):
         raise HamleHatasi("Oturum bitti")
     if o["mola"]:
         raise HamleHatasi("Mola sürüyor")
-    if tur != "anlama_kontrolu" and o["sira"] != ogrenci:
+    if tur not in ("anlama_kontrolu", "ortak_gorev") and o["sira"] != ogrenci:
         raise HamleHatasi("Sıra arkadaşında")
 
     if tur == "ipucu_paylas":
@@ -146,6 +147,17 @@ def hamle(o, ogrenci, tur, deger=None):
         if o["tip"] != "uzman_istasyonu" or ogrenci != o["odak"]["anlatan"]:
             raise HamleHatasi("Açıklamayı anlatan öğrenci yazar")
         o["aciklama"] = str(deger)
+    elif tur == "ortak_gorev":
+        if o["tip"] != "uzman_istasyonu":
+            raise HamleHatasi("Ortak görev yalnızca uzman istasyonunda var")
+        try:
+            secim = int(deger)
+        except (TypeError, ValueError) as e:
+            raise HamleHatasi("Cevap bir seçenek numarası olmalı") from e
+        dogru = secim == o["kart"]["ortak_gorev"]["dogru"]
+        # İkisi birlikte çözer; yanlış cevap can götürmez, tekrar denenir.
+        o["ortak_gorev"] = {"ogrenci": ogrenci, "cevap": secim, "dogru_mu": dogru}
+        return {}
     elif tur == "anlama_kontrolu":
         try:
             secim = int(deger)

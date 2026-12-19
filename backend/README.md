@@ -7,7 +7,7 @@ FastAPI, veritabanı yok: sınıf `data/sinif.json`'dan belleğe yüklenir, `POS
 python -m venv .venv
 .venv\Scripts\activate          # Windows   |   source .venv/bin/activate  (Mac/Linux)
 pip install -r requirements.txt
-python -m pytest -q             # 12 test geçmeli
+python -m pytest -q             # tüm testler geçmeli
 uvicorn main:app --reload       # http://127.0.0.1:8000/docs
 ```
 
@@ -27,6 +27,7 @@ uvicorn main:app --reload       # http://127.0.0.1:8000/docs
 ## Uçlar
 | Uç | Ne yapar |
 |---|---|
+| `GET /api/saglik` | Bağlantı ve LLM durumu |
 | `GET /api/class`, `GET /api/topic`, `GET /api/students/{id}` | Sınıf, konu (cevaplar gizli), tek öğrenci |
 | `PUT /api/students/{id}/preferences` | Tercih profili |
 | `PUT /api/students/{id}/ready` | "Hazırım" düğmesi `{"hazirim": true}` |
@@ -34,7 +35,7 @@ uvicorn main:app --reload       # http://127.0.0.1:8000/docs
 | `POST /api/match` | `{}` sınıfın eşleşmesi, `{"ogrenci_id":"P7"}` o öğrencinin çiftleri |
 | `POST /api/sessions` | `{"ogrenci_a":"P7","ogrenci_b":"P1"}` → oturum. Tip boşsa aşama 1 = `isinma`, değilse `uzman_istasyonu` |
 | `GET /api/sessions/{id}?ogrenci=P7` | Saniyede bir yoklanır. `benim_ipuclarim` yalnızca o öğrencinin ipuçları |
-| `POST /api/sessions/{id}` | Hamle `{"ogrenci","tur","deger"}`. `tur`: `ipucu_paylas` (deger = ipucu id), `hazir_cumle`, `sira_gec`, `aciklama` (anlatan), `anlama_kontrolu` (deger = seçenek no), `mola`, `devam` |
+| `POST /api/sessions/{id}` | Hamle `{"ogrenci","tur","deger"}`. `tur`: `ipucu_paylas` (deger = ipucu id), `hazir_cumle`, `sira_gec`, `aciklama` (anlatan yazar, sıra öğrenene geçer), `ortak_gorev` (iki öğrenci de cevaplar, deger = seçenek no), `anlama_kontrolu` (deger = seçenek no), `mola`, `devam` |
 | `POST /api/bridge-card` | `{"ogrenci_a","ogrenci_b"}` → `kart`, `kaynak` (`llm` ya da `yedek`) |
 | `GET /api/teacher/overview` | `isi_haritasi`, `sinif_koprusu`, `oneriler`, öğrenci özetleri |
 | `POST /api/teacher/suggestions/{id}` | `{"karar":"uygula"}` ya da `{"karar":"yok_say"}` |
@@ -49,5 +50,5 @@ Kurallar: sıra kimdeyse yalnızca o hamle yapar (yoksa 409). Yanlış anlama ko
 4. `POST /api/sessions` P7+P1 → uzman istasyonu, odak M3, anlatan Deniz. Açıklama, sıra geçer, Ada anlama kontrolü → `kopru_tasi`, Ada M3 0.40 → 0.65
 5. `sinif_koprusu.tamamlandi` = true
 
-## Kişi 2 için: LLM'i bağlama
-`ai.py` içindeki `llm_kart(girdi)` fonksiyonunu doldur. `KopruKarti` şemasına uyan bir sözlük döndürmesi yeterli. Hata, geçersiz JSON ya da 8 sn'yi aşan yanıt otomatik olarak yedek karta düşer. API anahtarı ortam değişkeninden okunmalı, koda yazılmamalı.
+## LLM bağlantısı
+`ai.py` içindeki `llm_kart` Anthropic ve OpenAI uyumlu API'leri `httpx` ile çağırır. Ayarlar ortam değişkenlerinden ya da repo kökündeki `.env` dosyasından okunur: `LLM_PROVIDER` (anthropic | openai), `LLM_API_KEY`, `LLM_MODEL` (isteğe bağlı). Prompt `SISTEM_PROMPTU` sabitindedir. Yanıt `KopruKarti` şemasıyla doğrulanır. Tanı ya da etiketleme ifadesi içeren kartlar (`YASAK_IFADELER`) reddedilir. Anahtar yoksa, hata çıkarsa ya da yanıt 8 sn'yi aşarsa yedek kart kullanılır. API anahtarı koda yazılmaz.

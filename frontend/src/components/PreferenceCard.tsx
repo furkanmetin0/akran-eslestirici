@@ -1,0 +1,88 @@
+import type { IlgiAlani, Iletisim, Ogrenci, TercihProfili } from "../types";
+import { TEMA_ADI, YolHaritasi } from "./Visuals";
+
+const ILETISIM: { deger: Iletisim; ad: string }[] = [
+  { deger: "yazili", ad: "Yazarak" },
+  { deger: "hazir_cumle", ad: "Hazır cümlelerle" },
+  { deger: "emoji", ad: "Emojiyle" },
+  { deger: "sozlu", ad: "Konuşarak" },
+];
+
+const TEMALAR: IlgiAlani[] = ["trenler", "uzay", "hayvanlar", "blok_dunyasi"];
+
+export function PreferenceCard({
+  ogrenci,
+  onDegistir,
+  onDevam,
+}: {
+  ogrenci: Ogrenci;
+  onDegistir: (t: TercihProfili) => void;
+  onDevam: () => void;
+}) {
+  const t = ogrenci.tercih_profili;
+  const asama = ogrenci.kademeli_program.aktif ? ogrenci.kademeli_program.asama : 3;
+  const id = ogrenci.id;
+
+  return (
+    <section className="adim-karti" aria-labelledby={`tercih-${id}`}>
+      <h3 id={`tercih-${id}`}>Benim tercihlerim</h3>
+
+      <div className="tercih-satiri">
+        <span className="tercih-satiri__ad" id={`sade-${id}`}>
+          Sade görünüm
+        </span>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={t.sade_mod}
+          aria-labelledby={`sade-${id}`}
+          className="anahtar"
+          onClick={() => onDegistir({ ...t, sade_mod: !t.sade_mod })}
+        >
+          <span className="anahtar__top" />
+          <span className="anahtar__yazi">{t.sade_mod ? "Açık" : "Kapalı"}</span>
+        </button>
+      </div>
+
+      <fieldset className="tercih-grubu">
+        <legend>Arkadaşımla nasıl konuşmak isterim?</legend>
+        <div className="secim-dugmeleri">
+          {ILETISIM.map((s) => (
+            <button
+              key={s.deger}
+              type="button"
+              className="secim"
+              aria-pressed={t.iletisim === s.deger}
+              onClick={() => onDegistir({ ...t, iletisim: s.deger })}
+            >
+              {s.ad}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset className="tercih-grubu">
+        <legend>Dünyamı seçiyorum</legend>
+        <div className="secim-dugmeleri">
+          {TEMALAR.map((tema) => (
+            <button
+              key={tema}
+              type="button"
+              className="secim"
+              aria-pressed={t.ilgi_alani === tema}
+              onClick={() => onDegistir({ ...t, ilgi_alani: tema })}
+            >
+              {TEMA_ADI[tema]}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+
+      <YolHaritasi tema={t.ilgi_alani} asama={asama} sade={t.sade_mod} />
+
+      <button type="button" className="dugme dugme--ana" onClick={onDevam}>
+        Bugün ne yapacağımızı göster
+      </button>
+    </section>
+  );
+}
