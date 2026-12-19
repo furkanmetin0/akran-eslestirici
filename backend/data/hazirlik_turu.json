@@ -38,7 +38,7 @@
   {
     "id": "bitir",
     "baslik": "Bugünlük bitir",
-    "metin": "Bitirmek istersen Bugünlük bitir düğmesine basarsın. Ceza yoktur. Şimdi Bugünlük bitir düğmesine bas.",
+    "metin": "Bitirmek istersen önce Mola ver, sonra Bugünlük bitir düğmesine basarsın. Ceza yoktur. Şimdi Bugünlük bitir düğmesine bas.",
     "hedef": "bitir"
   }
 ]

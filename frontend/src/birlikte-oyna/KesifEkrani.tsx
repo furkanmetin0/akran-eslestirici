@@ -84,6 +84,15 @@ export function KesifEkrani({ ogrenciId, onDegisti }: { ogrenciId: string; onDeg
         ) : null}
       </div>
 
+      {son && (
+        <p className="hazirlik-baglantisi">
+          İstersen önce prova arkadaşıyla deneyebilirsin.{" "}
+          <a className="dugme dugme--sessiz dugme--kucuk" href="#hazirlik">
+            Hazırlık köşesinde dene
+          </a>
+        </p>
+      )}
+
       {h.kesif_tamam && (
         <>
           <p className="panel-uyarisi panel-uyarisi--olumlu">Keşfi tamamladın. {h.sonraki}</p>

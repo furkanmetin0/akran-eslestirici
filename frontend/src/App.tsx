@@ -7,6 +7,7 @@ import {
   AyIkon,
   EvIkon,
   GozIkon,
+  HazirlikIkon,
   KapatIkon,
   MenuIkon,
   OgretmenIkon,
@@ -18,6 +19,7 @@ import {
 import { Logo } from "./components/Illustrations";
 import { ActivitiesPage } from "./pages/ActivitiesPage";
 import { BirlikteOynaSayfasi } from "./birlikte-oyna/BirlikteOynaSayfasi";
+import { HazirlikSayfasi } from "./hazirlik/HazirlikSayfasi";
 import { DiagnosePage } from "./pages/DiagnosePage";
 import { FriendsPage } from "./pages/FriendsPage";
 import { HomePage } from "./pages/HomePage";
@@ -32,6 +34,7 @@ import { usePolling } from "./usePolling";
 const UST_MENU: { id: Sayfa; ad: string; ikon: () => ReactElement }[] = [
   { id: "kesfet", ad: "Keşfet", ikon: EvIkon },
   { id: "oyna", ad: "Birlikte Oyna", ikon: OyunIkon },
+  { id: "hazirlik", ad: "Hazırlık", ikon: HazirlikIkon },
   { id: "etkinlikler", ad: "Etkinlikler", ikon: TakvimIkon },
   { id: "arkadaslar", ad: "Arkadaşlarım", ikon: ArkadasIkon },
   { id: "ogretmen", ad: "Öğretmen", ikon: OgretmenIkon },
@@ -40,6 +43,7 @@ const UST_MENU: { id: Sayfa; ad: string; ikon: () => ReactElement }[] = [
 const ALT_MENU: { id: Sayfa; ad: string; ikon: () => ReactElement }[] = [
   { id: "kesfet", ad: "Ana Sayfa", ikon: EvIkon },
   { id: "oyna", ad: "Oyunlar", ikon: OyunIkon },
+  { id: "hazirlik", ad: "Hazırlık", ikon: HazirlikIkon },
   { id: "arkadaslar", ad: "Arkadaşlar", ikon: ArkadasIkon },
   { id: "profil", ad: "Profil", ikon: ProfilIkon },
 ];
@@ -339,6 +343,7 @@ export default function App() {
         {sinif ? (
           <>
             {sayfa === "oyna" && <BirlikteOynaSayfasi sinif={sinif} sifirlamaSayaci={sifirlamaSayaci} />}
+            {sayfa === "hazirlik" && <HazirlikSayfasi key={sifirlamaSayaci} />}
             {sayfa === "etkinlikler" && <ActivitiesPage sinif={sinif} git={git} />}
             {sayfa === "arkadaslar" && <FriendsPage sinif={sinif} git={git} />}
             {sayfa === "profil" && <ProfilePage git={git} ayarlar={ayarlar} onSifirla={sifirla} baglanti={baglantiYazisi} />}
