@@ -29,6 +29,12 @@ def _ozet(o):
     }
 
 
+@api.get("/saglik")
+def saglik():
+    """Arayüzün sunucuya bağlantıyı denetlediği uç."""
+    return {"durum": "çalışıyor", "llm": bool(ai.os.environ.get("LLM_API_KEY", "").strip())}
+
+
 @api.get("/topic")
 def topic():
     """Konu, adımlar ve teşhis soruları (doğru cevaplar gizli)."""

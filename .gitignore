@@ -3,8 +3,8 @@
 .env.*
 !.env.example
 
-# Öğrenci verisi: pilot verisi asla repoya girmez
-data/
+# Öğrenci verisi: pilot verisi asla repoya girmez (backend/data demo verisidir, repoda kalır)
+data/ham/
 *.csv
 !icerik/**/*.csv
 

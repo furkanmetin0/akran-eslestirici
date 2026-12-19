@@ -34,7 +34,14 @@ class OturumIn(BaseModel):
 class HamleIn(BaseModel):
     ogrenci: str
     tur: Literal[
-        "ipucu_paylas", "hazir_cumle", "sira_gec", "aciklama", "anlama_kontrolu", "mola", "devam"
+        "ipucu_paylas",
+        "hazir_cumle",
+        "sira_gec",
+        "aciklama",
+        "ortak_gorev",
+        "anlama_kontrolu",
+        "mola",
+        "devam",
     ]
     deger: str | int | None = None
 
