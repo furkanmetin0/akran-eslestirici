@@ -15,6 +15,9 @@ import type {
   AkisAdimId,
   Akis,
   BugunPlani,
+  BaglantiDurumu,
+  CanliMesaj,
+  CanliOzet,
   Cift,
   KararKaydi,
   KararOzeti,
@@ -173,6 +176,21 @@ export const api = {
       method: "POST",
       body: { ogrenci },
     }),
+
+  // Canlı oyun (/api/live): WebSocket açılamazsa yoklama yedeği; öğretmen araçları.
+  canliBen: () => istek<CanliOzet>("/live/me"),
+  canliHazir: (hazir: boolean) => istek<CanliOzet>("/live/ready", { method: "POST", body: { hazir } }),
+  canliDavet: (id: string, kabul: boolean) =>
+    istek<CanliOzet>(`/live/invites/${id}`, { method: "POST", body: { kabul } }),
+  canliKod: () => istek<{ kod: string }>("/live/code", { method: "POST" }),
+  canliKodaKatil: (kod: string) => istek<CanliOzet>(`/live/code/${encodeURIComponent(kod)}`, { method: "POST" }),
+  canliMesaj: (oturum_id: string, tur: string, deger: string) =>
+    istek<CanliMesaj>("/live/messages", { method: "POST", body: { oturum_id, tur, deger } }),
+  canliSinif: () => istek<{ id: string; ad: string; baglanti: BaglantiDurumu }[]>("/live/class"),
+  canliEsle: (a: string, b: string) =>
+    istek<{ davet_id: string; oyun: string }>("/live/pair", { method: "POST", body: { a, b } }),
+  serbestYazi: (a: string, b: string, izin: boolean) =>
+    istek<{ izin: boolean }>("/live/free-text", { method: "PUT", body: { a, b, izin } }),
 
   // Hazırlık köşesi (/api/prep). Anlatma provasındaki metin yalnızca istekte gider; saklanmaz.
   hazirlik: (ogrenci: string) => istek<HazirlikOzeti>(`/prep/${ogrenci}`),

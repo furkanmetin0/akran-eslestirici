@@ -1,13 +1,22 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import { SinifKoprusu, skorSinifi, skorYaz } from "../components/Visuals";
+import { CanliOyunAraclari } from "../ogretmen/CanliOyunAraclari";
 import { OgrenciKarti } from "../ogretmen/OgrenciKarti";
 import { YeniArkadasSecimi } from "../ogretmen/YeniArkadasSecimi";
-import type { Oneri, Sinif } from "../types";
+import type { BaglantiDurumu, Oneri, Sinif } from "../types";
 import { usePolling } from "../usePolling";
 
 /** Öğretmen paneli: ısı haritası, kural tabanlı öneriler, sınıf köprüsü, öğrenciler ve eşleşmeler.
  *  Yalnızca gözlemlenebilir eğitim verisi gösterilir; tanı ya da duygu çıkarımı yoktur. */
+const BAGLANTI: Record<BaglantiDurumu, string> = {
+  bagli: "Bağlı",
+  bekliyor: "Bekliyor",
+  oturumda: "Oturumda",
+  duraklatildi: "Duraklatıldı",
+  bagli_degil: "Bağlı değil",
+};
+
 export function TeacherPage({ sinif }: { sinif: Sinif }) {
   const ozet = usePolling(api.ogretmen, 1500);
   const eslesme = usePolling(useCallback(() => api.eslestir(), []), 4000);
@@ -162,6 +171,7 @@ export function TeacherPage({ sinif }: { sinif: Sinif }) {
                 <th scope="col">Kademeli köprü</th>
                 <th scope="col">Oturum</th>
                 <th scope="col">Mola</th>
+                <th scope="col">Bağlantı</th>
               </tr>
             </thead>
             <tbody>
@@ -185,6 +195,11 @@ export function TeacherPage({ sinif }: { sinif: Sinif }) {
                   <td>{o.asama !== null ? `Aşama ${o.asama}` : "Yok"}</td>
                   <td>{o.katilim.tamamlanan_oturum}</td>
                   <td>{o.katilim.mola}</td>
+                  <td>
+                    <span className={`baglanti-etiketi baglanti-etiketi--${o.baglanti ?? "bagli_degil"}`}>
+                      {BAGLANTI[o.baglanti ?? "bagli_degil"]}
+                    </span>
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -196,6 +211,8 @@ export function TeacherPage({ sinif }: { sinif: Sinif }) {
           <span className="skor skor--guclu">Güçlü</span> 0,75 ve üstü
         </p>
       </section>
+
+      <CanliOyunAraclari sinif={sinif} />
 
       <section className="ogretmen__eslesmeler yuzey" aria-labelledby="eslesme-baslik">
         <h2 id="eslesme-baslik">Bugünün eşleşmeleri</h2>

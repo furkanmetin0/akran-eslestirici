@@ -156,11 +156,13 @@ def reset():
 
 
 def _girisleri_temizle():
-    """Token'lar ve resimli şifre hata sayıları da sıfırlanır (kimlik paketi)."""
+    """Token'lar, resimli şifre hata sayıları ve canlı katman (lobi, mesajlar) da sıfırlanır."""
+    from canli import durum
     from kimlik import oturumlar, resimli_sifre
 
     oturumlar.temizle()
     resimli_sifre.temizle()
+    durum.temizle()
 
 
 def _ilk_program_kayitlari():

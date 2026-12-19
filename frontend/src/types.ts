@@ -88,6 +88,10 @@ export interface Oyun {
 
 export interface Oturum {
   id: string;
+  /** İki ayrı cihazdan oynanan oturum; bağlantı koparsa "duraklatildi" olur (ceza değil). */
+  canli?: boolean;
+  durum?: "devam" | "duraklatildi";
+  duraklatmalar?: number;
   tip: "isinma" | "uzman_istasyonu";
   ogrenciler: [string, string];
   odak: Odak | null;
@@ -163,7 +167,43 @@ export interface OgretmenOzeti {
     skorlar: Record<string, number>;
     asama: number | null;
     katilim: Ogrenci["katilim"];
+    /** Yalnızca bağlantı durumu; duygu ya da etiket yok. */
+    baglanti?: BaglantiDurumu;
   }[];
+}
+
+export type BaglantiDurumu = "bagli" | "bekliyor" | "oturumda" | "duraklatildi" | "bagli_degil";
+export type Varlik = "cevrimici" | "hazir_bekliyor" | "oturumda" | "bagli_degil";
+
+export interface Davet {
+  davet_id: string;
+  arkadas: { id: string; ad: string };
+  tip: "isinma" | "uzman_istasyonu";
+  oyun: string;
+  adim_sayisi: number;
+  adimlar: string[];
+  kaynak: "otomatik" | "kod" | "ogretmen";
+  ben_onayladim: boolean;
+  arkadas_onayladi: boolean;
+}
+
+export interface CanliMesaj {
+  no: number;
+  ogrenci: string;
+  tur: "kalip" | "emoji" | "yazi";
+  deger: string;
+}
+
+export interface CanliOzet {
+  varlik: Varlik;
+  metin: string | null;
+  davet: Davet | null;
+  kapanis: string | null;
+  oturum: Oturum | null;
+  arkadas: { id: string; ad: string; bagli: boolean } | null;
+  mesajlar: CanliMesaj[];
+  kaliplar: string[];
+  yazi_izni: boolean;
 }
 
 export interface Soru {

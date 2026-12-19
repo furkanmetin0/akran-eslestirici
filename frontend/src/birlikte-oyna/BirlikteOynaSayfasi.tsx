@@ -2,7 +2,16 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "../api";
 import { Isiltilar } from "../components/Illustrations";
 import { tamlayan } from "../ekler";
+import { ArkadasimSeridi } from "../canli/ArkadasimSeridi";
+import { BaglantiDurumu } from "../canli/BaglantiDurumu";
+import { BeklemeEkrani } from "../canli/BeklemeEkrani";
+import { CevrimiciOyna } from "../canli/CevrimiciOyna";
+import { DavetKarti } from "../canli/DavetKarti";
+import { MesajKutusu } from "../canli/MesajKutusu";
+import { useCanli } from "../canli/useCanli";
 import { useKimlik } from "../giris/kimlik";
+import type { Sayfa } from "../sabitler";
+import { KesifEkrani } from "./KesifEkrani";
 import type { AkisAdimId, Cift, Sinif } from "../types";
 import { usePolling } from "../usePolling";
 import { AdimRehberi } from "./adim-rehberi/AdimRehberi";
@@ -13,8 +22,10 @@ import { SinifKoprusuAdimi } from "./SinifKoprusuAdimi";
 
 /**
  * Birlikte Oyna sayfası.
- * Öğrenci kendi cihazında yalnızca kendi ekranını görür. Öğretmende iki ekran yan yana durur
- * ("İzleme / demo görünümü"); öğretmen kararı kartı ve demo kısayolları da yalnızca öğretmendedir.
+ * Öğrenci kendi cihazında yalnızca kendi ekranını görür; arkadaşının hamleleri canlı bağlantıyla
+ * gelir (canli/useCanli.ts). Akış: Çevrimiçi oyna → (bekleme) → davet → oturum.
+ * Öğretmende iki ekran yan yana durur ("İzleme / demo görünümü"); öğretmen kararı kartı ve
+ * demo kısayolları da yalnızca öğretmendedir.
  *
  * Adımlar ve dosyaları:
  *   1 Tercihler        TercihlerAdimi.tsx, BugunPlani.tsx
@@ -24,8 +35,149 @@ import { SinifKoprusuAdimi } from "./SinifKoprusuAdimi";
  *   5 Sınıf köprüsü    SinifKoprusuAdimi.tsx
  * Hangi adımın aktif olduğunu backend hesaplar (AdimSeridi.tsx, /api/play/flow).
  */
-export function BirlikteOynaSayfasi({ sinif, sifirlamaSayaci }: { sinif: Sinif; sifirlamaSayaci: number }) {
-  const { ogrenciId: BEN, ogretmen } = useKimlik();
+export function BirlikteOynaSayfasi({
+  sinif,
+  sifirlamaSayaci,
+  git,
+}: {
+  sinif: Sinif;
+  sifirlamaSayaci: number;
+  git: (s: Sayfa) => void;
+}) {
+  const { ogrenciId: BEN, ogretmen, ozel } = useKimlik();
+  if (!ogretmen) return <OgrenciCanliSayfasi sinif={sinif} ben={BEN} ozel={ozel} git={git} />;
+  return <IzlemeGorunumu sinif={sinif} sifirlamaSayaci={sifirlamaSayaci} ben={BEN} />;
+}
+
+/** Öğrencinin kendi cihazı: yalnızca kendi paneli ve küçük bir "Arkadaşım" şeridi. */
+function OgrenciCanliSayfasi({
+  sinif,
+  ben,
+  ozel,
+  git,
+}: {
+  sinif: Sinif;
+  ben: string;
+  ozel: boolean;
+  git: (s: Sayfa) => void;
+}) {
+  const canli = useCanli(ben);
+  const [kapatilan, setKapatilan] = useState<string | null>(null);
+  const [secili, setSecili] = useState<AkisAdimId | null>(null);
+  const akis = usePolling(useCallback(() => api.akis(ben), [ben]), 3000, ben);
+  const adlar = useMemo(() => Object.fromEntries(sinif.ogrenciler.map((o) => [o.id, o.ad])), [sinif]);
+  const adimAdlari = useMemo(() => Object.fromEntries(sinif.adimlar.map((a) => [a.id, a.ad])), [sinif]);
+  const benim = sinif.ogrenciler.find((o) => o.id === ben);
+  const asama = benim?.kademeli_program.aktif ? benim.kademeli_program.asama : null;
+  const o = canli.oturum && canli.oturum.id !== kapatilan ? canli.oturum : null;
+  const es = o?.ogrenciler.find((x) => x !== ben);
+  const arkadas = canli.arkadas ?? (es ? { id: es, ad: adlar[es] ?? es, bagli: false } : null);
+  const duraklatildi = o?.durum === "duraklatildi";
+  // Adım adım kapı: oturum dışındayken ekranda tek iş (şerit ve köprü gizli).
+  const tekIs = ozel && !o;
+
+  return (
+    <div className="demo demo--ogrenci">
+      <header className="sayfa__baslik">
+        <h1>
+          <Isiltilar />
+          Birlikte Oyna
+        </h1>
+        {!tekIs && <p>Arkadaşınla, her biriniz kendi cihazında oynar. Her adımda ne olacağını önceden görürsün.</p>}
+      </header>
+
+      {!tekIs && <AdimSeridi akis={akis.veri} secili={secili} onSec={setSecili} />}
+      {secili && <AdimRehberi adim={secili} ogrenci={ben} onKapat={() => setSecili(null)} />}
+
+      {canli.hata && (
+        <p className="canli-not" role="status">
+          {canli.hata}{" "}
+          <button type="button" className="dugme dugme--kucuk dugme--sessiz" onClick={canli.hatayiUnut}>
+            Tamam
+          </button>
+        </p>
+      )}
+      {canli.kapanis && !canli.davet && (
+        <p className="canli-not" role="status">
+          {canli.kapanis}{" "}
+          <button type="button" className="dugme dugme--kucuk dugme--sessiz" onClick={canli.kapanisiUnut}>
+            Tamam
+          </button>
+        </p>
+      )}
+
+      {o ? (
+        <div className="canli-oturum">
+          {arkadas && <ArkadasimSeridi ben={ben} arkadas={arkadas} oturum={o} mesajlar={canli.mesajlar} />}
+          <BaglantiDurumu baglanti={canli.baglanti} duraklatildi={duraklatildi} arkadasAd={arkadas?.ad} />
+          <div className="demo__paneller demo__paneller--tek">
+            <OgrenciEkrani
+              key={o.id}
+              ogrenciId={ben}
+              cift={null}
+              oturumId={o.id}
+              canliOturum={o}
+              adlar={adlar}
+              adimAdlari={adimAdlari}
+              onBasla={async () => {}}
+            />
+          </div>
+          {!o.bitti && benim && (
+            <MesajKutusu
+              ben={ben}
+              adlar={adlar}
+              iletisim={benim.tercih_profili.iletisim}
+              // Oyunun kendi hazır cümleleri oyun panelinde (sırayı geçirir); burada yalnızca sohbet.
+              kaliplar={canli.kaliplar.filter((k) => !(o.oyun?.hazir_cumleler ?? []).includes(k))}
+              yaziIzni={canli.yaziIzni}
+              mesajlar={canli.mesajlar}
+              pasif={duraklatildi}
+              onGonder={(tur, deger) => canli.gonder({ tip: "mesaj", oturum_id: o.id, tur, deger })}
+            />
+          )}
+          {o.bitti && (
+            <div className="dugme-sirasi">
+              <button type="button" className="dugme dugme--ana" onClick={() => setKapatilan(o.id)}>
+                Yeni oyun
+              </button>
+            </div>
+          )}
+        </div>
+      ) : canli.davet ? (
+        <DavetKarti
+          davet={canli.davet}
+          ben={ben}
+          onYanit={(kabul) => canli.gonder({ tip: "davet_yanit", davet_id: canli.davet!.davet_id, kabul })}
+        />
+      ) : canli.varlik === "hazir_bekliyor" ? (
+        <BeklemeEkrani metin={canli.metin} onCik={() => canli.gonder({ tip: "hazir_degilim" })} git={git} />
+      ) : asama === 0 ? (
+        <div className="canli-oturum">
+          <KesifEkrani ogrenciId={ben} onDegisti={akis.yenile} />
+          <p className="canli-not">
+            Arkadaşınla oynamadan önce Keşif ve Hazırlık köşesi.{" "}
+            <button type="button" className="dugme dugme--kucuk" onClick={() => git("hazirlik")}>
+              Hazırlık köşesine git
+            </button>
+          </p>
+        </div>
+      ) : (
+        <CevrimiciOyna
+          kod={canli.kod}
+          onHazirim={() => canli.gonder({ tip: "hazirim" })}
+          onKodOlustur={() => canli.gonder({ tip: "kod_olustur" })}
+          onKodaKatil={(kod) => canli.gonder({ tip: "koda_katil", kod })}
+        />
+      )}
+
+      {!tekIs && <SinifKoprusuAdimi yeniTasVurgusu={!!o?.bitti && o.tip === "uzman_istasyonu"} />}
+    </div>
+  );
+}
+
+/** Öğretmen: iki öğrencinin ekranı yan yana (salt izleme ve demo). */
+function IzlemeGorunumu({ sinif, sifirlamaSayaci, ben }: { sinif: Sinif; sifirlamaSayaci: number; ben: string }) {
+  const BEN = ben;
   const [tur, setTur] = useState(0);
   const [cift, setCift] = useState<Cift | null>(null);
   const [oturumId, setOturumId] = useState<string | null>(null);
@@ -56,21 +208,6 @@ export function BirlikteOynaSayfasi({ sinif, sifirlamaSayaci }: { sinif: Sinif; 
   const oturumSorgu = usePolling(oturumId ? () => api.oturum(oturumId, BEN) : null, 1500, oturumId ?? "");
   const oturum = oturumSorgu.veri;
 
-  // Öğrenci cihazı: arkadaşı kendi cihazında oturumu açtıysa aynı oturuma katılır.
-  const sonOturum = akis.veri?.son_oturum;
-  useEffect(() => {
-    if (ogretmen || oturumId || !sonOturum) return;
-    let iptal = false;
-    api
-      .oturum(sonOturum, BEN)
-      .then((o) => {
-        if (!iptal && !o.bitti) setOturumId(o.id);
-      })
-      .catch(() => {});
-    return () => {
-      iptal = true;
-    };
-  }, [ogretmen, oturumId, sonOturum, BEN]);
 
   const basla = async () => {
     if (oturumId || !cift) return;
@@ -108,11 +245,7 @@ export function BirlikteOynaSayfasi({ sinif, sifirlamaSayaci }: { sinif: Sinif; 
           <Isiltilar />
           Birlikte Oyna
         </h1>
-        <p>
-          {ogretmen
-            ? "İzleme / demo görünümü: iki öğrencinin ekranı yan yana. Sınıfta her öğrenci kendi cihazında tek ekranı görür."
-            : "Arkadaşınla birlikte oyna. Her adımda ne olacağını önceden görürsün."}
-        </p>
+        <p>İzleme / demo görünümü: iki öğrencinin ekranı yan yana. Sınıfta her öğrenci kendi cihazında tek ekranı görür.</p>
       </header>
 
       <AdimSeridi akis={akis.veri} secili={secili} onSec={setSecili} />
@@ -122,7 +255,7 @@ export function BirlikteOynaSayfasi({ sinif, sifirlamaSayaci }: { sinif: Sinif; 
           adim={secili}
           ogrenci={BEN}
           onKapat={() => setSecili(null)}
-          onAtla={ogretmen ? adimaAtla : undefined}
+          onAtla={adimaAtla}
         />
       )}
 
@@ -149,24 +282,8 @@ export function BirlikteOynaSayfasi({ sinif, sifirlamaSayaci }: { sinif: Sinif; 
         {!oturum && cift && <p>Bu turun eşleşmesi: {cift.neden}</p>}
       </div>
 
-      {ogretmen && kararGoster && <OgretmenKarari ogrenciId={BEN} onDegisti={akis.yenile} />}
+      {kararGoster && <OgretmenKarari ogrenciId={BEN} onDegisti={akis.yenile} />}
 
-      {!ogretmen && (
-        <div className="demo__paneller demo__paneller--tek">
-          <OgrenciEkrani
-            key={`${BEN}-${tur}`}
-            ogrenciId={BEN}
-            cift={cift}
-            oturumId={oturumId}
-            adlar={adlar}
-            adimAdlari={adimAdlari}
-            onBasla={basla}
-          />
-        </div>
-      )}
-
-      {ogretmen && (
-      <>
       <div className="ekran-secici" role="tablist" aria-label="Görünen ekran">
         {(["sol", "sag"] as const).map((taraf) => {
           const id = taraf === "sol" ? BEN : sag;
@@ -205,8 +322,6 @@ export function BirlikteOynaSayfasi({ sinif, sifirlamaSayaci }: { sinif: Sinif; 
           onBasla={basla}
         />
       </div>
-      </>
-      )}
 
       <SinifKoprusuAdimi yeniTasVurgusu={!!uzmanBitti} />
     </div>

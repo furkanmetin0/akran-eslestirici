@@ -124,6 +124,8 @@ def oneriler():
 
 
 def ozet():
+    from canli.durum import ogretmen_durumu  # döngüsel içe aktarmayı önlemek için burada
+
     ogr = list(state.SINIF.values())
     return {
         "isi_haritasi": {
@@ -145,6 +147,8 @@ def ozet():
                 if o["kademeli_program"].get("aktif")
                 else None,
                 "katilim": o["katilim"],
+                # Yalnızca bağlantı durumu: bağlı, bekliyor, oturumda, duraklatıldı, bağlı değil.
+                "baglanti": ogretmen_durumu(o["id"]),
             }
             for o in ogr
         ],

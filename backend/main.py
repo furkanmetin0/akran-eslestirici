@@ -1,10 +1,15 @@
 """KöprüAçık API.  Çalıştır: uvicorn main:app --reload  ->  http://127.0.0.1:8000/docs"""
 
 import logging
+import os
+import sys
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import APIRouter, Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 import ai
 import engine
@@ -13,11 +18,15 @@ import oturum
 import state
 from birlikte_oyna import eslesme, tercihler
 from birlikte_oyna.router import router as birlikte_oyna_router
+from canli.baglantilar import yonetici
+from canli.router import router as canli_router
+from canli.ws import router as canli_ws_router
 from hazirlik.router import router as hazirlik_router
 from kimlik import oturumlar
 from kimlik.bagimliliklar import (
     Kullanici,
     Ogretmen,
+    giris_zorunlu,
     ogrenci_izni,
     ogretmen_gerekli,
     ogretmen_mi,
@@ -28,18 +37,50 @@ from kimlik.router import router as kimlik_router
 from models import DiagnoseIn, HamleIn, HazirimIn, KararIn, KartIn, MatchIn, OturumIn, TercihProfili
 from ogretmen_paneli.router import router as ogretmen_paneli_router
 
+YEREL = {"127.0.0.1", "localhost", "::1"}
+VARSAYILAN_ADRESLER = "http://localhost:5173,http://127.0.0.1:5173,http://localhost:8000"
+
+
+def izinli_adresler():
+    """CORS: .env'deki IZINLI_ADRESLER (virgülle), yoksa yalnızca yerel adresler."""
+    ham = os.environ.get("IZINLI_ADRESLER", "").strip() or VARSAYILAN_ADRESLER
+    return [a.strip() for a in ham.split(",") if a.strip()]
+
+
+def disariya_acik():
+    """Sunucu yerel olmayan bir adreste mi dinliyor (--host 0.0.0.0, Render, Railway)?"""
+    if os.environ.get("RENDER") or os.environ.get("RAILWAY_ENVIRONMENT"):
+        return True
+    arg = sys.argv
+    return (
+        "--host" in arg
+        and arg.index("--host") + 1 < len(arg)
+        and arg[arg.index("--host") + 1] not in YEREL
+    )
+
 
 @asynccontextmanager
 async def _yasam(_app):
+    log = logging.getLogger("uvicorn.error")
     if not pin_ayarli_mi():
-        logging.getLogger("uvicorn.error").warning(
+        log.warning(
             "OGRETMEN_PIN ayarlı değil: demo PIN'i 1234 kullanılıyor. .env dosyasında değiştirin."
+        )
+    if disariya_acik() and not giris_zorunlu():
+        log.warning(
+            "Sunucu dışarıya açık ama GIRIS_ZORUNLU=0: token'sız istekler öğretmen sayılır. "
+            "Çevrimiçi yayında GIRIS_ZORUNLU=1 ve OGRETMEN_PIN ayarlayın."
         )
     yield
 
 
 app = FastAPI(title="KöprüAçık Backend", lifespan=_yasam)
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=izinli_adresler(),
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 # Girişsiz açık uç: yalnızca sağlık denetimi.
 acik = APIRouter(prefix="/api")
 # Diğer uçlar: yolda {ogrenci_id} ya da ?ogrenci= varsa token'daki öğrenciyle aynı olmalı.
@@ -221,6 +262,7 @@ def oturum_hamle(oturum_id: str, body: HamleIn, *, k: Kullanici):
         ek = oturum.hamle(o, body.ogrenci, body.tur, body.deger)
     except oturum.HamleHatasi as e:
         raise HTTPException(409, str(e)) from e
+    yonetici.oturuma_yayinla(o)  # canlı bağlantılara kendi görünümleri gider
     g = oturum.gorunum(o)
     g.pop("ipuclari", None)
     return {**g, **ek}
@@ -287,6 +329,38 @@ def reset(k: Ogretmen):
 app.include_router(acik)
 app.include_router(api)
 app.include_router(kimlik_router)
+app.include_router(canli_router)
+app.include_router(canli_ws_router)
+
+
+class SpaDosyalari(StaticFiles):
+    """Derlenmiş arayüz: bilinmeyen yol index.html'e düşer (#giris, #oyna gibi sayfalar için)."""
+
+    async def get_response(self, path, scope):
+        try:
+            return await super().get_response(path, scope)
+        except StarletteHTTPException as e:
+            yol = path.replace("\\", "/")
+            if e.status_code != 404 or yol.split("/")[0] in ("api", "ws"):
+                raise
+            return await super().get_response("index.html", scope)
+
+
+def arayuzu_bagla(uygulama, klasor):
+    """frontend/dist varsa / altında sunar: npm run build sonrası her şey tek porttan (8000)."""
+    klasor = Path(klasor)
+    if (klasor / "index.html").exists():
+        uygulama.mount("/", SpaDosyalari(directory=klasor, html=True), name="arayuz")
+        return True
+    return False
+
+
 app.include_router(birlikte_oyna_router)
 app.include_router(ogretmen_paneli_router)
 app.include_router(hazirlik_router)
+
+# Arayüz en sonda bağlanır: önceki bütün API ve WS yolları önceliklidir.
+arayuzu_bagla(
+    app,
+    os.environ.get("ARAYUZ_KLASORU") or Path(__file__).resolve().parents[1] / "frontend" / "dist",
+)

@@ -5230,3 +5230,278 @@ html.sade .yeni-asama {
     width: 100%;
   }
 }
+
+/* ---------- Canlı oyun ---------- */
+.canli-kart {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 760px;
+  margin-inline: auto;
+  width: 100%;
+}
+.canli-kart h2,
+.canli-kart p {
+  margin: 0;
+}
+.canli-secenekler {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.canli-secenek {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border: var(--cizgi);
+  border-radius: 16px;
+  background: var(--krem);
+}
+.canli-secenek h3,
+.canli-secenek p {
+  margin: 0;
+}
+.canli-secenek .dugme {
+  margin-top: auto;
+}
+.canli-secenek .giris-alani input {
+  width: 100%;
+}
+.oyun-kodu {
+  font-size: 1.4rem;
+  letter-spacing: 0.15em;
+  color: var(--gok);
+}
+.davet-karti__ust {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.davet-karti__ust h2 {
+  margin: 0;
+}
+.davet-karti__bilgi {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+.davet-karti__bilgi div {
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--gok-acik);
+}
+.davet-karti__bilgi dt {
+  font-size: 0.85rem;
+  color: var(--murekkep-2);
+}
+.davet-karti__bilgi dd {
+  margin: 4px 0 0;
+  font-weight: 600;
+}
+.davet-karti__adimlar {
+  margin: 0;
+  padding-left: 22px;
+  line-height: 1.6;
+}
+.davet-karti__plan {
+  padding: 12px 14px;
+  border: var(--cizgi);
+  border-radius: 12px;
+}
+.davet-karti__plan h3 {
+  margin: 0 0 6px;
+  font-size: 1rem;
+}
+.davet-karti__plan p {
+  margin: 0 0 4px;
+}
+.davet-karti__not {
+  color: var(--petrol-koyu);
+  font-weight: 600;
+}
+.canli-oturum {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.canli-not {
+  max-width: 760px;
+  margin: 0 auto;
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--gok-acik);
+  color: var(--murekkep);
+}
+.canli-not--kucuk {
+  font-size: 0.9rem;
+}
+.arkadasim-seridi {
+  max-width: 760px;
+  margin: 0 auto;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 16px;
+}
+.arkadasim-seridi p {
+  margin: 0;
+}
+.arkadasim-seridi__metin {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.arkadasim-seridi__ad {
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.arkadasim-seridi__sira {
+  font-size: 0.92rem;
+  color: var(--murekkep-2);
+}
+/* "Sıra sende": nazik vurgu, yanıp sönme yok. */
+.arkadasim-seridi__sira--ben {
+  color: var(--petrol-koyu);
+  font-weight: 700;
+}
+.arkadasim-seridi__son {
+  margin-left: auto !important;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--krem);
+  border: var(--cizgi);
+}
+.baglanti-noktasi {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.baglanti-noktasi--acik {
+  background: var(--petrol);
+}
+.baglanti-noktasi--kapali {
+  background: var(--kenar-koyu);
+}
+.mesaj-kutusu {
+  max-width: 760px;
+  margin: 0 auto;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.mesaj-kutusu h3 {
+  margin: 0;
+}
+.mesaj-kutusu__liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.mesaj--ben {
+  color: var(--murekkep-2);
+}
+.kalip-dugmeleri {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.mesaj-kutusu__yazi {
+  display: flex;
+  gap: 8px;
+}
+.mesaj-kutusu__yazi input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 2px solid var(--kenar-koyu);
+  border-radius: 12px;
+}
+.canli-araclar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.canli-araclar h2 {
+  margin: 0;
+}
+.canli-araclar__satir {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+.canli-arac__secici {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.canli-arac__secici select {
+  font: inherit;
+  min-height: 44px;
+  border-radius: 10px;
+  border: var(--cizgi);
+  padding: 4px 8px;
+}
+.canli-arac__anahtar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.baglanti-etiketi {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  background: var(--krem);
+  border: var(--cizgi);
+  white-space: nowrap;
+}
+.baglanti-etiketi--bagli,
+.baglanti-etiketi--oturumda {
+  background: var(--petrol-acik);
+  border-color: var(--nane);
+}
+.baglanti-etiketi--bekliyor {
+  background: var(--gok-acik);
+}
+.baglanti-etiketi--duraklatildi {
+  background: var(--hardal-acik);
+}
+@media (max-width: 860px) {
+  .canli-secenekler {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .davet-karti__bilgi {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Öğretmen menüsünde altı öğe var: orta genişlikte üst çubuk sıkılaşır (taşma yok). */
+@media (max-width: 1360px) {
+  .ust__ic {
+    gap: 10px;
+  }
+  .ust .ana-menu__oge {
+    padding: 10px 9px;
+    font-size: 0.9rem;
+  }
+}
