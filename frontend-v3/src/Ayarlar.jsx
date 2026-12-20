@@ -14,6 +14,11 @@ export function AyarlarSaglayici({ children }) {
 
   useEffect(() => {
     document.body.classList.toggle('sade', sadeMod)
+    if (sadeMod) {
+      // Sade modda kendiliğinden ses olmaz: süren sesli okuma durur.
+      window.speechSynthesis?.cancel()
+      setOkuyor(false)
+    }
     localStorage.setItem('sadeMod', sadeMod ? '1' : '0')
   }, [sadeMod])
 

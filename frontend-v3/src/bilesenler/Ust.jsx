@@ -7,9 +7,11 @@ function SadeModDugmesi() {
   const { sadeMod, setSadeMod } = useAyarlar()
   return (
     <button type="button" className={`arac-dugme ${sadeMod ? 'secili' : ''}`} aria-pressed={sadeMod}
-      onClick={() => setSadeMod(!sadeMod)}>
+      aria-label={sadeMod ? 'Sade mod açık' : 'Sade mod'} onClick={() => setSadeMod(!sadeMod)}>
       <Ikon ad="goz" boyut={18} />
-      {sadeMod ? 'Sade mod açık' : 'Sade mod'}
+      {/* Dar ekranda yalnızca "Sade mod" yazar (açık olduğu çerçeve renginden anlaşılır);
+          çok dar ekranda site üst çubuğunda yalnızca simge kalır. */}
+      <span className="arac-yazi" aria-hidden="true">Sade mod{sadeMod && <span className="arac-ek"> açık</span>}</span>
     </button>
   )
 }

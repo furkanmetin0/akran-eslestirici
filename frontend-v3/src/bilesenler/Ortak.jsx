@@ -1,17 +1,67 @@
+import { useId } from 'react'
 import { Link } from 'react-router-dom'
 import Ikon from './Ikon'
 import { cizim } from '../yardimci'
 
+// Logo: "Akranet" yazısı; bütün harflerin içi kenetlenen yapboz parçalarıyla dolu.
+// Parçalar ana sayfadaki çocukların kurduğu yapboz köprüsünün pastel renklerinde (lila, somon,
+// mavi, sarı, nane); komşu parçalar hiç aynı renk olmaz. Harfin lacivert kenarı pastel
+// parçaları şeftali zeminde de belirgin tutar. Sade modda tüm yazı tek renk (CSS: .logo-desen).
+// Diğer tarzlar: 'tek-harf' (yalnızca "A" desenli, gerisi lacivert), 'iri-parca' (koyu, iri parçalar).
+const LOGO_TARZ = 'tum-harfler'
+const TARZLAR = {
+  'tum-harfler': { renkler: ['#C9AAE8', '#FCAF95', '#95C1EE', '#FEDC79', '#A8D3B0'], parca: 8 },
+  'tek-harf': { renkler: ['#C9AAE8', '#FCAF95', '#95C1EE', '#FEDC79', '#A8D3B0'], parca: 8 },
+  'iri-parca': { renkler: ['#2B3A55', '#2F6FA8', '#5B4BA8'], parca: 13 },
+}
+const { renkler: LOGO_RENK, parca: PARCA } = TARZLAR[LOGO_TARZ]
+const N = LOGO_RENK.length // karo N x N parça; renk sırası da N'de bir tekrarlar
+
+// Her parça sağ ya da alt komşusuna kendi renginde bir tırnakla girer; karonun kenarındaki
+// tırnaklar karşı kenarda tekrar çizilir, desen dikişsiz akar.
+function yapbozKarosu() {
+  const renk = (x, y) => LOGO_RENK[(x + 2 * y) % N] // yatay komşu +1, dikey +2: hep farklı
+  const r = PARCA * 0.24
+  const W = N * PARCA
+  const kareler = []
+  const tirnaklar = []
+  for (let y = 0; y < N; y++) {
+    for (let x = 0; x < N; x++) {
+      const px = x * PARCA
+      const py = y * PARCA
+      const c = renk(x, y)
+      kareler.push(<rect key={`k${x}-${y}`} x={px} y={py} width={PARCA} height={PARCA} fill={c} />)
+      const [cx, cy] = (x + y) % 2 === 0 ? [px + PARCA, py + PARCA / 2] : [px + PARCA / 2, py + PARCA]
+      tirnaklar.push(<circle key={`t${x}-${y}`} cx={cx} cy={cy} r={r} fill={c} />)
+      if (cx >= W || cy >= W) {
+        tirnaklar.push(<circle key={`s${x}-${y}`} cx={cx >= W ? cx - W : cx} cy={cy >= W ? cy - W : cy} r={r} fill={c} />)
+      }
+    }
+  }
+  return [...kareler, ...tirnaklar]
+}
+const KARO = yapbozKarosu()
+
 export function Logo() {
+  const id = useId().replace(/:/g, '')
+  const desen = { '--dolgu': `url(#yapboz${id})` }
   return (
-    <Link to="/" className="logo" aria-label="KöprüAçık ana sayfa">
-      <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
-        <rect width="44" height="44" rx="14" fill="#DCD3F5" />
-        <path d="M8 30c4-11 24-11 28 0" fill="none" stroke="#2F6FA8" strokeWidth="4" strokeLinecap="round" />
-        <circle cx="12" cy="31" r="4" fill="#62B48C" />
-        <circle cx="32" cy="31" r="4" fill="#E08A62" />
+    <Link to="/" className="logo" aria-label="Akranet ana sayfa">
+      <svg className="logo-yazi" viewBox="0 0 172 44" aria-hidden="true">
+        <defs>
+          <pattern id={`yapboz${id}`} width={N * PARCA} height={N * PARCA} patternUnits="userSpaceOnUse">
+            {KARO}
+          </pattern>
+        </defs>
+        {LOGO_TARZ === 'tek-harf' ? (
+          <text x="2" y="35" textLength="168" lengthAdjust="spacingAndGlyphs" className="logo-duz">
+            <tspan className="logo-desen" style={desen}>A</tspan>kranet
+          </text>
+        ) : (
+          <text x="2" y="35" textLength="168" lengthAdjust="spacingAndGlyphs" className="logo-duz logo-desen"
+            style={desen}>Akranet</text>
+        )}
       </svg>
-      <span>KöprüAçık</span>
     </Link>
   )
 }

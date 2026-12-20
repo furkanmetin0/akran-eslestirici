@@ -1,13 +1,15 @@
-# KöprüAçık backend (Kişi 1)
+# Akranet backend (Kişi 1)
 
-FastAPI, veritabanı yok: sınıf `data/sinif.json`'dan belleğe yüklenir, `POST /api/reset` ile başa döner.
+FastAPI. Sınıf `data/sinif.json`'dan belleğe yüklenir, `POST /api/reset` ile başa döner.
+`SUPABASE_URL` ve `SUPABASE_SECRET_KEY` tanımlıysa öğrenciler ve köprü Supabase'de kalıcı tutulur ve
+öğretmen panelden öğrenci ekleyip çıkarabilir: kurulum [docs/supabase.md](../docs/supabase.md), tablolar `supabase/sema.sql`.
 
 ## Kurulum
 ```
 python -m venv .venv
 .venv\Scripts\activate          # Windows   |   source .venv/bin/activate  (Mac/Linux)
 pip install -r requirements.txt
-python -m pytest -q             # 32 test geçmeli
+python -m pytest -q             # 40 test geçmeli
 uvicorn main:app --reload --port 8001       # http://127.0.0.1:8001/docs
 ```
 

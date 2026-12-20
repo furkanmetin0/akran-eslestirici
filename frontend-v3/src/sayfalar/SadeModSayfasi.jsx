@@ -3,12 +3,13 @@ import Ikon from '../bilesenler/Ikon'
 import { SiteUst } from '../bilesenler/Ust'
 
 const DEGISENLER = [
-  ['Tek renk zemin', 'Pastel kutular kalkar. Zemin açık gri, kartlar beyaz ve ince çerçeveli.'],
-  ['Gölge ve süs yok', 'Gölge, bulut, yapboz ve renkli taşlar gösterilmez. Çizimlerin rengi yumuşar.'],
-  ['Tek odak', 'Ekranın üstünde yalnızca şimdiki görev ve tek düğme durur. Diğer sayfalar en altta yazıyla listelenir.'],
-  ['Daha büyük yazı', 'Gövde yazısı 18 px yerine 21 px, satır aralığı daha geniş.'],
-  ['Ses kapalı', 'Efekt sesi çalmaz. İsteyen “Sesli oku” düğmesini kullanır.'],
-  ['Yerler değişmez', 'Mola düğmesi ve Sade mod anahtarı her zamanki yerinde durur.'],
+  ['Hareket yok', 'Animasyon, geçiş ve kayan efektler tamamen durur. Ekran yalnızca sen bir şeye basınca değişir.'],
+  ['Süs yok', 'Kapak resimleri, harita çizimleri, bulutlar ve renkli taşlar gizlenir. Yalnızca arkadaşının küçük çizimi kalır, kim olduğunu tanıman için.'],
+  ['Tek sütun, tek odak', 'Kutular alt alta tek sütunda dizilir. Önce yapacağın görev gelir, konuşma en altta durur. Ekstra düğmeler gizlenir.'],
+  ['Büyük ve rahat yazı', 'Yazı 18 px yerine 22 px, satır aralığı daha geniş. Düğmeler ve seçenekler daha büyük, basması kolay.'],
+  ['Sakin ama net renkler', 'Pastel zeminler kalkar, kartlar beyaz ve çerçeveli olur. Yazı daha koyu, sıranın sende olduğu tek bir mavi çerçeveyle gösterilir.'],
+  ['Ses ve süre yok', 'Kendiliğinden çalan ses yoktur. Sade modu açınca süren sesli okuma durur. Hiçbir ekranda süre sayılmaz.'],
+  ['Yerler değişmez', 'Mola düğmesi, Sesli oku ve Sade mod anahtarı her zamanki yerinde durur.'],
 ]
 
 // "Sade mod · Neler değişir" kartı

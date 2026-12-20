@@ -1,4 +1,4 @@
-# KöprüAçık frontend
+# Akranet frontend
 
 React 18 + Vite. Tasarım dosyalarındaki (kopruacik-web-v3.html, paneller.html) ekranların çalışan hâli; veriyi FastAPI backend'inden (`backend-v3/`) alır.
 

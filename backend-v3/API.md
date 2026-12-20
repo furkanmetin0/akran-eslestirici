@@ -1,4 +1,4 @@
-# KöprüAçık API sözleşmesi (frontend için)
+# Akranet API sözleşmesi (frontend için)
 
 Taban adres: `http://127.0.0.1:8001/api` · Canlı belge: `http://127.0.0.1:8001/docs` · CORS açık, doğrudan `fetch` yapılabilir.
 Hata biçimi her uçta aynı: `{"detail": "Türkçe açıklama"}`. 404 = bulunamadı, 409 = şu an yapılamaz (sıra arkadaşta, tanıdık olmayan akran…), 422 = geçersiz alan.
@@ -25,6 +25,8 @@ Hata biçimi her uçta aynı: `{"detail": "Türkçe açıklama"}`. 404 = bulunam
 | Öneri düğmeleri | `POST /teacher/suggestions/{oneri_id}` `{"karar":"uygula"}` ya da `"yok_say"` | Aşama geçişi uygulanınca aşama +1 |
 | Kademeli program ve tanıdık akranlar | `PUT /students/{id}/familiar-peers` `{"aktif": true, "tanidik_akranlar": ["P1","P3"]}` | En fazla 3 akran. Açılınca aşama 0'dan başlar |
 | Sınıf eşleşmeleri | `POST /match` `{}` | |
+| Sınıf listesi: öğrenci ekle | `POST /teacher/students` `{"ad","ilgi_alani","iletisim","sade_mod"}` → 201 | Yalnızca ad ve tercihler. Skorlar teşhise kadar 0,5. Aynı ad 409 |
+| Ad düzelt / sınıftan çıkar | `PATCH /teacher/students/{id}` `{"ad"}`, `DELETE /teacher/students/{id}` | Devam eden oturumdaysa 409. `OGRETMEN_PIN` tanımlıysa üç uç da `X-Ogretmen-Pin` başlığı ister (yoksa 401) |
 
 ### Ana sayfa ve ortak
 | Uç | Not |
@@ -35,7 +37,7 @@ Hata biçimi her uçta aynı: `{"detail": "Türkçe açıklama"}`. 404 = bulunam
 | `GET /match/rules` | Eşleştirmenin açık kuralları (sunumda gösterilebilir) |
 | `GET /warmup/stages`, `GET /warmup/peer-guide`, `GET /warmup/games?tema=trenler` | Sabit içerikler |
 | `POST /reset` | Demo başlangıcı. Her provadan önce |
-| `GET /health` | Sunucu ayakta mı |
+| `GET /health` | Sunucu ayakta mı; `veritabani`: `supabase` ya da `bellek` |
 
 ## Oturum akışı
 

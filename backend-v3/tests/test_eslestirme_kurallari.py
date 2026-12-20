@@ -48,5 +48,5 @@ def test_kademeli_program_acilinca_asama_0():
 
 
 def test_eski_uclar_calisiyor():
-    assert c.get("/api/health").json() == {"ok": True}
+    assert c.get("/api/health").json()["ok"] is True
     assert len(c.post("/api/match").json()["ciftler"]) == 3
