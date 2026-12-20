@@ -308,6 +308,8 @@ body.sade .sade-alt { display: flex !important; }
 @media (max-width: 1100px) {
   .kahraman-ic, .sakin-bolum { flex-direction: column; align-items: stretch; }
   .kahraman-gorsel { max-width: 100%; width: 100%; }
+  /* alt alta dizilince her parça tam genişlik (sayfaya gömülü align-items: flex-start dahil) */
+  .kahraman-ic > * { align-self: stretch; max-width: 100% !important; min-width: 0; }
   .kahraman h1 { font-size: 52px; }
   .karakterler { grid-template-columns: repeat(3, 1fr); }
   .oyun-kartlari, .uc-kart, .iki-sutun { grid-template-columns: 1fr; }
@@ -325,4 +327,127 @@ body.sade .sade-alt { display: flex !important; }
   .karakterler, .alan-kartlari, .dort-kare, .sakin-izgara { grid-template-columns: 1fr 1fr; }
   .duygu-izgara { grid-template-columns: repeat(3, 1fr); }
   .bolum h2 { font-size: 34px; }
+}
+
+/* ---------- telefon (mobil uygulama dahil) ----------
+   Amaç: hiçbir ekran yana taşmaz, düğmeler tek satırda kalır, başlıklar ekrana sığar. */
+@media (max-width: 700px) {
+  html, body { overflow-x: hidden; }
+  body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+  /* Izgara ve sütunlar: sayfaya gömülü sütun ayarları dahil hepsi tek sütun. */
+  .iki-sutun, .uc-kart, .oyun-kartlari { grid-template-columns: 1fr !important; }
+  /* Izgara öğeleri içeriklerinden dar olabilsin; geniş tablo kendi kutusunda kaysın. */
+  .iki-sutun > *, .izgara > *, .uc-kart > *, .oyun-kartlari > *, .alan-kartlari > *,
+  .karakterler > *, .dort-kare > *, .sakin-izgara > *, .kart, .sutun { min-width: 0; }
+  /* yan yana iki sütunlu kutular (sayfaya gömülü min-width: 300px) telefonda alt alta */
+  [style*="min-width: 300px"] { flex-basis: 100% !important; min-width: 0 !important; }
+  [style*="min-width: 220px"] { min-width: 0 !important; }
+  .kart[style*="padding: 48px"] { padding: 24px !important; gap: 24px !important; }
+  /* satır içindeki esnek metin kutuları uzun yazıda daralabilsin */
+  .bosluk, .zaman-cizelgesi li > div, .asama-listesi li > div, .secim > span, .secenek > span { min-width: 0; }
+  .zaman-cizelgesi li, .asama-listesi li { gap: 10px; }
+
+  /* Üst çubuk (ana sayfa, öğretmen): 1. satır logo + araçlar, 2. satır kaydırılabilir menü */
+  .site-ust { display: grid; grid-template-columns: auto 1fr; align-items: center; padding: 12px 16px; gap: 10px 12px; }
+  .site-ust .logo { grid-column: 1; grid-row: 1; }
+  .site-ust .ust-araclar { grid-column: 2; grid-row: 1; justify-self: end; }
+  /* menü: dört seçenek 2 × 2 ızgarada, hepsi görünür */
+  .site-nav { grid-column: 1 / -1; grid-row: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .site-nav-link { white-space: nowrap; font-size: 15px; padding: 4px 10px 4px 4px; gap: 8px; background: rgba(255, 255, 255, 0.5); }
+  .nav-ikon { width: 30px; height: 30px; flex: none; }
+  .logo-yazi { height: 34px; }
+  .ust-araclar { gap: 8px; }
+  .arac-dugme, .mola-dugme { height: 44px; padding: 0 12px; font-size: 15px; border-radius: 14px; white-space: nowrap; gap: 6px; }
+  .ust-araclar .dugme { height: 44px; padding: 0 16px; font-size: 15px; border-radius: 14px; }
+  .arac-ek { display: none; }
+
+  /* Çocuk ekranları üst çubuğu: logo, altında eşit genişlikte üç düğme */
+  .cocuk-ust { padding: 12px 16px 0; gap: 12px; }
+  .cocuk-ust-satir { gap: 10px; }
+  .cocuk-ust .ust-araclar { width: 100%; }
+  .cocuk-ust .ust-araclar > * { flex: 1 1 0; justify-content: center; min-width: 0; }
+
+  /* Kenar boşlukları ve kartlar */
+  .site-ust, .cocuk-ust, .icerik, .kahraman-ic { padding-left: 16px; padding-right: 16px; }
+  .cocuk-icerik { padding: 20px 16px 48px; gap: 18px; }
+  .kart { padding: 20px; border-radius: 22px; gap: 14px; }
+  .kart[style*="padding: 36px"] { padding: 20px !important; gap: 20px !important; }
+  .kart h2 { font-size: 22px; }
+  .gorev-kart, .kutlama { padding: 20px; border-radius: 22px; }
+  .gorev-kart h2, .kutlama h2 { font-size: 24px; }
+  .durum-kutusu { padding: 14px 16px; margin: 16px 0; }
+
+  /* Başlıklar: sayfaya gömülü büyük boyutlar da ekrana sığsın */
+  /* yalnızca sayfaya gömülü büyük (30px ve üstü) başlıklar küçülür */
+  h1[style*="font-size: 3"], h1[style*="font-size: 4"], h1[style*="font-size: 5"], h1[style*="font-size: 6"] { font-size: 32px !important; line-height: 1.12 !important; }
+  h2[style*="font-size: 3"], h2[style*="font-size: 4"], h2[style*="font-size: 5"], h2[style*="font-size: 6"] { font-size: 26px !important; line-height: 1.2 !important; }
+  p[style*="font: 900 30px"] { font-size: 22px !important; }
+  /* yan yana avatar + metin kartı telefonda alt alta */
+  .kart[style*="flex-direction: row"]:has(> .avatar) { flex-direction: column !important; align-items: flex-start !important; gap: 16px !important; }
+  .kart[style*="flex-direction: row"] > .avatar { width: 72px !important; height: 72px !important; }
+  .selam { flex-wrap: wrap; gap: 14px; }
+  .selam > div { flex: 1 1 0; min-width: 0; }
+  .selam h1 { font-size: 30px; }
+  .selam .avatar { width: 64px !important; height: 64px !important; }
+  .selam .bosluk { display: none; }
+  .selam .ok-link { flex-basis: 100%; }
+
+  /* Ana sayfa */
+  .kahraman { border-radius: 0 0 32px 32px; }
+  .kahraman-ic { padding-top: 20px; padding-bottom: 40px; gap: 28px; }
+  .kahraman h1 { font-size: 40px; letter-spacing: -0.5px; }
+  .balon { width: 46%; font-size: 13px; padding: 8px 10px; bottom: 12px; }
+  .balon.sol { left: 12px; } .balon.sag { right: 12px; }
+  .istatistik { gap: 20px; }
+  .istatistik b { font-size: 32px; }
+  .bolum { padding: 56px 16px 0; gap: 24px; }
+  .bolum h2 { font-size: 28px; }
+  .karakter { padding: 18px 10px; border-radius: 24px; }
+  .karakter b { font-size: 20px; }
+  .adim-kart { padding: 20px; }
+  .oyun-karti { border-radius: 24px; }
+  .oyun-karti img { height: 190px; }
+  .oyun-karti-alt { padding: 18px 20px 20px; }
+  .uc-kart > div { padding: 24px; border-radius: 24px; }
+  .uc-kart h3 { font-size: 24px; }
+  .sakin-bolum { margin: 56px 16px 0; padding: 24px; border-radius: 28px; gap: 24px; }
+  .sakin-bolum h2 { font-size: 28px; }
+  .alt-bilgi { margin-top: 56px; padding: 32px 16px; gap: 28px; }
+  .alt-bilgi-sutunlar { flex-wrap: wrap; gap: 24px 40px; }
+
+  /* Çocuk ve oturum parçaları */
+  .sira-bandi { padding: 12px 16px; border-radius: 18px; }
+  .sira-bandi b { font-size: 20px; }
+  .oyun-gorsel img { height: 190px; }
+  .mesaj-balon { max-width: 80%; }
+  .konusma { max-height: 300px; }
+
+  /* Öğretmen ısı haritası: tablo kendi kutusunda yana kayar, sayfa kaymaz */
+  .isi-tablo { font-size: 14px; border-spacing: 4px; }
+  .skor-cip { min-width: 84px; font-size: 13px; padding: 5px 8px; }
+  .ogrenci-hucre { font-size: 15px; white-space: nowrap; }
+
+  .mola-kart { padding: 28px 20px; border-radius: 28px; }
+  .mola-kart h2 { font-size: 30px; }
+}
+
+@media (max-width: 480px) {
+  :root { --govde: 17px; }
+  body.sade { --govde: 19px; }
+  .karakterler, .sakin-izgara { grid-template-columns: 1fr 1fr; }
+  .alan-kartlari, .dort-kare { grid-template-columns: 1fr; }
+  .dort-kare b { font-size: 19px; }
+  /* Uzun düğme yazıları satır atlayabilsin, düğme ekrandan taşmasın */
+  .dugme { white-space: normal; height: auto; min-height: 48px; padding: 10px 18px; text-align: center; line-height: 1.25; }
+  .dugme-buyuk { min-height: 56px; }
+  body.sade .dugme { height: auto; min-height: 56px; }
+}
+
+@media (max-width: 400px) {
+  /* Çok dar telefonlar: site üst çubuğunda Sade mod yalnızca simge */
+  .site-ust .arac-yazi { display: none; }
+  .site-ust .arac-dugme { padding: 0 12px; }
+  .cocuk-ust .ust-araclar > * { padding: 0 8px; font-size: 14px; }
+  .kahraman h1 { font-size: 34px; }
 }
