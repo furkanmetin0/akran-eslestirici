@@ -55,7 +55,7 @@ img { display: block; max-width: 100%; }
 .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
 .logo-yazi { display: block; height: 44px; width: auto; }
 .logo-duz { fill: var(--murekkep); font: 900 42px var(--baslik); letter-spacing: 0.5px; }
-.logo-desen { fill: var(--dolgu); stroke: rgba(43, 58, 85, 0.6); stroke-width: 0.7; paint-order: stroke; }
+.logo-desen { fill: var(--dolgu); stroke: var(--murekkep); stroke-width: 1.6; stroke-linejoin: round; paint-order: stroke; }
 .site-nav { display: flex; gap: 8px; flex-wrap: wrap; }
 .site-nav-link { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--murekkep); font: 600 17px var(--metin); padding: 8px 14px 8px 8px; border-radius: 999px; }
 .site-nav-link:hover { background: rgba(255, 255, 255, 0.6); }

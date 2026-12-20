@@ -4,12 +4,13 @@ import Ikon from './Ikon'
 import { cizim } from '../yardimci'
 
 // Logo: lacivert "Akranet" yazısı; baştaki "A"nın içi kenetlenen yapboz parçalarıyla dolu.
-// Parçalar sitenin menü simgelerindeki nane, lavanta ve mavinin koyu tonlarında; komşu
-// parçalar hiç aynı renk olmaz. Sade modda tüm yazı tek renk (CSS: .logo-dolgu, .logo-desen).
+// Parçalar ana sayfadaki çocukların kurduğu yapboz köprüsünün pastel renklerinde (lila, somon,
+// mavi, sarı, nane); komşu parçalar hiç aynı renk olmaz. Harfin lacivert kenarı pastel
+// parçaları şeftali zeminde de belirgin tutar. Sade modda tüm yazı tek renk (CSS: .logo-dolgu, .logo-desen).
 // LOGO_TARZ 'iri-parca' yaparsan bütün yazı iri ve az kontrastlı parçalarla dolar.
 const LOGO_TARZ = 'tek-harf'
 const TARZLAR = {
-  'tek-harf': { renkler: ['#2E8B67', '#6A58C0', '#2F6FA8'], parca: 9 },
+  'tek-harf': { renkler: ['#C9AAE8', '#FCAF95', '#95C1EE', '#FEDC79', '#A8D3B0'], parca: 8 },
   'iri-parca': { renkler: ['#2B3A55', '#2F6FA8', '#5B4BA8'], parca: 13 },
 }
 const { renkler: LOGO_RENK, parca: PARCA } = TARZLAR[LOGO_TARZ]
