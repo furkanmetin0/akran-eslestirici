@@ -4,14 +4,9 @@ import { cizim } from '../yardimci'
 
 export function Logo() {
   return (
-    <Link to="/" className="logo" aria-label="KöprüAçık ana sayfa">
-      <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
-        <rect width="44" height="44" rx="14" fill="#DCD3F5" />
-        <path d="M8 30c4-11 24-11 28 0" fill="none" stroke="#2F6FA8" strokeWidth="4" strokeLinecap="round" />
-        <circle cx="12" cy="31" r="4" fill="#62B48C" />
-        <circle cx="32" cy="31" r="4" fill="#E08A62" />
-      </svg>
-      <span>KöprüAçık</span>
+    <Link to="/" className="logo" aria-label="Akranet ana sayfa">
+      <img src="/logo.png" alt="" width="70" height="36" className="logo-resim" />
+      <span>Akranet</span>
     </Link>
   )
 }

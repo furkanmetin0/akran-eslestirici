@@ -1,4 +1,4 @@
-"""KöprüAçık backend uygulaması. Her modül kendi router'ını getirir; burada birleştirilir."""
+"""Akranet backend uygulaması. Her modül kendi router'ını getirir; burada birleştirilir."""
 
 from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -13,7 +13,7 @@ from app.yapay_zeka.router import router as yapay_zeka
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(title="KöprüAçık Backend", version="0.3.0")
+    app = FastAPI(title="Akranet API", version="0.3.0")
     app.add_middleware(
         CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"]
     )
