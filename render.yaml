@@ -1,0 +1,30 @@
+# Render Blueprint: v3 backend (API) + v3 frontend (statik site).
+# Render > New > Blueprint > bu depoyu seç. Ayrıntı: docs/render.md
+services:
+  - type: web
+    name: kopruacik-api
+    runtime: python
+    plan: free
+    rootDir: backend-v3
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+
+  - type: web
+    name: kopruacik-web
+    runtime: static
+    rootDir: frontend-v3
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    routes:
+      # react-router: her yol index.html'e düşer, sayfa yenileyince 404 olmaz.
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      # Backend'in Render adresi + /api, ör. https://kopruacik-api.onrender.com/api
+      - key: VITE_API_URL
+        sync: false
