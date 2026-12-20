@@ -7,40 +7,33 @@ FastAPI, veritabanı yok: sınıf `data/sinif.json`'dan belleğe yüklenir, `POS
 python -m venv .venv
 .venv\Scripts\activate          # Windows   |   source .venv/bin/activate  (Mac/Linux)
 pip install -r requirements.txt
-python -m pytest -q             # 12 test geçmeli
+python -m pytest -q             # 32 test geçmeli
 uvicorn main:app --reload       # http://127.0.0.1:8000/docs
 ```
 
-## Dosyalar
-| Dosya | Ne işe yarar |
-|---|---|
-| `data/konu.json` | 5. sınıf Kesirler: M1–M4, 8 soru. Kişi 2 günceller |
-| `data/sinif.json` | Demo sınıfı: Deniz (P7, kademeli, aşama 1, tanıdık akranlar P1 ve P3) ve 6 arkadaşı |
-| `data/isinma_oyunlari.json` | Yarım harita oyunları (tren, uzay). Kişi 2 günceller |
-| `data/yedek_kartlar.json` | LLM yanıt vermezse kullanılan köprü kartları (Deniz–Ada M3 + her adım için bir genel kart) |
-| `engine.py` | Skor, açık/güçlü, tanıdık akran kuralı, anlatıcı bonusu, sınıf eşleştirmesi |
-| `oturum.py` | Ortak oturumlar: sıra, ipucu, açıklama, anlama kontrolü, mola, köprü taşı |
-| `ai.py` | Köprü kartı: `llm_kart` (Kişi 2 bağlar), 8 sn zaman aşımı, Pydantic şeması, yedek kart |
-| `ogretmen.py` | Isı haritası, sınıf köprüsü, kural tabanlı öneriler, Uygula / Yok say |
-| `state.py`, `models.py`, `main.py` | Bellekteki durum, giriş modelleri, API uçları |
+## Mimari
+Her modül kendi klasöründe: `sema.py` (giriş modelleri), iş mantığı, `router.py` (uçlar). `app/__init__.py` hepsini `/api` altında birleştirir. Uç listesi ve ekran eşlemesi: [API.md](API.md).
 
-## Uçlar
-| Uç | Ne yapar |
-|---|---|
-| `GET /api/class`, `GET /api/topic`, `GET /api/students/{id}` | Sınıf, konu (cevaplar gizli), tek öğrenci |
-| `PUT /api/students/{id}/preferences` | Tercih profili |
-| `PUT /api/students/{id}/ready` | "Hazırım" düğmesi `{"hazirim": true}` |
-| `POST /api/diagnose` | Teşhis, adım skoru = doğru oranı |
-| `POST /api/match` | `{}` sınıfın eşleşmesi, `{"ogrenci_id":"P7"}` o öğrencinin çiftleri |
-| `POST /api/sessions` | `{"ogrenci_a":"P7","ogrenci_b":"P1"}` → oturum. Tip boşsa aşama 1 = `isinma`, değilse `uzman_istasyonu` |
-| `GET /api/sessions/{id}?ogrenci=P7` | Saniyede bir yoklanır. `benim_ipuclarim` yalnızca o öğrencinin ipuçları |
-| `POST /api/sessions/{id}` | Hamle `{"ogrenci","tur","deger"}`. `tur`: `ipucu_paylas` (deger = ipucu id), `hazir_cumle`, `sira_gec`, `aciklama` (anlatan), `anlama_kontrolu` (deger = seçenek no), `mola`, `devam` |
-| `POST /api/bridge-card` | `{"ogrenci_a","ogrenci_b"}` → `kart`, `kaynak` (`llm` ya da `yedek`) |
-| `GET /api/teacher/overview` | `isi_haritasi`, `sinif_koprusu`, `oneriler`, öğrenci özetleri |
-| `POST /api/teacher/suggestions/{id}` | `{"karar":"uygula"}` ya da `{"karar":"yok_say"}` |
-| `POST /api/reset` | Demoyu başa sarar. Her provadan önce çağır |
+```
+backend/
+├── main.py                 # uvicorn main:app
+├── app/
+│   ├── __init__.py         # create_app: router'ları birleştirir
+│   ├── cekirdek/           # bellekteki durum, ortak yardımcılar, /health, /reset
+│   ├── sinif/              # sınıf, öğrenci, tercih profili, teşhis
+│   ├── eslestirme/         # AKRAN EŞLEŞTİRME: motor.py (saf Python) + /match, /match/rules, tanıdık akranlar
+│   ├── isinma/             # ISINMA VE ALIŞTIRMA: aşamalar, yol haritası, Bugün ne olacak?, check-in, prova
+│   ├── oturum/             # ortak oturumlar: Yarım harita ve uzman istasyonu
+│   ├── yapay_zeka/         # kart.py (köprü kartı) ve prova.py: LLM bağlantı yeri + yedek
+│   └── ogretmen/           # ısı haritası, kural tabanlı öneriler
+├── data/                   # konu, sınıf, ısınma oyunları, yedek kartlar, prova ipuçları
+└── tests/
+```
 
-Kurallar: sıra kimdeyse yalnızca o hamle yapar (yoksa 409). Yanlış anlama kontrolü can götürmez, `ipucu_acildi` olur ve tekrar denenir. Doğru cevaplar hiçbir yanıtta görünmez.
+Kurallar: modüller birbirinin router'ını değil yalnızca iş mantığını çağırır; durum yalnızca `app/cekirdek/durum.py` içinde tutulur; tanı, duygu ya da kişilik alanı hiçbir şemada yoktur.
+
+## Kişi 2 için: LLM'i bağlama
+`app/yapay_zeka/kart.py` içindeki `llm_kart` ve `app/yapay_zeka/prova.py` içindeki `llm_prova` fonksiyonlarını doldur. Hata, geçersiz JSON ya da 8 sn'yi aşan yanıt otomatik olarak yedek karta ya da kural tabanlı geri bildirime düşer. API anahtarı ortam değişkeninden okunmalı.
 
 ## Demo akışı (tests/test_demo.py ile aynı)
 1. `GET /api/students/P7`: Deniz'in tercih profili (sade mod, yazılı, trenler)
@@ -48,6 +41,3 @@ Kurallar: sıra kimdeyse yalnızca o hamle yapar (yoksa 409). Yanlış anlama ko
 3. `GET /api/teacher/overview` → "Deniz Aşama 2'ye geçmeye hazır olabilir (3 oturuma dayanıyor)" → `POST .../suggestions/asama-P7` uygula
 4. `POST /api/sessions` P7+P1 → uzman istasyonu, odak M3, anlatan Deniz. Açıklama, sıra geçer, Ada anlama kontrolü → `kopru_tasi`, Ada M3 0.40 → 0.65
 5. `sinif_koprusu.tamamlandi` = true
-
-## Kişi 2 için: LLM'i bağlama
-`ai.py` içindeki `llm_kart(girdi)` fonksiyonunu doldur. `KopruKarti` şemasına uyan bir sözlük döndürmesi yeterli. Hata, geçersiz JSON ya da 8 sn'yi aşan yanıt otomatik olarak yedek karta düşer. API anahtarı ortam değişkeninden okunmalı, koda yazılmamalı.

@@ -2,19 +2,219 @@
   "id": "kesirler",
   "ad": "5. sınıf Kesirler",
   "adimlar": [
-    {"id": "M1", "ad": "Modelden kesri okuma"},
-    {"id": "M2", "ad": "Denk kesirleri bulma"},
-    {"id": "M3", "ad": "Kesirleri karşılaştırma"},
-    {"id": "M4", "ad": "Kesirleri günlük hayatta kullanma"}
+    {
+      "id": "M1",
+      "ad": "Modelden kesri okuma"
+    },
+    {
+      "id": "M2",
+      "ad": "Denk kesirleri bulma"
+    },
+    {
+      "id": "M3",
+      "ad": "Kesirleri karşılaştırma"
+    },
+    {
+      "id": "M4",
+      "ad": "Kesirleri günlük hayatta kullanma"
+    }
   ],
   "sorular": [
-    {"id": "q1", "adim": "M1", "soru": "Bir pasta 8 eşit parçaya bölünmüş. 3 parçası boyalı. Boyalı kısım hangi kesirdir?", "model": {"tip": "daire", "parca": 8, "boyali": 3}, "secenekler": ["3/8", "5/8", "8/3"], "dogru": 0},
-    {"id": "q2", "adim": "M1", "soru": "Bir şerit 5 eşit parçaya bölünmüş. 4 parçası boyalı. Boyalı kısım hangi kesirdir?", "model": {"tip": "serit", "parca": 5, "boyali": 4}, "secenekler": ["1/5", "4/5", "5/4"], "dogru": 1},
-    {"id": "q3", "adim": "M2", "soru": "1/2 = ?/4. Soru işaretinin yerine hangi sayı gelir?", "secenekler": ["1", "4", "2"], "dogru": 2},
-    {"id": "q4", "adim": "M2", "soru": "Hangisi 2/3 kesrine denktir?", "secenekler": ["4/6", "3/4", "2/6"], "dogru": 0},
-    {"id": "q5", "adim": "M3", "soru": "Hangisi daha büyüktür?", "secenekler": ["3/7", "3/5", "İkisi eşit"], "dogru": 1},
-    {"id": "q6", "adim": "M3", "soru": "Hangisi daha büyüktür?", "secenekler": ["2/4", "İkisi eşit", "3/4"], "dogru": 2},
-    {"id": "q7", "adim": "M4", "soru": "Ali 20 lira harçlığının 1/4'ünü harcadı. Kaç lira harcadı?", "secenekler": ["5 lira", "4 lira", "15 lira"], "dogru": 0},
-    {"id": "q8", "adim": "M4", "soru": "Ece pizzanın 2/8'ini, Can 1/4'ünü yedi. Kim daha çok yedi?", "secenekler": ["Ece", "İkisi eşit yedi", "Can"], "dogru": 1}
+    {
+      "id": "q1",
+      "adim": "M1",
+      "soru": "Bir pasta 8 eşit parçaya bölünmüş. 3 parçası boyalı. Boyalı kısım hangi kesirdir?",
+      "model": {
+        "tip": "daire",
+        "parca": 8,
+        "boyali": 3
+      },
+      "secenekler": [
+        "3/8",
+        "5/8",
+        "8/3"
+      ],
+      "dogru": 0
+    },
+    {
+      "id": "q2",
+      "adim": "M1",
+      "soru": "Bir şerit 5 eşit parçaya bölünmüş. 4 parçası boyalı. Boyalı kısım hangi kesirdir?",
+      "model": {
+        "tip": "serit",
+        "parca": 5,
+        "boyali": 4
+      },
+      "secenekler": [
+        "1/5",
+        "4/5",
+        "5/4"
+      ],
+      "dogru": 1
+    },
+    {
+      "id": "q9",
+      "adim": "M1",
+      "soru": "Bir pizza 6 eşit dilime bölünmüş. 1 dilimi boyalı. Boyalı kısım hangi kesirdir?",
+      "secenekler": [
+        "6/1",
+        "1/6",
+        "5/6"
+      ],
+      "dogru": 1,
+      "model": {
+        "tip": "daire",
+        "parca": 6,
+        "boyali": 1
+      }
+    },
+    {
+      "id": "q10",
+      "adim": "M1",
+      "soru": "Bir şerit 4 eşit parçaya bölünmüş. 3 parçası boyalı. Boyalı kısım hangi kesirdir?",
+      "secenekler": [
+        "3/4",
+        "1/4",
+        "4/3"
+      ],
+      "dogru": 0,
+      "model": {
+        "tip": "serit",
+        "parca": 4,
+        "boyali": 3
+      }
+    },
+    {
+      "id": "q3",
+      "adim": "M2",
+      "soru": "1/2 = ?/4. Soru işaretinin yerine hangi sayı gelir?",
+      "secenekler": [
+        "1",
+        "4",
+        "2"
+      ],
+      "dogru": 2
+    },
+    {
+      "id": "q4",
+      "adim": "M2",
+      "soru": "Hangisi 2/3 kesrine denktir?",
+      "secenekler": [
+        "4/6",
+        "3/4",
+        "2/6"
+      ],
+      "dogru": 0
+    },
+    {
+      "id": "q11",
+      "adim": "M2",
+      "soru": "2/5 = ?/10. Soru işaretinin yerine hangi sayı gelir?",
+      "secenekler": [
+        "2",
+        "5",
+        "4"
+      ],
+      "dogru": 2
+    },
+    {
+      "id": "q12",
+      "adim": "M2",
+      "soru": "Hangisi 1/3 kesrine denk değildir?",
+      "secenekler": [
+        "2/6",
+        "3/9",
+        "2/3"
+      ],
+      "dogru": 2
+    },
+    {
+      "id": "q5",
+      "adim": "M3",
+      "soru": "Hangisi daha büyüktür?",
+      "secenekler": [
+        "3/7",
+        "3/5",
+        "İkisi eşit"
+      ],
+      "dogru": 1
+    },
+    {
+      "id": "q6",
+      "adim": "M3",
+      "soru": "Hangisi daha büyüktür?",
+      "secenekler": [
+        "2/4",
+        "İkisi eşit",
+        "3/4"
+      ],
+      "dogru": 2
+    },
+    {
+      "id": "q13",
+      "adim": "M3",
+      "soru": "Hangisi daha küçüktür?",
+      "secenekler": [
+        "5/8",
+        "3/8",
+        "İkisi eşit"
+      ],
+      "dogru": 1
+    },
+    {
+      "id": "q14",
+      "adim": "M3",
+      "soru": "Hangisi 1/2'den büyüktür?",
+      "secenekler": [
+        "3/8",
+        "4/8",
+        "5/8"
+      ],
+      "dogru": 2
+    },
+    {
+      "id": "q7",
+      "adim": "M4",
+      "soru": "Ali 20 lira harçlığının 1/4'ünü harcadı. Kaç lira harcadı?",
+      "secenekler": [
+        "5 lira",
+        "4 lira",
+        "15 lira"
+      ],
+      "dogru": 0
+    },
+    {
+      "id": "q8",
+      "adim": "M4",
+      "soru": "Ece pizzanın 2/8'ini, Can 1/4'ünü yedi. Kim daha çok yedi?",
+      "secenekler": [
+        "Ece",
+        "İkisi eşit yedi",
+        "Can"
+      ],
+      "dogru": 1
+    },
+    {
+      "id": "q15",
+      "adim": "M4",
+      "soru": "24 kişilik sınıfın 1/3'ü gözlüklü. Kaç öğrenci gözlüklü?",
+      "secenekler": [
+        "8",
+        "3",
+        "12"
+      ],
+      "dogru": 0
+    },
+    {
+      "id": "q16",
+      "adim": "M4",
+      "soru": "Bir şişe suyun 3/4'ü içildi. Geriye kaçta kaçı kaldı?",
+      "secenekler": [
+        "3/4",
+        "1/4",
+        "4/3"
+      ],
+      "dogru": 1
+    }
   ]
 }

@@ -130,11 +130,11 @@ def test_bridge_card_llm_yoksa_yedek():
 
 
 def test_llm_bozuk_json_donerse_yedek(monkeypatch):
-    import ai
+    from app.yapay_zeka import kart as ai
 
     monkeypatch.setattr(ai, "llm_kart", lambda g: {"diyalog": "bozuk"})
     kart, kaynak = ai.kopru_karti({"anlatan": "P7", "ogrenen": "P1", "adim": "M3"})
     assert kaynak == "yedek"
-    gecerli = ai.KopruKarti.model_validate(ai.state.YEDEK_KARTLAR["M1"]).model_dump()
+    gecerli = ai.KopruKarti.model_validate(ai.durum.YEDEK_KARTLAR["M1"]).model_dump()
     monkeypatch.setattr(ai, "llm_kart", lambda g: gecerli)
     assert ai.kopru_karti({"anlatan": "P7", "ogrenen": "P1", "adim": "M3"})[1] == "llm"
