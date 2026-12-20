@@ -4,17 +4,17 @@ import Ikon from './Ikon'
 import { cizim } from '../yardimci'
 
 // Logo: "Akranet" yazısı; harflerin içi küçük, kenetlenen renkli yapboz parçalarıyla dolu.
-// Renkler ekibin paletinden (turkuaz, fuşya, mavi, mor, turuncu, mercan, gül), harf kenarı
-// krem zeminde seçilsin diye koyu tonlar. Sade modda dolgu tek renk (CSS: .logo-dolgu).
-export const LOGO_RENK = ['#409599', '#F03F71', '#3B93B4', '#6C54BB', '#BF7A1F', '#E16259', '#C4546F']
+// Beş renk (turkuaz, fuşya, mavi, mor, turuncu); komşu parçalar hiç aynı renk olmaz.
+// Sade modda dolgu tek renk (CSS: .logo-dolgu).
+export const LOGO_RENK = ['#2FA3A9', '#E8457A', '#3B8FD0', '#6C54BB', '#F0963A']
 const PARCA = 7 // bir yapboz parçasının kenarı (px, logo ölçeğinde)
-const SUTUN = 6
-const SATIR = 4
+const SUTUN = 5 // renk sırası 5'te bir tekrarlar; karo da 5 x 5
+const SATIR = 5
 
 // Desen karosu: SUTUN x SATIR parça. Her parça sağ ve alt komşusuna kendi renginde bir
 // tırnakla girer; karonun kenarındaki tırnaklar karşı kenarda tekrar çizilir, desen dikişsiz akar.
 function yapbozKarosu() {
-  const renk = (x, y) => LOGO_RENK[(x * 3 + y * 5 + ((x * y) % 3)) % LOGO_RENK.length]
+  const renk = (x, y) => LOGO_RENK[(2 * x + 3 * y) % 5] // yatay komşu +2, dikey +3: hep farklı
   const r = PARCA * 0.24
   const kareler = []
   const tirnaklar = []
