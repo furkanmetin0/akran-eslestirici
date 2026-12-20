@@ -51,8 +51,6 @@ class _AnaEkranState extends State<AnaEkran> with WidgetsBindingObserver {
   Future<void> _webAyarla() async {
     await _web.setJavaScriptMode(JavaScriptMode.unrestricted);
     await _web.setBackgroundColor(Renkler.zemin);
-    // Ekran sabit kalsın: iki parmakla yakınlaştırma kapalı.
-    await _web.enableZoom(false);
     await _web.addJavaScriptChannel(
       SesliOkumaKoprusu.kanalAdi,
       onMessageReceived: _ses.mesajAl,
@@ -84,9 +82,6 @@ class _AnaEkranState extends State<AnaEkran> with WidgetsBindingObserver {
     if (platform is AndroidWebViewController) {
       await AndroidWebViewController.enableDebugging(kDebugMode);
       await platform.setMediaPlaybackRequiresUserGesture(false);
-      // Telefonun yazı boyutu ayarı sayfayı büyütüp düzeni bozmasın. Daha büyük
-      // yazı isteyen öğrenci sitedeki Sade mod'u kullanır (yazı orada büyür).
-      await platform.setTextZoom(100);
     }
 
     await _web.loadRequest(_site);
