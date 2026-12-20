@@ -2,8 +2,9 @@ import { Link } from 'react-router-dom'
 import Ikon from './Ikon'
 import { cizim } from '../yardimci'
 
-// Logo: renkli "Akranet" yazısı. Harfler sitenin paletinden; sade modda tek renk.
-const LOGO_RENK = ['#2F6FA8', '#2E7D5B', '#5B4BA8', '#C25E2E', '#2F6FA8', '#2E7D5B', '#5B4BA8']
+// Logo: renkli "Akranet" yazısı. Renkler ekibin seçtiği paletten (turkuaz, fuşya, mavi, mor,
+// turuncu, mercan, gül), açık zeminde okunur olacak kadar koyulaştırıldı. Sade modda tek renk.
+const LOGO_RENK = ['#409599', '#F03F71', '#3B93B4', '#6C54BB', '#BF7A1F', '#E16259', '#C4546F']
 export function Logo() {
   return (
     <Link to="/" className="logo" aria-label="Akranet ana sayfa">
