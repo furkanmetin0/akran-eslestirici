@@ -7,6 +7,23 @@ from app.sinif.sema import DiagnoseIn, HazirimIn, TercihProfili
 
 router = APIRouter(tags=["sınıf"])
 
+BASLANGIC_SKORU = 0.5  # teşhis yapılana kadar: ne açık (< 0,5) ne güçlü (>= 0,75)
+
+
+def yeni_ogrenci(ad: str, tercih: TercihProfili | None = None) -> dict:
+    """Sınıfa yeni öğrenci ekler. Kalıcıdır: demo sıfırlansa da silinmez."""
+    yeni_id = durum.yeni_ogrenci_id()
+    o = durum.SINIF[yeni_id] = {
+        "id": yeni_id,
+        "ad": ad,
+        "skorlar": {a["id"]: BASLANGIC_SKORU for a in durum.KONU["adimlar"]},
+        "tercih_profili": (tercih or TercihProfili()).model_dump(),
+        "kademeli_program": {"aktif": False, "asama": 3, "tanidik_akranlar": []},
+        "katilim": {"tamamlanan_oturum": 0, "mola": 0, "erken_ayrilma": 0, "hazirim": False},
+        "ogretmen_ekledi": True,
+    }
+    return o
+
 
 @router.get("/topic")
 def topic():
@@ -56,14 +73,6 @@ def diagnose(body: DiagnoseIn):
     else:
         if not body.ad:
             raise HTTPException(400, "ogrenci_id ya da ad gerekli")
-        yeni_id = f"P{len(durum.SINIF) + 1}"
-        o = durum.SINIF[yeni_id] = {
-            "id": yeni_id,
-            "ad": body.ad,
-            "skorlar": {},
-            "tercih_profili": TercihProfili().model_dump(),
-            "kademeli_program": {"aktif": False, "asama": 3, "tanidik_akranlar": []},
-            "katilim": {"tamamlanan_oturum": 0, "mola": 0, "erken_ayrilma": 0, "hazirim": False},
-        }
+        o = yeni_ogrenci(body.ad)
     o["skorlar"] = skorlar
     return ozet(o)

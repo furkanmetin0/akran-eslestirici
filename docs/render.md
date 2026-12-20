@@ -22,7 +22,8 @@ Depodaki `render.yaml` iki servisi birlikte kurar:
 ## Bilmekte fayda var
 - Ücretsiz planda API 15 dakika boşta kalınca uyur; ilk istek ~30-50 sn sürebilir.
   Sunumdan önce health adresini bir kez açın.
-- Durum bellekte tutulur; servis uyuyup kalkınca demo verisi baştan yüklenir.
+- Supabase ayarlı değilse durum bellekte tutulur; servis uyuyup kalkınca demo verisi baştan yüklenir.
+  Canlı veri için [docs/supabase.md](supabase.md).
 - CORS backend'de tüm adreslere açık, ek ayar gerekmez.
 - Elle kurmak istersen: Web Service için Root Directory `backend-v3`, Build
   `pip install -r requirements.txt`, Start `uvicorn main:app --host 0.0.0.0 --port $PORT`.

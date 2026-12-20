@@ -12,6 +12,15 @@ services:
     envVars:
       - key: PYTHON_VERSION
         value: "3.11.9"
+      # Supabase (canlı veri). Boş bırakılırsa API bellekte, demo sınıfıyla çalışır.
+      # Ayrıntı: docs/supabase.md
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      # Tanımlıysa öğretmenin öğrenci eklemesi/silmesi bu PIN'i ister.
+      - key: OGRETMEN_PIN
+        sync: false
 
   - type: web
     name: kopruacik-web

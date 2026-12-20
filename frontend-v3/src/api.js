@@ -1,12 +1,22 @@
 // Backend ile konuşan tek dosya. Uçların açıklaması: backend-v3/API.md
 export const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8001/api'
 
-async function istek(yol, { method = 'GET', body } = {}) {
+// Öğretmen PIN'i (backend'de OGRETMEN_PIN tanımlıysa öğrenci eklemek/silmek ister).
+// Yalnızca bu sekme açıkken saklanır.
+export const ogretmenPin = {
+  oku: () => sessionStorage.getItem('ogretmenPin') || '',
+  yaz: (pin) => sessionStorage.setItem('ogretmenPin', pin),
+}
+
+async function istek(yol, { method = 'GET', body, pin } = {}) {
+  const headers = {}
+  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  if (pin && ogretmenPin.oku()) headers['X-Ogretmen-Pin'] = ogretmenPin.oku()
   let yanit
   try {
     yanit = await fetch(API_URL + yol, {
       method,
-      headers: body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
+      headers,
       body: body !== undefined ? JSON.stringify(body) : undefined,
     })
   } catch {
@@ -15,7 +25,11 @@ async function istek(yol, { method = 'GET', body } = {}) {
   const veri = await yanit.json().catch(() => ({}))
   if (!yanit.ok) {
     const d = veri.detail
-    throw new Error(typeof d === 'string' ? d : 'Bir şey ters gitti. Tekrar deneyebilirsin.')
+    const hata = new Error(
+      typeof d === 'string' ? d : Array.isArray(d) ? 'Bilgileri kontrol edin.' : 'Bir şey ters gitti. Tekrar deneyebilirsin.',
+    )
+    hata.durum = yanit.status
+    throw hata
   }
   return veri
 }
@@ -61,6 +75,9 @@ export const api = {
   // öğretmen
   ogretmenOzeti: () => get('/teacher/overview'),
   oneriKarari: (oneri_id, karar) => post(`/teacher/suggestions/${oneri_id}`, { karar }),
+  ogrenciEkle: (ogrenci) => istek('/teacher/students', { method: 'POST', body: ogrenci, pin: true }),
+  ogrenciAdi: (id, ad) => istek(`/teacher/students/${id}`, { method: 'PATCH', body: { ad }, pin: true }),
+  ogrenciSil: (id) => istek(`/teacher/students/${id}`, { method: 'DELETE', pin: true }),
 }
 
 // İki panel aynı tarayıcıda açıldığında aynı oturuma katılsın diye
