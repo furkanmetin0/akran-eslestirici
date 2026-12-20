@@ -4,9 +4,10 @@ import Ikon from './Ikon'
 import { cizim } from '../yardimci'
 
 // Logo: "Akranet" yazısı; harflerin içi küçük, kenetlenen renkli yapboz parçalarıyla dolu.
-// Beş renk (turkuaz, fuşya, mavi, mor, turuncu); komşu parçalar hiç aynı renk olmaz.
-// Sade modda dolgu tek renk (CSS: .logo-dolgu).
-export const LOGO_RENK = ['#2FA3A9', '#E8457A', '#3B8FD0', '#6C54BB', '#F0963A']
+// Beş renk, sitenin kendi paletinden: menü simgelerindeki nane, lavanta, mavi ve şeftalinin
+// koyu tonları ile "Giriş yap" düğmesinin laciverdi. Hem krem hem şeftali zeminde okunur.
+// Komşu parçalar hiç aynı renk olmaz. Sade modda dolgu tek renk (CSS: .logo-dolgu).
+export const LOGO_RENK = ['#2E8B67', '#6A58C0', '#2F6FA8', '#B8603A', '#2B3A55']
 const PARCA = 7 // bir yapboz parçasının kenarı (px, logo ölçeğinde)
 const SUTUN = 5 // renk sırası 5'te bir tekrarlar; karo da 5 x 5
 const SATIR = 5
