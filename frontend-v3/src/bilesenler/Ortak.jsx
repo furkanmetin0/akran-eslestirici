@@ -2,11 +2,16 @@ import { Link } from 'react-router-dom'
 import Ikon from './Ikon'
 import { cizim } from '../yardimci'
 
+// Logo: renkli "Akranet" yazısı. Harfler sitenin paletinden; sade modda tek renk.
+const LOGO_RENK = ['#2F6FA8', '#2E7D5B', '#5B4BA8', '#C25E2E', '#2F6FA8', '#2E7D5B', '#5B4BA8']
 export function Logo() {
   return (
     <Link to="/" className="logo" aria-label="Akranet ana sayfa">
-      <img src="/logo.png" alt="" width="70" height="36" className="logo-resim" />
-      <span>Akranet</span>
+      <span className="logo-yazi" aria-hidden="true">
+        {[...'Akranet'].map((h, i) => (
+          <span key={i} style={{ '--harf': LOGO_RENK[i] }}>{h}</span>
+        ))}
+      </span>
     </Link>
   )
 }
