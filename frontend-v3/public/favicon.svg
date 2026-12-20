@@ -1,14 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs>
-    <pattern id="y" width="24" height="24" patternUnits="userSpaceOnUse">
-      <rect x="0" y="0" width="12" height="12" fill="#2E8B67"/>
-      <rect x="12" y="0" width="12" height="12" fill="#6A58C0"/>
-      <rect x="0" y="12" width="12" height="12" fill="#B8603A"/>
-      <rect x="12" y="12" width="12" height="12" fill="#2F6FA8"/>
-      <circle cx="12" cy="6" r="3" fill="#2E8B67"/>
-      <circle cx="18" cy="12" r="3" fill="#6A58C0"/>
-      <circle cx="24" cy="18" r="3" fill="#2F6FA8"/><circle cx="0" cy="18" r="3" fill="#2F6FA8"/>
-      <circle cx="6" cy="24" r="3" fill="#B8603A"/><circle cx="6" cy="0" r="3" fill="#B8603A"/>
+    <pattern id="y" width="36" height="36" patternUnits="userSpaceOnUse">
+      <rect x="0" y="0" width="12" height="12" fill="#2E8B67"/><rect x="12" y="0" width="12" height="12" fill="#6A58C0"/><rect x="24" y="0" width="12" height="12" fill="#2F6FA8"/>
+      <rect x="0" y="12" width="12" height="12" fill="#2F6FA8"/><rect x="12" y="12" width="12" height="12" fill="#2E8B67"/><rect x="24" y="12" width="12" height="12" fill="#6A58C0"/>
+      <rect x="0" y="24" width="12" height="12" fill="#6A58C0"/><rect x="12" y="24" width="12" height="12" fill="#2F6FA8"/><rect x="24" y="24" width="12" height="12" fill="#2E8B67"/>
+      <circle cx="12" cy="6" r="3" fill="#2E8B67"/><circle cx="18" cy="12" r="3" fill="#6A58C0"/><circle cx="12" cy="18" r="3" fill="#2F6FA8"/>
+      <circle cx="30" cy="12" r="3" fill="#2F6FA8"/><circle cx="24" cy="30" r="3" fill="#2F6FA8"/><circle cx="6" cy="24" r="3" fill="#2F6FA8"/>
     </pattern>
   </defs>
   <rect width="64" height="64" rx="16" fill="#FFF7F2"/>
