@@ -309,13 +309,44 @@ function UzmanIstasyonu({ o, ben, es, ad, benimSiram, hamle }) {
           <p>{kart.anlama_kontrolu.soru}</p>
           {!anlatanBen && !o.aciklama && <p className="soluk kucuk">İstersen önce {ek.in(ad(o.odak.anlatan))} anlatımını bekle. Hazırsan şimdi de seçebilirsin.</p>}
           {anlatanBen && <p className="soluk kucuk">Bu soruyu {ad(es)} cevaplar. Sen izle.</p>}
-          {o.ipucu_acildi && kart.anlama_kontrolu.ipucu && (
-            <div className="not-kutusu" role="status"><b>İpucu:</b> {kart.anlama_kontrolu.ipucu}</div>
-          )}
+          <AdimIpuclari o={o} hamle={hamle} ogrenenBen={!anlatanBen} />
           <Secenekler secenekler={kart.anlama_kontrolu.secenekler} o={o} hamle={hamle} aktif={!anlatanBen} />
         </section>
       </div>
     </div>
+  )
+}
+
+// Takılınca açılan ipuçları: her biri bir öncekinden biraz daha yol gösterir, cevabı söylemez.
+const EN_COK_IPUCU = 4
+function AdimIpuclari({ o, hamle, ogrenenBen }) {
+  const [bekliyor, setBekliyor] = useState(false)
+  const ipuclari = o.adim_ipuclari || []
+  const iste = async () => {
+    setBekliyor(true)
+    await hamle('ipucu_iste')
+    setBekliyor(false)
+  }
+  return (
+    <>
+      {ipuclari.length > 0 && (
+        <div className="not-kutusu" role="status" aria-live="polite">
+          {o.anlama_kontrolu && !o.anlama_kontrolu.dogru_mu && <b style={{ display: 'block' }}>Bu değilmiş, sorun yok. Bir ipucu:</b>}
+          <ol style={{ margin: '6px 0 0', paddingLeft: 20 }}>
+            {ipuclari.map((ip, i) => <li key={i}>{ip.metin}</li>)}
+          </ol>
+          {ipuclari.some((ip) => ip.kaynak === 'llm') && <span className="soluk kucuk">İpuçları yapay zekâ ile hazırlandı · cevabı söylemez</span>}
+        </div>
+      )}
+      {ogrenenBen && !o.bitti && ipuclari.length < EN_COK_IPUCU && (
+        <div className="satir" style={{ flexWrap: 'wrap' }}>
+          <Dugme tur="cizgi" disabled={bekliyor || !!o.mola} onClick={iste}>
+            {bekliyor ? 'İpucu hazırlanıyor...' : ipuclari.length ? 'Bir ipucu daha' : 'Bir ipucu ver'}
+          </Dugme>
+          <span className="soluk kucuk">İpucu istemek puan götürmez.</span>
+        </div>
+      )}
+    </>
   )
 }
 

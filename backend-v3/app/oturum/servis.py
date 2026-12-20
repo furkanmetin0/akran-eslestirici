@@ -7,9 +7,11 @@ import copy
 
 from app.cekirdek import durum
 from app.eslestirme import motor
+from app.yapay_zeka import ipucu as yz_ipucu
 from app.yapay_zeka import kart as yz
 
 PUAN_ARTISI = 0.25
+EN_COK_IPUCU = 4  # bir soruda verilecek en fazla adım adım ipucu
 
 
 class HamleHatasi(Exception):
@@ -64,6 +66,7 @@ def olustur(a_id, b_id, tip=None):
         "kopru_tasi": False,
         "yeni_istasyon": False,
         "kart_kaynagi": None,
+        "adim_ipuclari": [],  # uzman istasyonunda takılınca açılan ipuçları: {metin, kaynak}
     }
     if tip == "isinma":
         oyun = copy.deepcopy(_oyun_sec(tema, a_id, b_id))
@@ -127,6 +130,27 @@ def _bitir(o):
         }
 
 
+def _ipucu_ekle(o, secilen=None):
+    """Anlama kontrolü sorusu için bir sonraki adım adım ipucunu üretir (Gemini ya da kural)."""
+    if len(o["adim_ipuclari"]) >= EN_COK_IPUCU:
+        return
+    soru = o["kart"]["anlama_kontrolu"]
+    metin, kaynak = yz_ipucu.ipucu(
+        {
+            "adim": o["odak"]["adim"],
+            "adim_adi": durum.ADIM_ADLARI[o["odak"]["adim"]],
+            "soru": soru["soru"],
+            "secenekler": soru["secenekler"],
+            "dogru": soru["dogru"],
+            "secilen": secilen,
+            "onceki": [i["metin"] for i in o["adim_ipuclari"]],
+            "hazir_ipucu": soru.get("ipucu", ""),
+        }
+    )
+    o["adim_ipuclari"].append({"metin": metin, "kaynak": kaynak})
+    o["ipucu_acildi"] = True
+
+
 def hamle(o, ogrenci, tur, deger=None):
     if ogrenci not in o["ogrenciler"]:
         raise HamleHatasi("Bu öğrenci oturumda değil")
@@ -144,6 +168,12 @@ def hamle(o, ogrenci, tur, deger=None):
     if tur == "hazir_cumle" and o["sira"] != ogrenci:
         # Hazır cümle ("Tekrar anlatır mısın?") sıra beklerken de gönderilir; sırayı değiştirmez.
         o["paylasilan"].append({"ogrenci": ogrenci, "metin": str(deger)})
+        return {}
+    if tur == "ipucu_iste":
+        # Takılan öğrenci cevap vermeden de ipucu isteyebilir; sırayı değiştirmez.
+        if o["tip"] != "uzman_istasyonu" or ogrenci != o["odak"]["ogrenen"]:
+            raise HamleHatasi("İpucunu soruyu cevaplayan öğrenci ister")
+        _ipucu_ekle(o)
         return {}
     if tur != "anlama_kontrolu" and o["sira"] != ogrenci:
         raise HamleHatasi("Sıra arkadaşında")
@@ -173,8 +203,10 @@ def hamle(o, ogrenci, tur, deger=None):
         o["anlama_kontrolu"] = {"cevap": secim, "dogru_mu": dogru}
         if dogru:
             _bitir(o)
+        elif o["tip"] == "uzman_istasyonu":
+            _ipucu_ekle(o, secim)  # yanlış cevap can götürmez, bir sonraki ipucunu açar
         else:
-            o["ipucu_acildi"] = True  # yanlış cevap can götürmez, ipucu açar
+            o["ipucu_acildi"] = True
         return {}
     elif tur != "sira_gec":
         raise HamleHatasi(f"Bilinmeyen hamle: {tur}")

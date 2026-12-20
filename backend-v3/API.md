@@ -52,9 +52,15 @@ Hata biçimi her uçta aynı: `{"detail": "Türkçe açıklama"}`. 404 = bulunam
 | `sira_gec` | Sırası olan | yok |
 | `aciklama` | Uzman istasyonunda anlatan | açıklama metni |
 | `anlama_kontrolu` | Isınmada herkes, uzman istasyonunda öğrenen | seçenek numarası |
+| `ipucu_iste` | Uzman istasyonunda öğrenen | yok |
 | `mola` / `devam` | Herkes | yok |
 
 Bitiş: `bitti: true`. Isınmada `yeni_istasyon: true`; uzman istasyonunda `kopru_tasi: true` ve `skor_degisimi`. Yanlış cevapta `ipucu_acildi: true` olur, tekrar denenir.
+
+Uzman istasyonunda yanlış cevap ya da `ipucu_iste`, `adim_ipuclari` listesine bir ipucu ekler
+(`{"metin","kaynak"}`, kaynak `llm` ya da `kural`, en çok 4). Her ipucu bir öncekinden biraz daha
+yol gösterir ve cevabı söylemez. `GEMINI_API_KEY` yoksa ya da Gemini 8 sn'de yanıt vermezse
+sorunun kendi ipucu ve adımın kurallı ipuçları kullanılır.
 
 ## Örnek: `GET /warmup/P7/today`
 ```json

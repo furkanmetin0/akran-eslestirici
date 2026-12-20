@@ -26,7 +26,7 @@ backend-v3/
 │   ├── eslestirme/         # AKRAN EŞLEŞTİRME: motor.py (saf Python) + /match, /match/rules, tanıdık akranlar
 │   ├── isinma/             # ISINMA VE ALIŞTIRMA: aşamalar, yol haritası, Bugün ne olacak?, check-in, prova
 │   ├── oturum/             # ortak oturumlar: Yarım harita ve uzman istasyonu
-│   ├── yapay_zeka/         # kart.py (köprü kartı) ve prova.py: LLM bağlantı yeri + yedek
+│   ├── yapay_zeka/         # gemini.py (bağlantı), kart.py (köprü kartı), ipucu.py, prova.py + yedekler
 │   └── ogretmen/           # ısı haritası, kural tabanlı öneriler
 ├── data/                   # konu, sınıf, ısınma oyunları, yedek kartlar, prova ipuçları
 └── tests/
@@ -34,8 +34,19 @@ backend-v3/
 
 Kurallar: modüller birbirinin router'ını değil yalnızca iş mantığını çağırır; durum yalnızca `app/cekirdek/durum.py` içinde tutulur; tanı, duygu ya da kişilik alanı hiçbir şemada yoktur.
 
-## Kişi 2 için: LLM'i bağlama
-`app/yapay_zeka/kart.py` içindeki `llm_kart` ve `app/yapay_zeka/prova.py` içindeki `llm_prova` fonksiyonlarını doldur. Hata, geçersiz JSON ya da 8 sn'yi aşan yanıt otomatik olarak yedek karta ya da kural tabanlı geri bildirime düşer. API anahtarı ortam değişkeninden okunmalı.
+## Yapay zekâ (Gemini)
+Anahtar yalnızca sunucuda durur: Render'da **kopruacik-api > Environment** içine `GEMINI_API_KEY`,
+yerelde `backend-v3/.env` dosyasına. Frontend'e ve repoya asla girmez. `GET /api/health` yanıtındaki
+`yapay_zeka` alanı Gemini'nin açık olup olmadığını gösterir (anahtarın kendisini göstermez).
+
+- **Köprü kartı** (`kart.py`): Gemini, ikilinin adımına ve ilgi alanına göre diyaloğu, ortak görevi ve
+  akran ipucunu yazar. Puanlanan anlama kontrolü sorusu doğruluğu kontrol edilmiş yedek havuzdan gelir.
+- **Adım adım ipucu** (`ipucu.py`): uzman istasyonunda yanlış cevapta ya da "Bir ipucu ver" ile,
+  cevabı söylemeyen ve her seferinde biraz daha yol gösteren bir ipucu.
+- Gemini'ye öğrenci adı ya da kimliği gitmez. Yanıtta tanı dili, cevabın kendisi ya da şemaya
+  uymayan bir şey varsa, hata ya da zaman aşımı olursa yedek kart ve kurallı ipucu kullanılır.
+- Ayarlar: `GEMINI_MODEL` (varsayılan `gemini-flash-latest`), `YZ_ZAMAN_ASIMI_SN` (kart, 10),
+  `YZ_IPUCU_ZAMAN_ASIMI_SN` (ipucu, 8).
 
 ## Demo akışı (tests/test_demo.py ile aynı)
 1. `GET /api/students/P7`: Deniz'in tercih profili (sade mod, yazılı, trenler)

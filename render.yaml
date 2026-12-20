@@ -18,6 +18,10 @@ services:
         sync: false
       - key: SUPABASE_SECRET_KEY
         sync: false
+      # Gemini: köprü kartları ve adım adım ipuçları. Boşsa yedek kartlar ve kurallı ipuçları.
+      # Anahtar yalnızca burada durur; frontend'e ve repoya girmez.
+      - key: GEMINI_API_KEY
+        sync: false
       # Tanımlıysa öğretmenin öğrenci eklemesi/silmesi bu PIN'i ister.
       - key: OGRETMEN_PIN
         sync: false
