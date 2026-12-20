@@ -58,7 +58,7 @@ export default function CocukAlani() {
 
   return (
     <Kabuk>
-      <section className="kart" style={{ background: sadeMod ? '#fff' : 'var(--mavi-zemin)', border: 'none', flexDirection: 'row', flexWrap: 'wrap', gap: 32, padding: 36 }}>
+      <section className="kart" style={{ background: sadeMod ? '#fff' : 'var(--mavi-zemin)', border: 'none', flexDirection: sadeMod ? 'column' : 'row', flexWrap: 'wrap', gap: 32, padding: 36 }}>
         <div className="sutun" style={{ flex: 1.3, minWidth: 300, gap: 16 }}>
           {!sadeMod && <span className="etiket">Bugünkü planın hazır</span>}
           <div className="selam">
