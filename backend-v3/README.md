@@ -1,4 +1,4 @@
-# KöprüAçık backend (Kişi 1)
+# Akranet backend (Kişi 1)
 
 FastAPI, veritabanı yok: sınıf `data/sinif.json`'dan belleğe yüklenir, `POST /api/reset` ile başa döner.
 

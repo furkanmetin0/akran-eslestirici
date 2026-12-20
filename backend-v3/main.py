@@ -1,4 +1,4 @@
-"""KöprüAçık API.  Çalıştır: uvicorn main:app --reload --port 8001  ->  http://127.0.0.1:8001/docs"""
+"""Akranet API.  Çalıştır: uvicorn main:app --reload --port 8001  ->  http://127.0.0.1:8001/docs"""
 
 from app import create_app
 

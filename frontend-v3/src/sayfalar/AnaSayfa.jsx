@@ -46,7 +46,7 @@ export default function AnaSayfa() {
             </div>
             <h1>Her çocuk hem öğrenir hem öğretir</h1>
             <p style={{ fontSize: 20 }}>
-              KöprüAçık, sınıftaki çocukları birbirinin güçlü yanıyla eşleştirir. Sakin ekranlar, sıra göstergesi ve her an
+              Akranet, sınıftaki çocukları birbirinin güçlü yanıyla eşleştirir. Sakin ekranlar, sıra göstergesi ve her an
               basılabilen Mola düğmesi sayesinde otizmli çocuklar da dahil herkes kendi hızında katılır.
             </p>
             <div className="satir" style={{ gap: 14, flexWrap: 'wrap' }}>

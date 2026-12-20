@@ -1,4 +1,4 @@
-/* KöprüAçık: sakin renkler, kırmızı yok, anlam hep simge + yazıyla verilir. */
+/* Akranet: sakin renkler, kırmızı yok, anlam hep simge + yazıyla verilir. */
 :root {
   --murekkep: #2B3A55;
   --soluk: #5E6B82;
@@ -54,6 +54,7 @@ img { display: block; max-width: 100%; }
 .cocuk-ust-satir { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
 .logo span { font: 900 26px var(--baslik); color: var(--murekkep); letter-spacing: -0.3px; }
+.logo-resim { display: block; height: 36px; width: auto; }
 .site-nav { display: flex; gap: 8px; flex-wrap: wrap; }
 .site-nav-link { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--murekkep); font: 600 17px var(--metin); padding: 8px 14px 8px 8px; border-radius: 999px; }
 .site-nav-link:hover { background: rgba(255, 255, 255, 0.6); }

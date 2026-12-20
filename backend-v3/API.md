@@ -1,4 +1,4 @@
-# KöprüAçık API sözleşmesi (frontend için)
+# Akranet API sözleşmesi (frontend için)
 
 Taban adres: `http://127.0.0.1:8001/api` · Canlı belge: `http://127.0.0.1:8001/docs` · CORS açık, doğrudan `fetch` yapılabilir.
 Hata biçimi her uçta aynı: `{"detail": "Türkçe açıklama"}`. 404 = bulunamadı, 409 = şu an yapılamaz (sıra arkadaşta, tanıdık olmayan akran…), 422 = geçersiz alan.
