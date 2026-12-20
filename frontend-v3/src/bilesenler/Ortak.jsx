@@ -3,36 +3,36 @@ import { Link } from 'react-router-dom'
 import Ikon from './Ikon'
 import { cizim } from '../yardimci'
 
-// Logo: "Akranet" yazısı; harflerin içi küçük, kenetlenen renkli yapboz parçalarıyla dolu.
-// Beş renk, sitenin kendi paletinden: menü simgelerindeki nane, lavanta, mavi ve şeftalinin
-// koyu tonları ile "Giriş yap" düğmesinin laciverdi. Hem krem hem şeftali zeminde okunur.
-// Komşu parçalar hiç aynı renk olmaz. Sade modda dolgu tek renk (CSS: .logo-dolgu).
-export const LOGO_RENK = ['#2E8B67', '#6A58C0', '#2F6FA8', '#B8603A', '#2B3A55']
-const PARCA = 7 // bir yapboz parçasının kenarı (px, logo ölçeğinde)
-const SUTUN = 5 // renk sırası 5'te bir tekrarlar; karo da 5 x 5
-const SATIR = 5
+// Logo: lacivert "Akranet" yazısı; baştaki "A"nın içi kenetlenen yapboz parçalarıyla dolu.
+// Parçalar sitenin menü simgelerindeki nane, lavanta ve mavinin koyu tonlarında; komşu
+// parçalar hiç aynı renk olmaz. Sade modda tüm yazı tek renk (CSS: .logo-dolgu, .logo-desen).
+// LOGO_TARZ 'iri-parca' yaparsan bütün yazı iri ve az kontrastlı parçalarla dolar.
+const LOGO_TARZ = 'tek-harf'
+const TARZLAR = {
+  'tek-harf': { renkler: ['#2E8B67', '#6A58C0', '#2F6FA8'], parca: 9 },
+  'iri-parca': { renkler: ['#2B3A55', '#2F6FA8', '#5B4BA8'], parca: 13 },
+}
+const { renkler: LOGO_RENK, parca: PARCA } = TARZLAR[LOGO_TARZ]
+const N = LOGO_RENK.length // karo N x N parça; renk sırası da N'de bir tekrarlar
 
-// Desen karosu: SUTUN x SATIR parça. Her parça sağ ve alt komşusuna kendi renginde bir
-// tırnakla girer; karonun kenarındaki tırnaklar karşı kenarda tekrar çizilir, desen dikişsiz akar.
+// Her parça sağ ya da alt komşusuna kendi renginde bir tırnakla girer; karonun kenarındaki
+// tırnaklar karşı kenarda tekrar çizilir, desen dikişsiz akar.
 function yapbozKarosu() {
-  const renk = (x, y) => LOGO_RENK[(2 * x + 3 * y) % 5] // yatay komşu +2, dikey +3: hep farklı
+  const renk = (x, y) => LOGO_RENK[(x + 2 * y) % N] // yatay komşu +1, dikey +2: hep farklı
   const r = PARCA * 0.24
+  const W = N * PARCA
   const kareler = []
   const tirnaklar = []
-  for (let y = 0; y < SATIR; y++) {
-    for (let x = 0; x < SUTUN; x++) {
+  for (let y = 0; y < N; y++) {
+    for (let x = 0; x < N; x++) {
       const px = x * PARCA
       const py = y * PARCA
       const c = renk(x, y)
       kareler.push(<rect key={`k${x}-${y}`} x={px} y={py} width={PARCA} height={PARCA} fill={c} />)
-      const sag = (x + y) % 2 === 0 // tırnak yönü parçadan parçaya değişir
-      const noktalar = sag
-        ? [[px + PARCA, py + PARCA / 2]]
-        : [[px + PARCA / 2, py + PARCA]]
-      for (const [cx, cy] of noktalar) {
-        for (const [dx, dy] of [[0, 0], [cx >= SUTUN * PARCA ? -SUTUN * PARCA : 0, cy >= SATIR * PARCA ? -SATIR * PARCA : 0]]) {
-          tirnaklar.push(<circle key={`t${x}-${y}-${dx}-${dy}`} cx={cx + dx} cy={cy + dy} r={r} fill={c} />)
-        }
+      const [cx, cy] = (x + y) % 2 === 0 ? [px + PARCA, py + PARCA / 2] : [px + PARCA / 2, py + PARCA]
+      tirnaklar.push(<circle key={`t${x}-${y}`} cx={cx} cy={cy} r={r} fill={c} />)
+      if (cx >= W || cy >= W) {
+        tirnaklar.push(<circle key={`s${x}-${y}`} cx={cx >= W ? cx - W : cx} cy={cy >= W ? cy - W : cy} r={r} fill={c} />)
       }
     }
   }
@@ -42,16 +42,23 @@ const KARO = yapbozKarosu()
 
 export function Logo() {
   const id = useId().replace(/:/g, '')
+  const desen = { '--dolgu': `url(#yapboz${id})` }
   return (
     <Link to="/" className="logo" aria-label="Akranet ana sayfa">
       <svg className="logo-yazi" viewBox="0 0 172 44" aria-hidden="true">
         <defs>
-          <pattern id={`yapboz${id}`} width={SUTUN * PARCA} height={SATIR * PARCA} patternUnits="userSpaceOnUse">
+          <pattern id={`yapboz${id}`} width={N * PARCA} height={N * PARCA} patternUnits="userSpaceOnUse">
             {KARO}
           </pattern>
         </defs>
-        <text x="2" y="35" textLength="168" lengthAdjust="spacingAndGlyphs" className="logo-dolgu"
-          style={{ '--dolgu': `url(#yapboz${id})` }}>Akranet</text>
+        {LOGO_TARZ === 'tek-harf' ? (
+          <text x="2" y="35" textLength="168" lengthAdjust="spacingAndGlyphs" className="logo-duz">
+            <tspan className="logo-desen" style={desen}>A</tspan>kranet
+          </text>
+        ) : (
+          <text x="2" y="35" textLength="168" lengthAdjust="spacingAndGlyphs" className="logo-duz logo-desen"
+            style={desen}>Akranet</text>
+        )}
       </svg>
     </Link>
   )
