@@ -1,0 +1,6 @@
+{
+  "M1": {"anahtarlar": ["pay", "payda", "parça", "eşit", "boyalı", "bütün"], "soru": "Payda neyi gösterir?"},
+  "M2": {"anahtarlar": ["çarp", "böl", "aynı sayı", "denk", "pay", "payda"], "soru": "Neden pay ve paydayı aynı sayıyla çarpıyoruz?"},
+  "M3": {"anahtarlar": ["büyük", "küçük", "payda", "pay", "parça", "aynı"], "soru": "Neden paydası küçük olan kesir daha büyük?"},
+  "M4": {"anahtarlar": ["böl", "çarp", "parça", "eşit", "bütün", "lira"], "soru": "Neden önce paydaya bölüyoruz?"}
+}

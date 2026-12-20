@@ -1,0 +1,12 @@
+{
+  "sinif_kodu": "KOPRU5",
+  "resimli_sifreler": {
+    "P1": ["elma", "kedi", "top"],
+    "P2": ["yildiz", "bulut", "kalem"],
+    "P3": ["kedi", "gunes", "elma"],
+    "P4": ["top", "agac", "yildiz"],
+    "P5": ["bulut", "elma", "balik"],
+    "P6": ["kalem", "top", "gunes"],
+    "P7": ["gunes", "agac", "balik"]
+  }
+}

@@ -1,0 +1,13 @@
+# Bağımlılıklar requirements.txt ve requirements-dev.txt içinde.
+# Bu dosya yalnızca araç ayarlarını tutar.
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
