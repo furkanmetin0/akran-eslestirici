@@ -119,7 +119,7 @@ function OturumUstu({ o, ben, es, ad, benimSiram }) {
           {benimSiram ? (
             <span className="satir kucuk" style={{ opacity: 0.6 }}><Avatar ad={ad(es)} boyut={40} />{ad(es)} bekliyor</span>
           ) : (
-            <Link to={esEkrani} target="_blank" className="dugme dugme-beyaz" title="Demo: arkadaşın başka bir cihazda değilse onun ekranını yeni sekmede açar">
+            <Link to={esEkrani} target="_blank" className="dugme dugme-beyaz ikincil" title="Demo: arkadaşın başka bir cihazda değilse onun ekranını yeni sekmede açar">
               {ek.in(ad(o.sira))} ekranını aç
             </Link>
           )}
@@ -136,7 +136,7 @@ function Konusma({ o, ben, ad, hamle, benimSiram, es }) {
   }, [o.paylasilan.length])
   const cumleler = o.oyun?.hazir_cumleler || o.kart?.hazir_cumleler || []
   return (
-    <section className="kart">
+    <section className="kart sade-son">
       <h2>Konuşma</h2>
       <div className="konusma" ref={kutu} aria-live="polite">
         {o.paylasilan.length === 0 && <p className="soluk kucuk">Henüz kimse yazmadı. İlk ipucu ya da cümle burada görünür.</p>}

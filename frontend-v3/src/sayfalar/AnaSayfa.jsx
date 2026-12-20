@@ -27,7 +27,7 @@ const OYUNLAR = [
 
 const SAKIN = [
   ['mola', 'Mola düğmesi', 'Her ekranda sağ üstte. Onay sormaz.'],
-  ['goz', 'Sade mod', 'Gölgesiz, tek renk, sessiz.'],
+  ['goz', 'Sade mod', 'Hareketsiz, süssüz, büyük yazı, tek odak.'],
   ['ses', 'Sesli oku', 'Varsayılan sessiz, istersen okur.'],
   ['zil', 'Önce haber ver', 'Değişiklikten önce “Ne olacak?” kartı.'],
 ]

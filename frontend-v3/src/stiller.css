@@ -250,18 +250,55 @@ img { display: block; max-width: 100%; }
 .mola-kart h2 { font-size: 40px; }
 .mola-ikon { width: 88px; height: 88px; border-radius: 28px; background: var(--nane); display: flex; align-items: center; justify-content: center; }
 
-/* ---------- sade mod: tek renk zemin, gölge ve süs yok, büyük yazı ---------- */
-body.sade { --govde: 21px; --zemin: #F4F2EE; --golge: none; background: #F4F2EE; }
-body.sade .kart, body.sade .alan-karti, body.sade .karakter, body.sade .uc-kart > div, body.sade .dort-kare > div,
-body.sade .oyun-karti, body.sade .kutlama, body.sade .oneri, body.sade .kopru-karti-bolum, body.sade .yz-kart {
-  background: #fff !important; border: 2px solid #E2DED6 !important; box-shadow: none !important;
+/* ---------- sade mod: duyusal yükü azaltan görünüm ----------
+   Renkler soldurulmaz; az ama net renk, hareket yok, süs yok, büyük yazı, tek sütun. */
+body.sade {
+  --govde: 22px;
+  --murekkep: #1F2A3D;          /* daha koyu yazı: okunurluk */
+  --soluk: #4A5568;
+  --zemin: #F7F5F0;
+  --cizgi: #E2DED6;
+  --cizgi-koyu: #CFC9BE;
+  --golge: none;
+  background: var(--zemin);
+  letter-spacing: 0.01em;
+  word-spacing: 0.06em;
 }
-body.sade .kahraman { background: #F4F2EE; border-bottom: 2px solid #E2DED6; }
-body.sade .suslu { display: none !important; }
-body.sade img { filter: saturate(0.6); }
-body.sade .kahraman-gorsel, body.sade .adim-no span { box-shadow: none; }
-body.sade p, body.sade li { line-height: 1.75; }
-body.sade .sira-bandi { background: #fff; border: 2px solid var(--lavanta-koyu); }
+/* 1. Hareket yok: animasyon, geçiş, yumuşak kaydırma kapalı */
+body.sade *, body.sade *::before, body.sade *::after { animation: none !important; transition: none !important; }
+html:has(body.sade) { scroll-behavior: auto; }
+/* 2. Süs yok: dekoratif görseller, büyük kapak resimleri, ikincil yazılar gizli */
+body.sade .suslu, body.sade .ikincil, body.sade .kahraman-gorsel,
+body.sade .nav-ikon, body.sade .oyun-gorsel img, body.sade .karakterler img { display: none !important; }
+/* 3. Tek renk yüzey: pastel kutular beyaz, ince ve belirgin çerçeve, gölge yok */
+body.sade .kart, body.sade .alan-karti, body.sade .karakter, body.sade .uc-kart > div, body.sade .dort-kare > div,
+body.sade .oyun-karti, body.sade .kutlama, body.sade .oneri, body.sade .kopru-karti-bolum, body.sade .yz-kart,
+body.sade .mesaj-balon, body.sade .ipucu, body.sade .not-kutusu {
+  background: #fff !important; border: 2px solid var(--cizgi) !important; box-shadow: none !important;
+}
+body.sade .kahraman { background: var(--zemin); border-bottom: 2px solid var(--cizgi); }
+body.sade .adim-no span { box-shadow: none; }
+/* 4. Büyük ve rahat yazı */
+body.sade p, body.sade .mesaj-balon { line-height: 1.8; }
+body.sade li { line-height: 1.6; }
+body.sade .kucuk { font-size: 18px; }
+body.sade h1 { font-size: clamp(32px, 4vw, 42px) !important; line-height: 1.25; }
+body.sade h2 { font-size: 28px !important; line-height: 1.3; }
+body.sade .dugme { height: 60px; font-size: 19px; border-radius: 16px; }
+body.sade .cip, body.sade .secenek { font-size: 19px; padding: 14px 18px; }
+/* 5. Tek odak: çocuk ekranları tek sütun ve dar; şimdiki görev en üstte */
+body.sade .cocuk-icerik { max-width: 860px; margin: 0 auto; gap: 28px; }
+body.sade .cocuk-icerik .iki-sutun, body.sade .cocuk-icerik .uc-kart, body.sade .cocuk-icerik .dort-kare {
+  grid-template-columns: 1fr !important;
+}
+/* sütun kutuları açılır; görev kartları sırayla alt alta, konuşma en sonda */
+body.sade .cocuk-icerik .iki-sutun > .sutun { display: contents; }
+body.sade .sade-son { order: 1; }
+/* 6. Sıra bandı: tek, sakin, belirgin vurgu */
+body.sade .sira-bandi { background: #fff; border: 3px solid var(--mavi); }
+body.sade .sira-bandi.bekle { border-color: var(--cizgi-koyu); }
+/* Çizimler küçük ve renkli kalır (kim olduğunu tanımak için), ama hareketsiz */
+body.sade .avatar { filter: none; }
 body.sade .sade-alt { display: flex !important; }
 .sade-alt { display: none; }
 
