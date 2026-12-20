@@ -61,6 +61,10 @@ def test_demo_bes_adim():
         f"/api/sessions/{oid}", json={"ogrenci": "P7", "tur": "anlama_kontrolu", "deger": 1}
     ).json()
     assert r["bitti"] and r["yeni_istasyon"]
+    # Öneri, öğrenci kendisi "Hazırım" demeden gelmez.
+    oz = c.get("/api/teacher/overview").json()
+    assert not any(x["tur"] == "asama_gecisi" for x in oz["oneriler"])
+    c.put("/api/students/P7/ready", json={"hazirim": True})
 
     # 3) Öğretmen kararı: aşama geçişi önerisi -> Uygula
     oz = c.get("/api/teacher/overview").json()
@@ -68,7 +72,7 @@ def test_demo_bes_adim():
     assert (
         oneri["ogrenci"] == "P7"
         and "Aşama 2" in oneri["metin"]
-        and oneri["dayanak"].startswith("3 oturuma dayanıyor")
+        and oneri["dayanak"].startswith("Bu aşamada 3 oturum, 1 mola")
     )
     c.post(f"/api/teacher/suggestions/{oneri['id']}", json={"karar": "uygula"})
     assert c.get("/api/students/P7").json()["kademeli_program"]["asama"] == 2
@@ -130,11 +134,11 @@ def test_bridge_card_llm_yoksa_yedek():
 
 
 def test_llm_bozuk_json_donerse_yedek(monkeypatch):
-    from app.yapay_zeka import kart as ai
+    import ai
 
     monkeypatch.setattr(ai, "llm_kart", lambda g: {"diyalog": "bozuk"})
     kart, kaynak = ai.kopru_karti({"anlatan": "P7", "ogrenen": "P1", "adim": "M3"})
     assert kaynak == "yedek"
-    gecerli = ai.KopruKarti.model_validate(ai.durum.YEDEK_KARTLAR["M1"]).model_dump()
+    gecerli = ai.KopruKarti.model_validate(ai.state.YEDEK_KARTLAR["M1"]).model_dump()
     monkeypatch.setattr(ai, "llm_kart", lambda g: gecerli)
     assert ai.kopru_karti({"anlatan": "P7", "ogrenen": "P1", "adim": "M3"})[1] == "llm"

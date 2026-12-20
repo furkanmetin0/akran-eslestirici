@@ -26,5 +26,5 @@
   {"id": "P7", "ad": "Deniz", "skorlar": {"M1": 0.75, "M2": 0.40, "M3": 0.95, "M4": 0.60},
    "tercih_profili": {"sade_mod": true, "yapilandirilmis_sohbet": true, "iletisim": "yazili", "ilgi_alani": "trenler"},
    "kademeli_program": {"aktif": true, "asama": 1, "tanidik_akranlar": ["P1", "P3"]},
-   "katilim": {"tamamlanan_oturum": 2, "mola": 1, "erken_ayrilma": 0, "hazirim": true}}
+   "katilim": {"tamamlanan_oturum": 2, "mola": 1, "erken_ayrilma": 0, "hazirim": false, "kesif_tamam": true}}
 ]
