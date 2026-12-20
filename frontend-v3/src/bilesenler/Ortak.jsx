@@ -3,13 +3,14 @@ import { Link } from 'react-router-dom'
 import Ikon from './Ikon'
 import { cizim } from '../yardimci'
 
-// Logo: lacivert "Akranet" yazısı; baştaki "A"nın içi kenetlenen yapboz parçalarıyla dolu.
+// Logo: "Akranet" yazısı; bütün harflerin içi kenetlenen yapboz parçalarıyla dolu.
 // Parçalar ana sayfadaki çocukların kurduğu yapboz köprüsünün pastel renklerinde (lila, somon,
 // mavi, sarı, nane); komşu parçalar hiç aynı renk olmaz. Harfin lacivert kenarı pastel
-// parçaları şeftali zeminde de belirgin tutar. Sade modda tüm yazı tek renk (CSS: .logo-dolgu, .logo-desen).
-// LOGO_TARZ 'iri-parca' yaparsan bütün yazı iri ve az kontrastlı parçalarla dolar.
-const LOGO_TARZ = 'tek-harf'
+// parçaları şeftali zeminde de belirgin tutar. Sade modda tüm yazı tek renk (CSS: .logo-desen).
+// Diğer tarzlar: 'tek-harf' (yalnızca "A" desenli, gerisi lacivert), 'iri-parca' (koyu, iri parçalar).
+const LOGO_TARZ = 'tum-harfler'
 const TARZLAR = {
+  'tum-harfler': { renkler: ['#C9AAE8', '#FCAF95', '#95C1EE', '#FEDC79', '#A8D3B0'], parca: 8 },
   'tek-harf': { renkler: ['#C9AAE8', '#FCAF95', '#95C1EE', '#FEDC79', '#A8D3B0'], parca: 8 },
   'iri-parca': { renkler: ['#2B3A55', '#2F6FA8', '#5B4BA8'], parca: 13 },
 }
