@@ -40,7 +40,6 @@ export default function AnaSayfa() {
         <SiteUst />
         <div className="kahraman-ic">
           <div className="sutun" style={{ gap: 24, maxWidth: 640 }}>
-            <div style={{ font: '800 18px Nunito' }}>Yeni: 5. sınıf Kesirler dünyası açıldı</div>
             <div className="etiket" style={{ padding: '10px 20px', fontWeight: 500, fontSize: 16 }}>
               <b style={{ fontFamily: 'Nunito', fontWeight: 900 }}>Birlikte öğren, birlikte büyü</b> · Sınıflar için akran öğrenme
             </div>
