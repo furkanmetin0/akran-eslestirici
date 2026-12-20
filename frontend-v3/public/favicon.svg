@@ -1,7 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <path d="M6 6 H50 V24 A7 7 0 1 1 50 32 V50 H32 A7 7 0 1 1 24 50 H6 Z" fill="#409599" stroke-linejoin="round"/>
-  <g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="6">
-    <path d="M17 42 L28 14 L39 42"/>
-    <path d="M21.5 32 H34.5"/>
+  <defs>
+    <pattern id="y" width="24" height="24" patternUnits="userSpaceOnUse">
+      <rect x="0" y="0" width="12" height="12" fill="#409599"/>
+      <rect x="12" y="0" width="12" height="12" fill="#F03F71"/>
+      <rect x="0" y="12" width="12" height="12" fill="#BF7A1F"/>
+      <rect x="12" y="12" width="12" height="12" fill="#6C54BB"/>
+      <circle cx="12" cy="6" r="3" fill="#409599"/>
+      <circle cx="18" cy="12" r="3" fill="#F03F71"/>
+      <circle cx="24" cy="18" r="3" fill="#6C54BB"/><circle cx="0" cy="18" r="3" fill="#6C54BB"/>
+      <circle cx="6" cy="24" r="3" fill="#BF7A1F"/><circle cx="6" cy="0" r="3" fill="#BF7A1F"/>
+    </pattern>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="#FFF7F2"/>
+  <g fill="none" stroke="url(#y)" stroke-linecap="round" stroke-linejoin="round" stroke-width="12">
+    <path d="M15 52 L32 11 L49 52"/>
+    <path d="M22 37 H42"/>
   </g>
 </svg>

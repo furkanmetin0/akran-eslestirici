@@ -1,46 +1,56 @@
+import { useId } from 'react'
 import { Link } from 'react-router-dom'
 import Ikon from './Ikon'
 import { cizim } from '../yardimci'
 
-// Logo: "Akranet" harfleri birbirine kenetlenen renkli parçalarda; yazı hem ad hem simge.
-// Renkler ekibin paletinden (turkuaz, fuşya, mavi, mor, turuncu, mercan, gül), beyaz harf
-// okunur kalacak kadar koyu. Sade modda bütün parçalar tek renk (CSS: .logo-parca).
-const LOGO_RENK = ['#409599', '#F03F71', '#3B93B4', '#6C54BB', '#BF7A1F', '#E16259', '#C4546F']
-const P_G = 42 // parça genişliği
-const P_Y = 42 // parça yüksekliği
-const T_R = 5.5 // tırnak yarıçapı
-const T_B = 3.5 // tırnak boynu (yarım)
+// Logo: "Akranet" yazısı; harflerin içi küçük, kenetlenen renkli yapboz parçalarıyla dolu.
+// Renkler ekibin paletinden (turkuaz, fuşya, mavi, mor, turuncu, mercan, gül), harf kenarı
+// krem zeminde seçilsin diye koyu tonlar. Sade modda dolgu tek renk (CSS: .logo-dolgu).
+export const LOGO_RENK = ['#409599', '#F03F71', '#3B93B4', '#6C54BB', '#BF7A1F', '#E16259', '#C4546F']
+const PARCA = 7 // bir yapboz parçasının kenarı (px, logo ölçeğinde)
+const SUTUN = 6
+const SATIR = 4
 
-// Sağ kenarda dışarı taşan tırnak, sol kenarda içeri giren yuva: komşu parçalar tam oturur.
-function parcaYolu(i, son) {
-  const x = i * P_G
-  const x2 = x + P_G
-  const m = P_Y / 2
-  const sag = son
-    ? `L ${x2} ${P_Y}`
-    : `L ${x2} ${m - T_B} A ${T_R} ${T_R} 0 1 1 ${x2} ${m + T_B} L ${x2} ${P_Y}`
-  const sol = i === 0 ? `L ${x} 0` : `L ${x} ${m + T_B} A ${T_R} ${T_R} 0 1 0 ${x} ${m - T_B} L ${x} 0`
-  return `M ${x} 0 L ${x2} 0 ${sag} L ${x} ${P_Y} ${sol} Z`
+// Desen karosu: SUTUN x SATIR parça. Her parça sağ ve alt komşusuna kendi renginde bir
+// tırnakla girer; karonun kenarındaki tırnaklar karşı kenarda tekrar çizilir, desen dikişsiz akar.
+function yapbozKarosu() {
+  const renk = (x, y) => LOGO_RENK[(x * 3 + y * 5 + ((x * y) % 3)) % LOGO_RENK.length]
+  const r = PARCA * 0.24
+  const kareler = []
+  const tirnaklar = []
+  for (let y = 0; y < SATIR; y++) {
+    for (let x = 0; x < SUTUN; x++) {
+      const px = x * PARCA
+      const py = y * PARCA
+      const c = renk(x, y)
+      kareler.push(<rect key={`k${x}-${y}`} x={px} y={py} width={PARCA} height={PARCA} fill={c} />)
+      const sag = (x + y) % 2 === 0 // tırnak yönü parçadan parçaya değişir
+      const noktalar = sag
+        ? [[px + PARCA, py + PARCA / 2]]
+        : [[px + PARCA / 2, py + PARCA]]
+      for (const [cx, cy] of noktalar) {
+        for (const [dx, dy] of [[0, 0], [cx >= SUTUN * PARCA ? -SUTUN * PARCA : 0, cy >= SATIR * PARCA ? -SATIR * PARCA : 0]]) {
+          tirnaklar.push(<circle key={`t${x}-${y}-${dx}-${dy}`} cx={cx + dx} cy={cy + dy} r={r} fill={c} />)
+        }
+      }
+    }
+  }
+  return [...kareler, ...tirnaklar]
 }
+const KARO = yapbozKarosu()
 
 export function Logo() {
-  const harfler = [...'Akranet']
-  const g = harfler.length * P_G
+  const id = useId().replace(/:/g, '')
   return (
     <Link to="/" className="logo" aria-label="Akranet ana sayfa">
-      <svg className="logo-yazi" viewBox={`-2 -2 ${g + 4} ${P_Y + 4}`} height="40" aria-hidden="true">
+      <svg className="logo-yazi" viewBox="0 0 172 44" aria-hidden="true">
         <defs>
-          <clipPath id="logo-kose"><rect x="0" y="0" width={g} height={P_Y} rx="10" /></clipPath>
+          <pattern id={`yapboz${id}`} width={SUTUN * PARCA} height={SATIR * PARCA} patternUnits="userSpaceOnUse">
+            {KARO}
+          </pattern>
         </defs>
-        <g clipPath="url(#logo-kose)">
-          {harfler.map((h, i) => (
-            <path key={i} className="logo-parca" d={parcaYolu(i, i === harfler.length - 1)}
-              style={{ '--parca': LOGO_RENK[i] }} />
-          ))}
-        </g>
-        {harfler.map((h, i) => (
-          <text key={i} x={i * P_G + P_G / 2 + (i === 0 ? 0 : 5)} y={P_Y / 2} className="logo-harf">{h}</text>
-        ))}
+        <text x="2" y="35" textLength="168" lengthAdjust="spacingAndGlyphs" className="logo-dolgu"
+          style={{ '--dolgu': `url(#yapboz${id})` }}>Akranet</text>
       </svg>
     </Link>
   )
