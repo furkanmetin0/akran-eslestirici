@@ -1,0 +1,43 @@
+# KöprüAçık backend (Kişi 1)
+
+FastAPI, veritabanı yok: sınıf `data/sinif.json`'dan belleğe yüklenir, `POST /api/reset` ile başa döner.
+
+## Kurulum
+```
+python -m venv .venv
+.venv\Scripts\activate          # Windows   |   source .venv/bin/activate  (Mac/Linux)
+pip install -r requirements.txt
+python -m pytest -q             # 32 test geçmeli
+uvicorn main:app --reload --port 8001       # http://127.0.0.1:8001/docs
+```
+
+## Mimari
+Her modül kendi klasöründe: `sema.py` (giriş modelleri), iş mantığı, `router.py` (uçlar). `app/__init__.py` hepsini `/api` altında birleştirir. Uç listesi ve ekran eşlemesi: [API.md](API.md).
+
+```
+backend-v3/
+├── main.py                 # uvicorn main:app
+├── app/
+│   ├── __init__.py         # create_app: router'ları birleştirir
+│   ├── cekirdek/           # bellekteki durum, ortak yardımcılar, /health, /reset
+│   ├── sinif/              # sınıf, öğrenci, tercih profili, teşhis
+│   ├── eslestirme/         # AKRAN EŞLEŞTİRME: motor.py (saf Python) + /match, /match/rules, tanıdık akranlar
+│   ├── isinma/             # ISINMA VE ALIŞTIRMA: aşamalar, yol haritası, Bugün ne olacak?, check-in, prova
+│   ├── oturum/             # ortak oturumlar: Yarım harita ve uzman istasyonu
+│   ├── yapay_zeka/         # kart.py (köprü kartı) ve prova.py: LLM bağlantı yeri + yedek
+│   └── ogretmen/           # ısı haritası, kural tabanlı öneriler
+├── data/                   # konu, sınıf, ısınma oyunları, yedek kartlar, prova ipuçları
+└── tests/
+```
+
+Kurallar: modüller birbirinin router'ını değil yalnızca iş mantığını çağırır; durum yalnızca `app/cekirdek/durum.py` içinde tutulur; tanı, duygu ya da kişilik alanı hiçbir şemada yoktur.
+
+## Kişi 2 için: LLM'i bağlama
+`app/yapay_zeka/kart.py` içindeki `llm_kart` ve `app/yapay_zeka/prova.py` içindeki `llm_prova` fonksiyonlarını doldur. Hata, geçersiz JSON ya da 8 sn'yi aşan yanıt otomatik olarak yedek karta ya da kural tabanlı geri bildirime düşer. API anahtarı ortam değişkeninden okunmalı.
+
+## Demo akışı (tests/test_demo.py ile aynı)
+1. `GET /api/students/P7`: Deniz'in tercih profili (sade mod, yazılı, trenler)
+2. `POST /api/sessions` P7+P1 → ısınma. İpuçları paylaşılır, doğru istasyon seçilir → `yeni_istasyon`
+3. `GET /api/teacher/overview` → "Deniz Aşama 2'ye geçmeye hazır olabilir (3 oturuma dayanıyor)" → `POST .../suggestions/asama-P7` uygula
+4. `POST /api/sessions` P7+P1 → uzman istasyonu, odak M3, anlatan Deniz. Açıklama, sıra geçer, Ada anlama kontrolü → `kopru_tasi`, Ada M3 0.40 → 0.65
+5. `sinif_koprusu.tamamlandi` = true

@@ -34,37 +34,52 @@ Pilotta öğrenciler rastgele üç kola ayrılır: **açık-tamamlama**, **rastg
 
 > Simülatörün ürettiği sonuçlar sentetik veridir ve kanıt yerine geçmez. Kanıt, pilot verisinden gelecek.
 
-## Kurulum
+## Çalıştırma
 
-Gerekenler: Git, Docker Desktop, Python 3.11+, Node.js 22.
+Gerekenler: Git, Python 3.11+, Node.js 22. Docker isteğe bağlı.
 
-```bash
-git clone https://github.com/furkanmetin0/akran-eslestirici.git
-cd akran-eslestirici
-cp .env.example .env
-docker compose up --build
-```
-
-Windows PowerShell'de `cp` yerine `Copy-Item .env.example .env` kullanın.
-
-- Web arayüzü: http://localhost:5173
-- API belgesi: http://localhost:8000/docs
-
-### Docker olmadan
-
-```bash
-# Backend
+**Terminal 1: Backend** (Windows PowerShell)
+```powershell
 cd backend
 python -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\activate
+.venv\Scripts\Activate.ps1
 pip install -r requirements-dev.txt
-uvicorn app.main:app --reload
+uvicorn main:app --reload
+```
+Mac/Linux'ta etkinleştirme: `source .venv/bin/activate`. API belgesi: http://localhost:8000/docs
 
-# Frontend (ayrı bir terminalde)
+**Terminal 2: Frontend**
+```powershell
 cd frontend
 npm install
 npm run dev
 ```
+Arayüz: http://localhost:5173
+
+Docker kuruluysa ikisini birden başlatmak için: `Copy-Item .env.example .env` ve `docker compose up --build`.
+
+### Yapay zekâ (isteğe bağlı)
+Köprü kartlarını canlı üretmek için repo kökünde `.env` dosyası oluşturun (`.env.example`'dan kopyalayın) ve `LLM_API_KEY` alanını doldurun. `LLM_PROVIDER` için `anthropic` (varsayılan) ya da `openai` yazılabilir. Anahtar yoksa, yanıt 8 saniyeyi aşarsa ya da geçersizse uygulama kendiliğinden önceden hazırlanmış kartları kullanır; üst çubukta "Hazır kartlarla çalışıyor" yazar.
+
+### Giriş
+Uygulama bir giriş ekranıyla açılır. Gerçek hesap, e-posta ya da parola yoktur; her şey bellekte kalır.
+- **Özel birey girişi** (adım adım) ve **Öğrenci girişi** (tek ekran): sınıf kodu `KOPRU5` → listeden ad → resimli şifre.
+  Deniz'in resimli şifresi: **Güneş, Ağaç, Balık**. Diğer demo şifreleri `backend/data/giris.json` dosyasında.
+- **Öğretmen girişi** (sayfanın altındaki küçük bağlantı): PIN `.env`'deki `OGRETMEN_PIN`; yoksa `1234`.
+- Geliştirmede (ya da adrese `?demo=1` eklenince) "Demo: Deniz olarak gir" düğmesi görünür.
+- Giriş her sekmede ayrıdır: iki sekme ya da iki cihaz iki ayrı öğrenci olabilir.
+- `GIRIS_ZORUNLU=1` ile backend token'sız isteği reddeder; varsayılan demo modunda eski davranış sürer
+  (ayrıntı `backend/README.md`).
+
+### Demo akışı (3 dakika)
+Öğretmen olarak girin (PIN). Her provadan önce profil menüsündeki **Demoyu baştan al** düğmesine basın.
+İki öğrencinin ekranı yan yana yalnızca öğretmende görünür ("İzleme / demo görünümü").
+0. *(İsteğe bağlı, 30 sn)* **Hazırlık:** Deniz prova arkadaşıyla bir ısınma provası oynar. Her ekranda prova arkadaşının bir bilgisayar programı olduğu yazar; öğretmen kartında yalnızca sayılar görünür.
+1. **Keşfet → Hemen keşfet (Birlikte Oyna):** Deniz (solda, sade görünüm) ve Ada (sağda) tercihlerini görür, "Bugün ne yapacağımızı göster" ile planı açar, ikisi de "Hazırım, başlayalım" der.
+2. **Isınma oyunu:** İpuçlarını sırayla paylaşıp doğru istasyonu (Çınar İstasyonu) birlikte seçerler. Deniz başarı kartındaki **Hazırım** düğmesine basar (öneri ancak öğrenci hazır olduğunu söyleyince gelir).
+3. **Öğretmen** sekmesi (ana menüde; telefonda ☰ menüsünde) ya da Birlikte Oyna'daki öğretmen kartı: "Deniz Aşama 2'ye geçmeye hazır olabilir" önerisinde **Uygula**. Öğrenciler tablosunda Deniz'in adına tıklayınca öğrenci kartı açılır (aşama, tanıdık akran grubu, ikili geçmişi).
+4. **Birlikte Oyna → Sonraki oturumu hazırla:** Uzman istasyonu. Deniz açıklamasını yazar; ikisi birlikte ortak görevi çözer; Ada soruyu cevaplar (doğrusu 2/5).
+5. **Sınıf köprüsü** tamamlanır.
 
 ## Testler ve kontroller
 
@@ -87,15 +102,14 @@ CI aynı kontrolleri her PR'da `backend`, `icerik` ve `frontend` işleri olarak 
 
 | Klasör | İçerik | Sorumlu |
 | --- | --- | --- |
-| `backend/app/services/` | Kavrayış modeli, eşleştirme, kart seçimi | Kişi 1 |
-| `backend/app/` (diğer) | API, WebSocket, veritabanı | Kişi 1 |
+| `backend/` | API (`main.py`), eşleştirme (`engine.py`), oturumlar (`oturum.py`), köprü kartı ve LLM (`ai.py`), öğretmen önerileri (`ogretmen.py`), demo verisi (`data/`) | Kişi 1, Kişi 2 |
+| `backend/app/` | İlk iskelet (BKT, eski eşleştirme); yeni API kullanmıyor, yol haritası için duruyor | Kişi 1 |
 | `ai/simulator/` | Sentetik öğrenci simülatörü (testler ve demo modu için) | Kişi 1 |
-| `ai/promptlar/` | Koçluk, mini görev ve anlama kontrolü şablonları | Kişi 2 |
 | `icerik/` | Adım grafiği, soru bankası, onaylı köprü kartları | Kişi 2 |
-| `frontend/` | Öğrenci, hoca ve demo ekranları (React + Vite + TypeScript) | Kişi 3 |
+| `frontend/` | Keşfet ana sayfası, Birlikte Oyna (demo modu), Hazırlık köşesi, Etkinlikler, Arkadaşlarım, Profil, öğretmen paneli, kısa teşhis; masaüstü ve mobil düzen (React + Vite + TypeScript) | Kişi 3 |
 | `docs/` | Pilot protokolü, analiz planı, rıza formu | Kişi 2 |
 
-`ai/promptlar/` klasörü henüz yok; Kişi 2'nin ilk PR'ıyla eklenecek.
+LLM prompt'u şimdilik `backend/ai.py` içinde (`SISTEM_PROMPTU`); Kişi 2 buradan düzenler.
 
 ## Ekip içi sözleşmeler
 
@@ -103,7 +117,7 @@ Bu arayüzler değişecekse önce ekipte konuşulur.
 
 - **Eşleştirme çekirdeği:** `kavrayis_guncelle(cevaplar, adimlar, on_kosullar) -> harita` ve `eslestir(harita, yontem, esik, tohum) -> EslestirmeSonucu`
 - **Köprü kartı:** Her adım çifti için `icerik/kartlar/<k>__<m>.yaml`. Sistem yalnızca `onayli: true` olan kartları atar.
-- **API:** `/api/saglik`, `/api/eslestir`, `/ws/oturum/{kod}`
+- **API:** uçların tam listesi `backend/README.md` dosyasında ve çalışan sunucuda http://localhost:8000/docs adresinde
 
 ## Çalışma kuralları
 

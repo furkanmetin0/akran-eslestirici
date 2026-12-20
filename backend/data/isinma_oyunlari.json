@@ -1,402 +1,82 @@
 [
   {
-    "id": "tren-1",
-    "tema": "trenler",
-    "ad": "Yarım harita: Buluşma istasyonu",
+    "id": "tren-1", "tema": "trenler", "ad": "Yarım harita: Buluşma istasyonu",
     "hedef": "İki tren aynı istasyonda buluşacak. Hangi istasyon?",
-    "secenekler": [
-      "Elma İstasyonu (4, kırmızı hat)",
-      "Çınar İstasyonu (6, mavi hat)",
-      "Liman İstasyonu (8, kırmızı hat)",
-      "Dere İstasyonu (7, mavi hat)"
-    ],
+    "secenekler": ["Elma İstasyonu (4, kırmızı hat)", "Çınar İstasyonu (6, mavi hat)", "Liman İstasyonu (8, kırmızı hat)", "Dere İstasyonu (7, mavi hat)"],
     "dogru": 1,
-    "ipuclari_a": [
-      {
-        "id": "a1",
-        "metin": "İstasyonun numarası çift sayıdır."
-      },
-      {
-        "id": "a2",
-        "metin": "İstasyonun numarası 5'ten büyüktür."
-      }
-    ],
-    "ipuclari_b": [
-      {
-        "id": "b1",
-        "metin": "İstasyon mavi hattın üzerindedir."
-      },
-      {
-        "id": "b2",
-        "metin": "İstasyonun numarası 10'dan küçüktür."
-      }
-    ],
-    "ek_ipucu": "Çift ve 5'ten büyük olanlar 6 ile 8. Bunlardan hangisi mavi hatta?",
-    "hazir_cumleler": [
-      "Benim ipucum şu:",
-      "Senin ipucun ne?",
-      "Sanırım cevap bu.",
-      "Bir daha bakalım."
-    ]
+    "ipuclari_a": [{"id": "a1", "metin": "İstasyonun numarası çift sayıdır."}, {"id": "a2", "metin": "İstasyonun numarası 5'ten büyüktür."}],
+    "ipuclari_b": [{"id": "b1", "metin": "İstasyon mavi hattın üzerindedir."}, {"id": "b2", "metin": "İstasyonun numarası 10'dan küçüktür."}],
+    "eleyenler": {"0": "a2", "2": "b1", "3": "a1"},
+    "hazir_cumleler": ["Benim ipucum şu:", "Senin ipucun ne?", "Sanırım cevap bu.", "Bir daha bakalım."]
   },
   {
-    "id": "tren-2",
-    "tema": "trenler",
-    "ad": "Yarım harita: Kayıp vagon",
-    "hedef": "Kayıp vagon hangi depoda?",
-    "secenekler": [
-      "Depo 3 (yeşil kapı, 2 ray)",
-      "Depo 4 (sarı kapı, 3 ray)",
-      "Depo 9 (yeşil kapı, 3 ray)",
-      "Depo 12 (sarı kapı, 2 ray)"
-    ],
+    "id": "tren-2", "tema": "trenler", "ad": "Yarım harita: Yük treni",
+    "hedef": "Yük treni hangi perona yanaşacak?",
+    "secenekler": ["Peron 2 (sarı tabela, 3 vagon)", "Peron 3 (yeşil tabela, 5 vagon)", "Peron 4 (yeşil tabela, 6 vagon)", "Peron 5 (sarı tabela, 6 vagon)"],
     "dogru": 2,
-    "ipuclari_a": [
-      {
-        "id": "a1",
-        "metin": "Deponun kapısı yeşildir."
-      },
-      {
-        "id": "a2",
-        "metin": "Deponun numarası tek sayıdır."
-      }
-    ],
-    "ipuclari_b": [
-      {
-        "id": "b1",
-        "metin": "Depoda 3 ray vardır."
-      },
-      {
-        "id": "b2",
-        "metin": "Deponun numarası 2'den büyüktür."
-      }
-    ],
-    "ek_ipucu": "Yeşil kapılı depolar 3 ve 9. Hangisinde 3 ray var?",
-    "hazir_cumleler": [
-      "Benim ipucum şu:",
-      "Senin ipucun ne?",
-      "Sanırım cevap bu.",
-      "Bir daha bakalım."
-    ]
+    "ipuclari_a": [{"id": "a1", "metin": "Peronun tabelası yeşildir."}, {"id": "a2", "metin": "Peron numarası 2'den büyüktür."}],
+    "ipuclari_b": [{"id": "b1", "metin": "Trende 6 vagon vardır."}, {"id": "b2", "metin": "Peron numarası 6'dan küçüktür."}],
+    "eleyenler": {"0": "a1", "1": "b1", "3": "a1"},
+    "hazir_cumleler": ["Benim ipucum şu:", "Senin ipucun ne?", "Sanırım cevap bu.", "Bir daha bakalım."]
   },
   {
-    "id": "tren-3",
-    "tema": "trenler",
-    "ad": "Yarım harita: Akşam seferi",
-    "hedef": "Ece hangi trene binecek?",
-    "secenekler": [
-      "Sabah treni (4 vagon, saat 8)",
-      "Öğle treni (6 vagon, saat 12)",
-      "İkindi treni (5 vagon, saat 15)",
-      "Akşam treni (6 vagon, saat 18)"
-    ],
-    "dogru": 3,
-    "ipuclari_a": [
-      {
-        "id": "a1",
-        "metin": "Trende 5'ten fazla vagon var."
-      },
-      {
-        "id": "a2",
-        "metin": "Tren saat 7'den sonra kalkar."
-      }
-    ],
-    "ipuclari_b": [
-      {
-        "id": "b1",
-        "metin": "Tren öğleden sonra kalkar (saat 12'den sonra)."
-      },
-      {
-        "id": "b2",
-        "metin": "Trende 3'ten fazla vagon var."
-      }
-    ],
-    "ek_ipucu": "5'ten fazla vagonu olan trenler Öğle ve Akşam trenleri. Hangisi saat 12'den sonra kalkıyor?",
-    "hazir_cumleler": [
-      "Benim ipucum şu:",
-      "Senin ipucun ne?",
-      "Sanırım cevap bu.",
-      "Bir daha bakalım."
-    ]
-  },
-  {
-    "id": "uzay-1",
-    "tema": "uzay",
-    "ad": "Yarım harita: İniş noktası",
+    "id": "uzay-1", "tema": "uzay", "ad": "Yarım harita: İniş noktası",
     "hedef": "Uzay aracı hangi gezegene inecek?",
-    "secenekler": [
-      "Gezegen 3 (mavi, 2 uydu)",
-      "Gezegen 5 (kırmızı, 4 uydu)",
-      "Gezegen 6 (mavi, 4 uydu)",
-      "Gezegen 9 (mavi, 1 uydu)"
-    ],
+    "secenekler": ["Gezegen 3 (mavi, 2 uydu)", "Gezegen 5 (kırmızı, 4 uydu)", "Gezegen 6 (mavi, 4 uydu)", "Gezegen 9 (mavi, 1 uydu)"],
     "dogru": 2,
-    "ipuclari_a": [
-      {
-        "id": "a1",
-        "metin": "Gezegen mavidir."
-      },
-      {
-        "id": "a2",
-        "metin": "Gezegenin numarası 8'den küçüktür."
-      }
-    ],
-    "ipuclari_b": [
-      {
-        "id": "b1",
-        "metin": "Gezegenin uydu sayısı 3'ten fazladır."
-      },
-      {
-        "id": "b2",
-        "metin": "Gezegenin numarası 2'den büyüktür."
-      }
-    ],
-    "ek_ipucu": "Mavi ve numarası 8'den küçük olanlar 3 ile 6. Hangisinin 3'ten fazla uydusu var?",
-    "hazir_cumleler": [
-      "Benim ipucum şu:",
-      "Senin ipucun ne?",
-      "Sanırım cevap bu.",
-      "Bir daha bakalım."
-    ]
+    "ipuclari_a": [{"id": "a1", "metin": "Gezegen mavidir."}, {"id": "a2", "metin": "Gezegenin numarası 8'den küçüktür."}],
+    "ipuclari_b": [{"id": "b1", "metin": "Gezegenin uydu sayısı 3'ten fazladır."}, {"id": "b2", "metin": "Gezegenin numarası çift sayıdır."}],
+    "eleyenler": {"0": "b1", "1": "a1", "3": "a2"},
+    "hazir_cumleler": ["Benim ipucum şu:", "Senin ipucun ne?", "Sanırım cevap bu.", "Bir daha bakalım."]
   },
   {
-    "id": "uzay-2",
-    "tema": "uzay",
-    "ad": "Yarım harita: Yıldız durağı",
-    "hedef": "Roket yakıtı hangi istasyonda alacak?",
-    "secenekler": [
-      "İstasyon A (halkalı, 7 ışık)",
-      "İstasyon B (halkasız, 8 ışık)",
-      "İstasyon C (halkalı, 10 ışık)",
-      "İstasyon D (halkalı, 3 ışık)"
-    ],
+    "id": "uzay-2", "tema": "uzay", "ad": "Yarım harita: Mektup uydusu",
+    "hedef": "Uzay postası hangi uyduya gidecek?",
+    "secenekler": ["Uydu A (2 krater, buzlu)", "Uydu B (5 krater, kayalık)", "Uydu C (4 krater, buzlu)", "Uydu D (4 krater, kayalık)"],
     "dogru": 2,
-    "ipuclari_a": [
-      {
-        "id": "a1",
-        "metin": "İstasyonun halkası vardır."
-      },
-      {
-        "id": "a2",
-        "metin": "İstasyonda 5'ten fazla ışık yanar."
-      }
-    ],
-    "ipuclari_b": [
-      {
-        "id": "b1",
-        "metin": "Işık sayısı çift sayıdır."
-      },
-      {
-        "id": "b2",
-        "metin": "Işık sayısı 2'den fazladır."
-      }
-    ],
-    "ek_ipucu": "Halkalı ve 5'ten fazla ışıklı olanlar A (7) ile C (10). Hangisinin ışık sayısı çift?",
-    "hazir_cumleler": [
-      "Benim ipucum şu:",
-      "Senin ipucun ne?",
-      "Sanırım cevap bu.",
-      "Bir daha bakalım."
-    ]
+    "ipuclari_a": [{"id": "a1", "metin": "Uydunun yüzeyi buzludur."}, {"id": "a2", "metin": "Uyduda en az bir krater vardır."}],
+    "ipuclari_b": [{"id": "b1", "metin": "Krater sayısı 3'ten fazladır."}, {"id": "b2", "metin": "Krater sayısı çift sayıdır."}],
+    "eleyenler": {"0": "b1", "1": "a1", "3": "a1"},
+    "hazir_cumleler": ["Benim ipucum şu:", "Senin ipucun ne?", "Sanırım cevap bu.", "Bir daha bakalım."]
   },
   {
-    "id": "uzay-3",
-    "tema": "uzay",
-    "ad": "Yarım harita: Kayıp uydu",
-    "hedef": "Kayıp uydu hangi yörüngede?",
-    "secenekler": [
-      "Yörünge 1 (sarı, 2 saat)",
-      "Yörünge 2 (mor, 5 saat)",
-      "Yörünge 4 (sarı, 5 saat)",
-      "Yörünge 7 (mor, 3 saat)"
-    ],
-    "dogru": 1,
-    "ipuclari_a": [
-      {
-        "id": "a1",
-        "metin": "Yörünge mordur."
-      },
-      {
-        "id": "a2",
-        "metin": "Yörüngenin numarası 10'dan küçüktür."
-      }
-    ],
-    "ipuclari_b": [
-      {
-        "id": "b1",
-        "metin": "Bir tur 4 saatten uzun sürer."
-      },
-      {
-        "id": "b2",
-        "metin": "Yörüngenin numarası 0'dan büyüktür."
-      }
-    ],
-    "ek_ipucu": "Mor yörüngeler 2 ve 7. Hangisinde bir tur 4 saatten uzun sürüyor?",
-    "hazir_cumleler": [
-      "Benim ipucum şu:",
-      "Senin ipucun ne?",
-      "Sanırım cevap bu.",
-      "Bir daha bakalım."
-    ]
+    "id": "hayvan-1", "tema": "hayvanlar", "ad": "Yarım harita: Kayıp kedi",
+    "hedef": "Kayıp kedi hangi bahçede saklanıyor?",
+    "secenekler": ["Bahçe 1 (elma ağacı, 3 kulübe)", "Bahçe 2 (armut ağacı, 4 kulübe)", "Bahçe 3 (elma ağacı, 4 kulübe)", "Bahçe 4 (elma ağacı, 2 kulübe)"],
+    "dogru": 2,
+    "ipuclari_a": [{"id": "a1", "metin": "Bahçede elma ağacı vardır."}, {"id": "a2", "metin": "Bahçenin numarası tek sayıdır."}],
+    "ipuclari_b": [{"id": "b1", "metin": "Bahçede 4 kulübe vardır."}, {"id": "b2", "metin": "Bahçenin numarası 4'ten küçüktür."}],
+    "eleyenler": {"0": "b1", "1": "a1", "3": "a2"},
+    "hazir_cumleler": ["Benim ipucum şu:", "Senin ipucun ne?", "Sanırım cevap bu.", "Bir daha bakalım."]
   },
   {
-    "id": "hayvan-1",
-    "tema": "hayvanlar",
-    "ad": "Yarım harita: Kayıp yavru",
-    "hedef": "Kayıp kedi yavrusu hangi evde?",
-    "secenekler": [
-      "Ev 2 (bahçeli, kırmızı çatı)",
-      "Ev 5 (bahçeli, mavi çatı)",
-      "Ev 6 (bahçesiz, mavi çatı)",
-      "Ev 8 (bahçeli, mavi çatı)"
-    ],
+    "id": "hayvan-2", "tema": "hayvanlar", "ad": "Yarım harita: Kuşların gölü",
+    "hedef": "Göçmen kuşlar hangi göle konacak?",
+    "secenekler": ["Mavi göl (8 nilüfer, kuzeyde)", "Yeşil göl (6 nilüfer, güneyde)", "Sarı göl (6 nilüfer, kuzeyde)", "Mor göl (9 nilüfer, güneyde)"],
+    "dogru": 2,
+    "ipuclari_a": [{"id": "a1", "metin": "Göl kuzeydedir."}, {"id": "a2", "metin": "Gölde 10'dan az nilüfer vardır."}],
+    "ipuclari_b": [{"id": "b1", "metin": "Gölde tam 6 nilüfer vardır."}, {"id": "b2", "metin": "Nilüfer sayısı çift sayıdır."}],
+    "eleyenler": {"0": "b1", "1": "a1", "3": "a1"},
+    "hazir_cumleler": ["Benim ipucum şu:", "Senin ipucun ne?", "Sanırım cevap bu.", "Bir daha bakalım."]
+  },
+  {
+    "id": "blok-1", "tema": "blok_dunyasi", "ad": "Yarım harita: Hazine kulesi",
+    "hedef": "Hazine hangi kulenin tepesinde?",
+    "secenekler": ["Kule 2 (taş, 5 kat)", "Kule 3 (ahşap, 6 kat)", "Kule 4 (taş, 6 kat)", "Kule 7 (taş, 3 kat)"],
+    "dogru": 2,
+    "ipuclari_a": [{"id": "a1", "metin": "Kule taştan yapılmıştır."}, {"id": "a2", "metin": "Kulenin 4'ten fazla katı vardır."}],
+    "ipuclari_b": [{"id": "b1", "metin": "Kat sayısı çift sayıdır."}, {"id": "b2", "metin": "Kule numarası 5'ten küçüktür."}],
+    "eleyenler": {"0": "b1", "1": "a1", "3": "a2"},
+    "hazir_cumleler": ["Benim ipucum şu:", "Senin ipucun ne?", "Sanırım cevap bu.", "Bir daha bakalım."]
+  },
+  {
+    "id": "blok-2", "tema": "blok_dunyasi", "ad": "Yarım harita: Köprü yeri",
+    "hedef": "Blok köprü hangi nehrin üstüne kurulacak?",
+    "secenekler": ["Nehir 1 (12 blok geniş, kumlu kıyı)", "Nehir 2 (8 blok geniş, çimenli kıyı)", "Nehir 3 (10 blok geniş, kumlu kıyı)", "Nehir 4 (8 blok geniş, kumlu kıyı)"],
     "dogru": 3,
-    "ipuclari_a": [
-      {
-        "id": "a1",
-        "metin": "Evin bahçesi vardır."
-      },
-      {
-        "id": "a2",
-        "metin": "Evin numarası çifttir."
-      }
-    ],
-    "ipuclari_b": [
-      {
-        "id": "b1",
-        "metin": "Evin çatısı mavidir."
-      },
-      {
-        "id": "b2",
-        "metin": "Evin numarası 1'den büyüktür."
-      }
-    ],
-    "ek_ipucu": "Bahçeli ve numarası çift olanlar 2 ile 8. Hangisinin çatısı mavi?",
-    "hazir_cumleler": [
-      "Benim ipucum şu:",
-      "Senin ipucun ne?",
-      "Sanırım cevap bu.",
-      "Bir daha bakalım."
-    ]
-  },
-  {
-    "id": "hayvan-2",
-    "tema": "hayvanlar",
-    "ad": "Yarım harita: Kuş yuvası",
-    "hedef": "Serçenin yuvası hangi ağaçta?",
-    "secenekler": [
-      "Meşe (12 dal, sarı yaprak)",
-      "Çam (9 dal, yeşil yaprak)",
-      "Kavak (14 dal, yeşil yaprak)",
-      "Söğüt (6 dal, yeşil yaprak)"
-    ],
-    "dogru": 2,
-    "ipuclari_a": [
-      {
-        "id": "a1",
-        "metin": "Ağacın yaprakları yeşildir."
-      },
-      {
-        "id": "a2",
-        "metin": "Ağacın 8'den fazla dalı var."
-      }
-    ],
-    "ipuclari_b": [
-      {
-        "id": "b1",
-        "metin": "Dal sayısı çifttir."
-      },
-      {
-        "id": "b2",
-        "metin": "Dal sayısı 5'ten fazladır."
-      }
-    ],
-    "ek_ipucu": "Yeşil yapraklı ve 8'den fazla dallı ağaçlar Çam (9) ile Kavak (14). Hangisinin dal sayısı çift?",
-    "hazir_cumleler": [
-      "Benim ipucum şu:",
-      "Senin ipucun ne?",
-      "Sanırım cevap bu.",
-      "Bir daha bakalım."
-    ]
-  },
-  {
-    "id": "blok-1",
-    "tema": "blok_dunyasi",
-    "ad": "Yarım harita: Gizli sandık",
-    "hedef": "Sandık hangi kulede saklı?",
-    "secenekler": [
-      "Taş kule (5 kat)",
-      "Ahşap kule (6 kat)",
-      "Taş kule (8 kat)",
-      "Cam kule (10 kat)"
-    ],
-    "dogru": 2,
-    "ipuclari_a": [
-      {
-        "id": "a1",
-        "metin": "Kule taştan yapılmıştır."
-      },
-      {
-        "id": "a2",
-        "metin": "Kulenin en az 3 katı var."
-      }
-    ],
-    "ipuclari_b": [
-      {
-        "id": "b1",
-        "metin": "Kat sayısı çifttir."
-      },
-      {
-        "id": "b2",
-        "metin": "Kat sayısı 12'den azdır."
-      }
-    ],
-    "ek_ipucu": "Taş kuleler 5 ve 8 katlı. Hangisinin kat sayısı çift?",
-    "hazir_cumleler": [
-      "Benim ipucum şu:",
-      "Senin ipucun ne?",
-      "Sanırım cevap bu.",
-      "Bir daha bakalım."
-    ]
-  },
-  {
-    "id": "blok-2",
-    "tema": "blok_dunyasi",
-    "ad": "Yarım harita: Köprü bloğu",
-    "hedef": "Köprüyü tamamlayan blok hangisi?",
-    "secenekler": [
-      "Mavi blok (4 nokta)",
-      "Mavi blok (9 nokta)",
-      "Yeşil blok (9 nokta)",
-      "Mavi blok (2 nokta)"
-    ],
-    "dogru": 1,
-    "ipuclari_a": [
-      {
-        "id": "a1",
-        "metin": "Blok mavidir."
-      },
-      {
-        "id": "a2",
-        "metin": "Blokta 1'den fazla nokta var."
-      }
-    ],
-    "ipuclari_b": [
-      {
-        "id": "b1",
-        "metin": "Nokta sayısı tektir."
-      },
-      {
-        "id": "b2",
-        "metin": "Nokta sayısı 5'ten fazladır."
-      }
-    ],
-    "ek_ipucu": "Mavi bloklar 4, 9 ve 2 noktalı. Hangisinin nokta sayısı tek?",
-    "hazir_cumleler": [
-      "Benim ipucum şu:",
-      "Senin ipucun ne?",
-      "Sanırım cevap bu.",
-      "Bir daha bakalım."
-    ]
+    "ipuclari_a": [{"id": "a1", "metin": "Nehrin kıyısı kumludur."}, {"id": "a2", "metin": "Nehir 11 bloktan daha dardır."}],
+    "ipuclari_b": [{"id": "b1", "metin": "Nehir tam 8 blok genişliğindedir."}, {"id": "b2", "metin": "Nehrin numarası 1'den büyüktür."}],
+    "eleyenler": {"0": "a2", "1": "a1", "2": "b1"},
+    "hazir_cumleler": ["Benim ipucum şu:", "Senin ipucun ne?", "Sanırım cevap bu.", "Bir daha bakalım."]
   }
 ]

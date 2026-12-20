@@ -7,7 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from app.cekirdek import durum as state  # noqa: E402
+import state  # noqa: E402
 from main import app  # noqa: E402
 
 c = TestClient(app)
@@ -30,7 +30,7 @@ def test_class_ve_tani_alani_yok():
 
 def test_topic_cevaplari_gizler():
     r = c.get("/api/topic").json()
-    assert len(r["sorular"]) == 16 and all("dogru" not in q for q in r["sorular"])
+    assert len(r["sorular"]) == 8 and all("dogru" not in q for q in r["sorular"])
 
 
 def test_tercih_kaydet_ve_dogrula():

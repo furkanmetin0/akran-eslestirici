@@ -1,4 +1,7 @@
 fastapi>=0.110
 uvicorn>=0.29
 httpx>=0.27
-pytest>=8
+
+# Eski iskelet (backend/app) için; yeni API kullanmaz
+networkx
+pyyaml
