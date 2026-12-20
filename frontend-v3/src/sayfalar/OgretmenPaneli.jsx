@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { api } from '../api'
+import { api, ogretmenPin } from '../api'
 import Ikon from '../bilesenler/Ikon'
 import IsiHaritasi from '../bilesenler/IsiHaritasi'
 import { Avatar, Dugme, HataKutusu, Yukleniyor } from '../bilesenler/Ortak'
@@ -10,13 +10,18 @@ import { ADIM_ADLARI, useVeri } from '../yardimci'
 export default function OgretmenPaneli() {
   const ozet = useVeri(api.ogretmenOzeti, [], 3000) // canlı: 3 saniyede bir
   const sinif = useVeri(api.sinif)
+  const saglik = useVeri(api.saglik)
   const [mesaj, setMesaj] = useState(null)
   const v = ozet.veri
 
   const sifirla = async () => {
     await api.sifirla()
     Object.keys(localStorage).filter((k) => /^(oturum|gorulenAsama|prova):/.test(k)).forEach((k) => localStorage.removeItem(k))
-    setMesaj('Demo başlangıç durumuna döndü.')
+    setMesaj(
+      saglik.veri?.veritabani === 'supabase'
+        ? 'Demo sınıfı başlangıç durumuna döndü. Eklediğiniz öğrenciler duruyor.'
+        : 'Demo başlangıç durumuna döndü.',
+    )
     ozet.yenile()
     sinif.yenile()
   }
@@ -56,6 +61,8 @@ export default function OgretmenPaneli() {
                   ))}
                 </div>
               </section>
+              <SinifListesi sinif={sinif} kalici={saglik.veri?.veritabani === 'supabase'}
+                yenile={() => { sinif.yenile(); ozet.yenile() }} />
               <Eslesmeler />
               <KademeliProgram sinif={sinif} yenile={() => { sinif.yenile(); ozet.yenile() }} />
             </div>
@@ -277,6 +284,142 @@ function KademeliProgram({ sinif, yenile }) {
                 </div>
               </div>
             )}
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+const ILGI_ALANLARI = [['trenler', 'Trenler'], ['uzay', 'Uzay'], ['hayvanlar', 'Hayvanlar'], ['blok_dunyasi', 'Blok dünyası']]
+const ILETISIM = [['yazili', 'Yazarak'], ['hazir_cumle', 'Hazır cümlelerle'], ['emoji', 'Emojiyle'], ['sozlu', 'Konuşarak']]
+const BOS_OGRENCI = { ad: '', ilgi_alani: 'trenler', iletisim: 'yazili', sade_mod: false }
+
+// Öğretmen sınıfa öğrenci ekler, adını düzeltir ya da çıkarır.
+// Yalnızca ad ve tercihler sorulur: tanı, duygu ya da kişilik bilgisi istenmez.
+function SinifListesi({ sinif, kalici, yenile }) {
+  const [taslak, setTaslak] = useState(BOS_OGRENCI)
+  const [hata, setHata] = useState(null)
+  const [bilgi, setBilgi] = useState(null)
+  const [pinGerekli, setPinGerekli] = useState(false)
+  const [pin, setPin] = useState(ogretmenPin.oku())
+  const [silinecek, setSilinecek] = useState(null)
+  const [duzenlenen, setDuzenlenen] = useState(null) // { id, ad }
+  const [bekle, setBekle] = useState(false)
+  const ogrenciler = sinif.veri?.ogrenciler || []
+
+  const calistir = async (is, basari) => {
+    setHata(null)
+    setBilgi(null)
+    setBekle(true)
+    try {
+      if (pinGerekli) ogretmenPin.yaz(pin.trim())
+      const r = await is()
+      setPinGerekli(false)
+      setBilgi(basari(r))
+      yenile()
+      return true
+    } catch (e) {
+      if (e.durum === 401) setPinGerekli(true)
+      setHata(e.message)
+      return false
+    } finally {
+      setBekle(false)
+    }
+  }
+
+  const ekle = async (e) => {
+    e.preventDefault()
+    if (!taslak.ad.trim()) return setHata('Öğrencinin adını yazın.')
+    const ok = await calistir(() => api.ogrenciEkle({ ...taslak, ad: taslak.ad.trim() }),
+      (r) => `${r.ad} sınıfa eklendi. Skorları Kısa teşhisle dolacak.`)
+    if (ok) setTaslak(BOS_OGRENCI)
+  }
+  const sil = (o) => calistir(() => api.ogrenciSil(o.id), () => `${o.ad} sınıftan çıkarıldı.`).then(() => setSilinecek(null))
+  const adKaydet = () =>
+    calistir(() => api.ogrenciAdi(duzenlenen.id, duzenlenen.ad.trim()), (r) => `Ad güncellendi: ${r.ad}`).then(
+      (ok) => ok && setDuzenlenen(null),
+    )
+
+  return (
+    <section className="kart">
+      <div className="kart-ust">
+        <h2>Sınıf listesi</h2>
+        <span className="soluk kucuk">{ogrenciler.length} öğrenci{kalici ? ' · kalıcı kayıt' : ' · demo, bellekte'}</span>
+      </div>
+      <p className="soluk kucuk">
+        Yalnızca ad ve tercihler sorulur. Yeni öğrencinin adım skorları Kısa teşhis yapılana kadar 0,5 olur.
+        {!kalici && ' Veritabanı bağlı değil: eklenen öğrenciler sunucu yeniden başlayınca silinir.'}
+      </p>
+
+      <form onSubmit={ekle} className="kart" style={{ boxShadow: 'none', background: 'var(--mavi-zemin)', border: 'none', padding: 18 }}>
+        <label className="sutun" style={{ gap: 6 }}>
+          <span className="kucuk"><b>Ad</b> (soyadı gerekmez)</span>
+          <input className="metin-alani" style={{ minHeight: 0 }} value={taslak.ad} maxLength={40}
+            onChange={(e) => setTaslak((t) => ({ ...t, ad: e.target.value }))} placeholder="ör. Zeynep" />
+        </label>
+        <span className="kucuk"><b>İlgi alanı</b> (ısınma oyununun teması)</span>
+        <div className="satir" style={{ flexWrap: 'wrap', gap: 8 }}>
+          {ILGI_ALANLARI.map(([k, ad]) => (
+            <button key={k} type="button" className={`cip ${taslak.ilgi_alani === k ? 'secili' : ''}`} aria-pressed={taslak.ilgi_alani === k}
+              onClick={() => setTaslak((t) => ({ ...t, ilgi_alani: k }))}>{ad}</button>
+          ))}
+        </div>
+        <span className="kucuk"><b>İletişim</b></span>
+        <div className="satir" style={{ flexWrap: 'wrap', gap: 8 }}>
+          {ILETISIM.map(([k, ad]) => (
+            <button key={k} type="button" className={`cip ${taslak.iletisim === k ? 'secili' : ''}`} aria-pressed={taslak.iletisim === k}
+              onClick={() => setTaslak((t) => ({ ...t, iletisim: k }))}>{ad}</button>
+          ))}
+        </div>
+        <label className="satir">
+          <button type="button" role="switch" className="anahtar" aria-checked={taslak.sade_mod} aria-label="Sade görünüm"
+            onClick={() => setTaslak((t) => ({ ...t, sade_mod: !t.sade_mod }))} />
+          Sade görünüm {taslak.sade_mod ? 'açık' : 'kapalı'}
+        </label>
+        {pinGerekli && (
+          <label className="sutun" style={{ gap: 6 }}>
+            <span className="kucuk"><b>Öğretmen PIN'i</b></span>
+            <input className="metin-alani" style={{ minHeight: 0, maxWidth: 200 }} type="password" inputMode="numeric"
+              value={pin} onChange={(e) => setPin(e.target.value)} autoComplete="off" />
+          </label>
+        )}
+        <div className="satir">
+          <button type="submit" className="dugme dugme-mavi" disabled={bekle}>Ekle</button>
+        </div>
+      </form>
+      <HataKutusu hata={hata} />
+      {bilgi && <div className="not-kutusu" role="status">{bilgi}</div>}
+
+      <div className="secim-listesi">
+        {ogrenciler.map((o) => (
+          <div key={o.id} className="sutun" style={{ gap: 8 }}>
+            <div className="cift">
+              <Avatar ad={o.ad} boyut={36} />
+              {duzenlenen?.id === o.id ? (
+                <input className="metin-alani bosluk" style={{ minHeight: 0, padding: '8px 12px' }} value={duzenlenen.ad} maxLength={40}
+                  aria-label={`${o.ad} için yeni ad`} onChange={(e) => setDuzenlenen({ id: o.id, ad: e.target.value })} />
+              ) : (
+                <b style={{ fontFamily: 'Nunito' }} className="bosluk">{o.ad}</b>
+              )}
+              {duzenlenen?.id === o.id ? (
+                <>
+                  <Dugme tur="mavi" onClick={adKaydet} disabled={bekle}>Kaydet</Dugme>
+                  <Dugme tur="sade" onClick={() => setDuzenlenen(null)}>Vazgeç</Dugme>
+                </>
+              ) : silinecek === o.id ? (
+                <>
+                  <span className="kucuk">Sınıftan çıkarılsın mı?</span>
+                  <Dugme tur="mavi" onClick={() => sil(o)} disabled={bekle}>Evet, çıkar</Dugme>
+                  <Dugme tur="sade" onClick={() => setSilinecek(null)}>Vazgeç</Dugme>
+                </>
+              ) : (
+                <>
+                  <Dugme tur="sade" ikon="kalem" onClick={() => { setSilinecek(null); setDuzenlenen({ id: o.id, ad: o.ad }) }}>Ad</Dugme>
+                  <Dugme tur="sade" onClick={() => { setDuzenlenen(null); setSilinecek(o.id) }}>Çıkar</Dugme>
+                </>
+              )}
+            </div>
           </div>
         ))}
       </div>
