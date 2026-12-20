@@ -9,6 +9,7 @@ Tablolar RLS ile kapalıdır, tarayıcı veritabanına doğrudan erişmez; her �
 Tabloların kurulumu: backend-v3/supabase/sema.sql, adım adım anlatım: docs/supabase.md
 """
 
+import base64
 import json
 import logging
 import os
@@ -27,14 +28,42 @@ _kilit = threading.Lock()
 # Supabase'e en son yazılan hâl: yalnızca değişen satırları göndermek için.
 _son_ogrenciler: dict[str, str] = {}
 _son_kopru: str | None = None
+# Bağlanamadıysa nedeni (/api/health'te görünür; anahtarın kendisi asla yazılmaz).
+son_hata: str | None = None
+
+ANAHTAR_ADLARI = (
+    "SUPABASE_SECRET_KEY",
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_SERVICE_KEY",
+    "SUPABASE_KEY",
+)
+
+
+def _temiz(deger: str) -> str:
+    return deger.strip().strip("\"'").strip()
 
 
 def _ayar():
-    url = os.environ.get("SUPABASE_URL", "").strip().rstrip("/")
-    anahtar = (
-        os.environ.get("SUPABASE_SECRET_KEY") or os.environ.get("SUPABASE_SERVICE_ROLE_KEY") or ""
-    ).strip()
+    url = _temiz(os.environ.get("SUPABASE_URL", ""))
+    # Sık yapılan yapıştırma hataları: sondaki /rest/v1, eğik çizgi ya da eksik https://
+    url = url.rstrip("/").removesuffix("/rest/v1").rstrip("/")
+    if url and not url.startswith(("http://", "https://")):
+        url = "https://" + url
+    anahtar = next((_temiz(os.environ[a]) for a in ANAHTAR_ADLARI if os.environ.get(a)), "")
     return url, anahtar
+
+
+def tani() -> str | None:
+    """Supabase neden kullanılmıyor? Kısa, gizli bilgi içermeyen bir açıklama."""
+    if aktif():
+        return None
+    if son_hata:
+        return son_hata
+    url, anahtar = _ayar()
+    eksik = [ad for ad, d in (("SUPABASE_URL", url), ("SUPABASE_SECRET_KEY", anahtar)) if not d]
+    if eksik:
+        return "Ortam değişkeni bulunamadı: " + ", ".join(eksik)
+    return None
 
 
 def aktif() -> bool:
@@ -43,13 +72,21 @@ def aktif() -> bool:
 
 def baglan(istemci: httpx.Client | None = None) -> bool:
     """Ayar varsa istemciyi kurar. Testler sahte bir istemci verebilir."""
-    global _istemci
+    global _istemci, son_hata
+    son_hata = None
     if istemci is not None:
         _istemci = istemci
         return True
     url, anahtar = _ayar()
     if not (url and anahtar):
         _istemci = None
+        return False
+    if anahtar.startswith("sb_publishable_") or _jwt_rolu(anahtar) == "anon":
+        _istemci = None
+        son_hata = (
+            "Girilen anahtar publishable/anon anahtar. Supabase > Project Settings > API Keys > "
+            "Secret keys'teki sb_secret_... anahtarı (ya da Legacy'deki service_role) gerekli."
+        )
         return False
     basliklar = {"apikey": anahtar, "Content-Type": "application/json"}
     # Eski "service_role" anahtarı bir JWT'dir ve Authorization'da da gider.
@@ -60,9 +97,34 @@ def baglan(istemci: httpx.Client | None = None) -> bool:
     return True
 
 
+def _jwt_rolu(anahtar: str) -> str | None:
+    try:
+        govde = anahtar.split(".")[1]
+        return json.loads(base64.urlsafe_b64decode(govde + "=" * (-len(govde) % 4))).get("role")
+    except Exception:
+        return None
+
+
+def baglanti_hatasi(hata: Exception):
+    """yukle() başarısız olunca çağrılır: nedeni saklar, belleğe döner."""
+    global son_hata
+    metin = str(hata)
+    if isinstance(hata, httpx.HTTPError):
+        metin = f"Supabase'e ulaşılamadı ({type(hata).__name__}). SUPABASE_URL doğru mu?"
+    elif "401" in metin[:15] or "Invalid API key" in metin:
+        metin = "Supabase anahtarı reddedildi (401). Secret key'i yeniden kopyalayın."
+    elif "PGRST205" in metin or "42P01" in metin or "Could not find the table" in metin:
+        metin = "Tablolar bulunamadı. SQL Editor'da sema.sql çalıştırıldı mı?"
+    elif "42501" in metin or "permission denied" in metin:
+        metin = "Tabloya yazma izni yok: secret (service_role) anahtar kullanılmalı."
+    kapat()
+    son_hata = metin[:300]
+
+
 def kapat():
-    global _istemci, _son_kopru
+    global _istemci, _son_kopru, son_hata
     _istemci = None
+    son_hata = None
     _son_ogrenciler.clear()
     _son_kopru = None
 

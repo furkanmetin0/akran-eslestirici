@@ -7,7 +7,10 @@ router = APIRouter(tags=["sistem"])
 
 @router.get("/health")
 def saglik():
-    return {"ok": True, "veritabani": "supabase" if veritabani.aktif() else "bellek"}
+    sonuc = {"ok": True, "veritabani": "supabase" if veritabani.aktif() else "bellek"}
+    if neden := veritabani.tani():
+        sonuc["veritabani_notu"] = neden
+    return sonuc
 
 
 @router.post("/reset")

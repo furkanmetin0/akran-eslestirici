@@ -24,9 +24,9 @@ async def _yasam(app: FastAPI):
     if veritabani.baglan():
         try:
             await run_in_threadpool(veritabani.yukle)
-        except Exception:  # Supabase'e ulaşılamazsa demo sınıfıyla bellekte devam edilir
+        except Exception as e:  # Supabase'e ulaşılamazsa demo sınıfıyla bellekte devam edilir
             log.exception("Supabase'den yüklenemedi; bellekte devam ediliyor")
-            veritabani.kapat()
+            veritabani.baglanti_hatasi(e)
     yield
 
 

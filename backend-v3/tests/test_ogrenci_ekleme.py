@@ -152,3 +152,32 @@ def test_yeniden_baslayinca_veritabanindaki_sinif_yuklenir():
     _bagla(sahte)
     assert durum.SINIF["P8"]["ad"] == "Zeynep"
     assert list(durum.SINIF)[-1] == "P8"
+
+
+def test_ayar_yapistirma_hatalarini_duzeltir(monkeypatch):
+    for ad in veritabani.ANAHTAR_ADLARI:
+        monkeypatch.delenv(ad, raising=False)
+    monkeypatch.setenv("SUPABASE_URL", ' "abc.supabase.co/rest/v1/" ')
+    assert veritabani.tani() == "Ortam değişkeni bulunamadı: SUPABASE_SECRET_KEY"
+    monkeypatch.setenv("SUPABASE_KEY", "sb_secret_x")
+    assert veritabani._ayar() == ("https://abc.supabase.co", "sb_secret_x")
+
+
+def test_publishable_anahtar_ve_baglanti_hatasi_health_te_gorunur(monkeypatch):
+    monkeypatch.setenv("SUPABASE_URL", "https://abc.supabase.co")
+    monkeypatch.setenv("SUPABASE_SECRET_KEY", "sb_publishable_x")
+    assert veritabani.baglan() is False
+    assert "publishable" in c.get("/api/health").json()["veritabani_notu"]
+
+    def tablo_yok(istek):
+        return httpx.Response(404, json={"code": "PGRST205", "message": "Could not find the table"})
+
+    veritabani.baglan(
+        httpx.Client(base_url="https://x/rest/v1", transport=httpx.MockTransport(tablo_yok))
+    )
+    try:
+        veritabani.yukle()
+    except Exception as e:
+        veritabani.baglanti_hatasi(e)
+    r = c.get("/api/health").json()
+    assert r["veritabani"] == "bellek" and "sema.sql" in r["veritabani_notu"]
