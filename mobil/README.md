@@ -1,6 +1,6 @@
-# Akranet mobil (Flutter)
+# AkraNet mobil (Flutter)
 
-Akranet web sitesini (https://kopruacik-web.onrender.com) Android ve iOS uygulaması olarak açan Flutter projesi.
+AkraNet web sitesini (https://kopruacik-web.onrender.com) Android ve iOS uygulaması olarak açan Flutter projesi.
 Site uygulamanın içinde tam ekran çalışır. Sitede yapılan her değişiklik, Render'a yüklendiği anda uygulamada da görünür;
 uygulamayı yeniden derlemek gerekmez.
 
@@ -33,7 +33,7 @@ mobil/
 
 1. `akranet.apk` dosyasını telefona gönder (USB, Google Drive, WhatsApp vb.).
 2. Telefonda dosyaya dokun. "Bilinmeyen kaynaklardan yükleme" izni sorarsa izin ver.
-3. Uygulama "Akranet" adıyla kurulur.
+3. Uygulama "AkraNet" adıyla kurulur.
 
 ## Bilgisayarda geliştirme (Windows)
 

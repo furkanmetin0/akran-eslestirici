@@ -1,4 +1,4 @@
-"""Akranet API.  Çalıştır: uvicorn main:app --reload --port 8001  ->  http://127.0.0.1:8001/docs"""
+"""AkraNet API.  Çalıştır: uvicorn main:app --reload --port 8001  ->  http://127.0.0.1:8001/docs"""
 
 import os
 from pathlib import Path

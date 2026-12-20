@@ -1,4 +1,4 @@
-# Akranet backend (Kişi 1)
+# AkraNet backend (Kişi 1)
 
 FastAPI. Sınıf `data/sinif.json`'dan belleğe yüklenir, `POST /api/reset` ile başa döner.
 `SUPABASE_URL` ve `SUPABASE_SECRET_KEY` tanımlıysa öğrenciler ve köprü Supabase'de kalıcı tutulur ve

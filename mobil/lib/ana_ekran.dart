@@ -220,7 +220,7 @@ class _AnaEkranState extends State<AnaEkran> with WidgetsBindingObserver {
               ),
               const SizedBox(height: 24),
               const Text(
-                'Akranet',
+                'AkraNet',
                 style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: Renkler.murekkep),
               ),
               const SizedBox(height: 28),

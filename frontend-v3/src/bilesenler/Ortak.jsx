@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import Ikon from './Ikon'
 import { cizim } from '../yardimci'
 
-// Logo: "Akranet" yazısı; bütün harflerin içi kenetlenen yapboz parçalarıyla dolu.
+// Logo: "AkraNet" yazısı; bütün harflerin içi kenetlenen yapboz parçalarıyla dolu.
 // Parçalar ana sayfadaki çocukların kurduğu yapboz köprüsünün pastel renklerinde (lila, somon,
 // mavi, sarı, nane); komşu parçalar hiç aynı renk olmaz. Harfin lacivert kenarı pastel
 // parçaları şeftali zeminde de belirgin tutar. Sade modda tüm yazı tek renk (CSS: .logo-desen).
@@ -46,7 +46,7 @@ export function Logo() {
   const id = useId().replace(/:/g, '')
   const desen = { '--dolgu': `url(#yapboz${id})` }
   return (
-    <Link to="/" className="logo" aria-label="Akranet ana sayfa">
+    <Link to="/" className="logo" aria-label="AkraNet ana sayfa">
       <svg className="logo-yazi" viewBox="0 0 172 44" aria-hidden="true">
         <defs>
           <pattern id={`yapboz${id}`} width={N * PARCA} height={N * PARCA} patternUnits="userSpaceOnUse">
@@ -59,7 +59,7 @@ export function Logo() {
           </text>
         ) : (
           <text x="2" y="35" textLength="168" lengthAdjust="spacingAndGlyphs" className="logo-duz logo-desen"
-            style={desen}>Akranet</text>
+            style={desen}>AkraNet</text>
         )}
       </svg>
     </Link>

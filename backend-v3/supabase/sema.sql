@@ -1,4 +1,4 @@
--- Akranet: Supabase tabloları. Supabase > SQL Editor > New query > bu dosyayı yapıştır > Run.
+-- AkraNet: Supabase tabloları. Supabase > SQL Editor > New query > bu dosyayı yapıştır > Run.
 -- Ayrıntı: docs/supabase.md
 --
 -- Yalnızca ad, adım skorları, tercihler, kademeli program aşaması ve katılım sayıları tutulur.

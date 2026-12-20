@@ -1,4 +1,4 @@
-"""Akranet backend uygulaması. Her modül kendi router'ını getirir; burada birleştirilir."""
+"""AkraNet backend uygulaması. Her modül kendi router'ını getirir; burada birleştirilir."""
 
 import logging
 from contextlib import asynccontextmanager
@@ -31,7 +31,7 @@ async def _yasam(app: FastAPI):
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(title="Akranet API", version="0.4.0", lifespan=_yasam)
+    app = FastAPI(title="AkraNet API", version="0.4.0", lifespan=_yasam)
     app.add_middleware(
         CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"]
     )
